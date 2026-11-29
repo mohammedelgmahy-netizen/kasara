@@ -14779,7 +14779,9 @@ function canModify(){ if(currentRole!=='user') return currentRole!=='viewer'; re
 (function guardDeletes(){
     Object.keys(window).filter(k=>/^(delete|remove)[A-Z]/.test(k) && k!=='deleteUserRow' && typeof window[k]==='function').forEach(k=>{
         const f=window[k]; if(typeof f!=='function') return;
-        try{ window[k]=function(...a){ if(!window.__inSilent && !canModify()){ alert('مش مسموح لك تحذف هنا. كلّم المدير.'); return; } return f.apply(this,a); }; }catch(e){}
+        /* v1303 محمد 2026-11-29: دوال «…Once» (تعديلات تلقائية وقت الفتح) ما بتطلعش الرسالة — بترجع بهدوء لو المستخدم مالوش صلاحية حذف (من غير ما تتنفذ) */
+        const auto=/Once$/.test(k);
+        try{ window[k]=function(...a){ if(!window.__inSilent && !canModify()){ if(!auto) alert('مش مسموح لك تحذف هنا. كلّم المدير.'); return; } return f.apply(this,a); }; }catch(e){}
     });
 })();
 setTimeout(()=>{ try{ if(activeTab==='home') renderHomeGrid(); }catch(e){} },0);
