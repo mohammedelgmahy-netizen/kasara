@@ -13627,7 +13627,10 @@ function bonsTableHtml(rows, withNet, compact, pg){
         ${withNet?`<td>${ns?nfmt(ns):''}</td>`:(noW?'':`<td>${esc(r.worker||'')}</td>`)}</tr>`; }).join('');
     return `<table class="rep-tbl"><thead><tr><th>م</th><th>التاريخ</th><th>البون</th><th>العميل</th><th>الجرار</th><th>المقطورة</th>${SZ.map(s=>`<th>${s.label}</th>`).join('')}${noW?'':`<th>${withNet?'صافي السن':'الشغل تبع'}</th>`}</tr></thead>
         <tbody>${body || `<tr><td colspan="${7+SZ.length}" style="text-align:center">مفيش بونات</td></tr>`}</tbody>
-        ${rows.length && !(pg && pg.foot===false)?`<tfoot><tr><td colspan="6">الإجمالي (${(pg&&pg.all||rows).length} بون)</td>${SZ.map(s=>`<td>${nfmt(sums[s.key])}${(compact?s===SZ[SZ.length-1]:s.key==='tabaqa')?`<div style="border-top:1px solid #333;margin-top:3px;padding-top:3px;font-size:11px">إجمالي الكمية (سن + طبقة)<br><b style="font-size:13px">${nfmt(DL_SIZES.reduce((a,x)=>a+(sums[x.key]||0),0))}</b></div>`:''}</td>`).join('')}${noW?'':`<td>${withNet?nfmt(net):`<div style="font-size:11px">صافي السن</div><b style="font-size:13px">${nfmt(net)}</b>`}</td>`}</tr></tfoot>`:''}</table>`;
+        ${rows.length && !(pg && pg.foot===false)?`<tfoot><tr><td colspan="6">الإجمالي (${(pg&&pg.all||rows).length} بون)</td>${SZ.map(s=>{ const lastC=(compact?s===SZ[SZ.length-1]:s.key==='tabaqa'), tot=nfmt(DL_SIZES.reduce((a,x)=>a+(sums[x.key]||0),0));
+            /* v1308 محمد «عاوز الكمية بس»: في صورة الواتساب الإجمالي = الكمية مرة واحدة (من غير شريط ولا صافي سن) */
+            if(noW && lastC) return `<td>${SZ.length>1?nfmt(sums[s.key])+'<div style="border-top:1px solid #333;margin-top:3px;padding-top:3px">إجمالي الكمية <b>'+tot+'</b></div>':`<b>${tot}</b>`}</td>`;
+            return `<td>${nfmt(sums[s.key])}${lastC?`<div style="border-top:1px solid #333;margin-top:3px;padding-top:3px;font-size:11px">إجمالي الكمية (سن + طبقة)<br><b style="font-size:13px">${tot}</b></div>`:''}</td>`; }).join('')}${noW?'':`<td>${withNet?nfmt(net):`<div style="font-size:11px">صافي السن</div><b style="font-size:13px">${nfmt(net)}</b>`}</td>`}</tr></tfoot>`:''}</table>`;
 }
 async function htmlToFiles(sections){
     await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
@@ -13653,10 +13656,10 @@ function shareBonsWA(){
     /* v1305 محمد: الصورة بحجم صفحة عادية — لو البونات كتير تتقسم صفحات، كل صفحة برأس الجدول، والإجمالي في آخر صفحة.
        v1306 محمد «كبر الخط شوية علشان اعرف اقرأ»: خط 20px، الأعمدة الفاضية في كل البونات مخفية، ولحد 15 بون في الصفحة (بيتوزعوا بالتساوي)
        v1307 محمد: شريط عدد البونات/التكعيب/صافي السن مرة واحدة بس تحت الجدول في آخر صفحة */
-    const BIG=`<style>.wa-big .rep-tbl th,.wa-big .rep-tbl td{font-size:20px;padding:7px 9px;font-weight:700}.wa-big .rep-tbl td div{font-size:15px !important}.wa-big .rep-tbl td b{font-size:20px !important}.wa-big .rep-head{font-size:20px}.wa-big .rep-head img{width:60px;height:60px}.wa-big .rep-head div{font-size:16px !important}.wa-big .rep-head div div:first-child{font-size:24px !important}.wa-big .rep-head>div:last-child{font-size:24px !important}</style>`;
+    const BIG=`<style>.wa-big .rep-tbl th,.wa-big .rep-tbl td{font-size:20px;padding:7px 9px;font-weight:700}.wa-big .rep-tbl td div{font-size:18px !important}.wa-big .rep-tbl td b{font-size:20px !important}.wa-big .rep-head{font-size:20px}.wa-big .rep-head img{width:60px;height:60px}.wa-big .rep-head div{font-size:16px !important}.wa-big .rep-head div div:first-child{font-size:24px !important}.wa-big .rep-head>div:last-child{font-size:24px !important}</style>`;
     const PER=15, nP=Math.ceil(rows.length/PER), per=Math.ceil(rows.length/nP), secs=[];
     for(let p=0;p<nP;p++){ const part=rows.slice(p*per,(p+1)*per), last=p===nP-1, pl=nP>1?`صفحة ${p+1} من ${nP}`:'';
-        secs.push(['البونات'+(lbl?'-'+lbl:'')+(nP>1?'-'+(p+1):''), `${BIG}<div class="rep-sec wa-big" style="white-space:nowrap">${repHeadTxt('البونات'+(pl?' — '+pl:''), esc(lbl))}${bonsTableHtml(part,false,true,{off:p*per,all:rows,foot:last,noWorker:true})}${last?strip:''}</div>`]); }
+        secs.push(['البونات'+(lbl?'-'+lbl:'')+(nP>1?'-'+(p+1):''), `${BIG}<div class="rep-sec wa-big" style="white-space:nowrap">${repHeadTxt('البونات'+(pl?' — '+pl:''), esc(lbl))}${bonsTableHtml(part,false,true,{off:p*per,all:rows,foot:last,noWorker:true})}</div>`]); }
     shareImagesModal('البونات'+(lbl?' — '+lbl:''), htmlToFiles(secs));
 }
 function printBonsOnly(){
