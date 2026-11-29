@@ -318,37 +318,6 @@ main .text-slate-500,main .text-slate-600{color:#334155 !important}
 main .text-slate-700,main .text-slate-800{color:#0f172a !important}
 main .text-gray-400,main .text-gray-500,main .text-gray-600{color:#334155 !important}
 aside#sidebar .tab-btn{font-weight:700 !important;color:#1e293b !important}
-
-/* v1311 لوحة الرئيسية (داشبورد) — خط كبير */
-.hd{display:flex;flex-direction:column;gap:14px}
-.hd-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.hd-ttl{font-size:24px;font-weight:900;color:#143553}.hd-ttl small{font-size:16px;color:#64748b;font-weight:700;margin-right:8px}
-.hd-chips{display:flex;gap:8px;flex-wrap:wrap}
-.hd-chip{background:#fff;border:2px solid #cbd5e1;border-radius:999px;padding:4px 16px;font-size:16px;font-weight:800;color:#0f172a;cursor:pointer}
-.hd-chip.on{background:#1f4b73;color:#fff;border-color:#1f4b73}
-.hd-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-.hd-k{border:none;border-radius:16px;padding:12px 14px;color:#fff;position:relative;overflow:hidden;box-shadow:0 4px 14px rgba(15,23,42,.12);text-align:right;display:flex;flex-direction:column;cursor:pointer;min-width:0}
-.hd-k .hd-l{font-size:16px;font-weight:800;opacity:.95}.hd-k .hd-v{font-size:27px;font-weight:900;line-height:1.3;white-space:nowrap}.hd-k small{font-size:14px;opacity:.9;font-weight:700}
-.hd-k .hd-ic{position:absolute;left:10px;top:8px;font-size:28px;opacity:.4}
-.hd-k.k1{background:linear-gradient(135deg,#1f4b73,#2f6a9c)}.hd-k.k2{background:linear-gradient(135deg,#e07a36,#f0a35e)}.hd-k.k3{background:linear-gradient(135deg,#0f766e,#14b8a6)}
-.hd-k.k4{background:linear-gradient(135deg,#7c3aed,#a78bfa)}.hd-k.k5{background:linear-gradient(135deg,#b91c1c,#ef4444)}.hd-k.k6{background:linear-gradient(135deg,#15803d,#22c55e)}
-.hd-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:12px}
-.hd-c{background:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 2px 10px rgba(15,23,42,.07);min-width:0}
-.hd-c h5{font-size:18px;font-weight:900;color:#143553;margin:0 0 6px;display:flex;gap:6px;align-items:center}
-.hd-c h5::before{content:"";width:5px;height:18px;background:#e07a36;border-radius:3px}
-.hd-svg{display:block;max-height:240px}.hd-donut{max-height:200px}
-.hd-lg{display:flex;gap:14px;font-size:15px;font-weight:700;color:#475569}.hd-lg.hd-wrap{flex-wrap:wrap;gap:4px 12px;justify-content:center}
-.hd-lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:5px;vertical-align:-1px}
-.hd-tb{width:100%;border-collapse:collapse;font-size:16px}.hd-tb td{padding:5px 2px;border-bottom:1px solid #eef2f7;font-weight:700}.hd-tb td.n{text-align:left;color:#143553;font-weight:900;white-space:nowrap}
-.hd-bar{height:9px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin-top:3px}.hd-bar b{display:block;height:100%;border-radius:6px}.hd-bar.big{height:16px;margin:4px 0}
-.hd-tre{display:flex;flex-direction:column;gap:8px}
-.hd-box{background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:8px 12px;text-align:right;display:flex;flex-direction:column;cursor:pointer}
-.hd-box span{font-size:16px;font-weight:700;color:#64748b}.hd-box b{font-size:24px;font-weight:900;color:#143553}
-.hd-split{display:flex;flex-direction:column;gap:12px;padding-top:6px}.hd-split span{font-size:16px;font-weight:800;color:#334155}.hd-split > div > b{font-size:20px;font-weight:900;color:#143553}.hd-split small{font-size:14px;color:#64748b}
-.hd-empty{padding:28px 0;text-align:center;color:#94a3b8;font-weight:700;font-size:16px}
-#tab-home .home-wrap{max-width:1500px}
-@media (max-width:1200px){.hd-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.hd-grid{grid-template-columns:1fr 1fr}.hd-grid .hd-wide{grid-column:1/-1}}
-@media (max-width:700px){.hd-kpis{grid-template-columns:1fr 1fr}.hd-grid{grid-template-columns:1fr}.hd-k .hd-v{font-size:23px}.hd-ttl{font-size:21px}}
 </style>
 <style id="sap-theme">
 /* ===== نظام ساب (v260.6) بألوان الثيم القديم (v261.1: محمد طلب الألوان القديمة ترجع — كل الألوان هنا من متغيرات sanam-theme، من غير ألوان جديدة) ===== */
@@ -4570,7 +4539,7 @@ function renderHomeGrid(){
     g.innerHTML=`<div class="home-wrap"><div class="home-hero"><div style="display:flex;align-items:center;gap:12px">${logo?`<img src="${logo}" alt="">`:''}<div><div class="hh-name">${esc(siteName())}</div><div class="hh-date">${date}</div></div></div>
         <div style="flex:1 1 260px;max-width:420px;position:relative"><input id="qs-input" type="search" placeholder="🔍 عميل، بون، عربية، مقاول..." value="${esc(qsv)}" oninput="quickSearch()" autocomplete="off" style="width:100%;border-radius:12px;padding:10px 14px;color:#0f172a;font-weight:700;border:none;outline:none"><div id="qs-results" style="position:absolute;top:110%;right:0;left:0;z-index:40"></div></div></div>`
         + homeAlertsHtml()
-        + homeDashHtml() + homeQuickHtml() + `</div>`;
+        + homeKpisHtml() + homeQuickHtml() + `</div>`;
     void groups;
 }
 /* الرئيسية زي سنام: كروت أرقام + تسجيل سريع (القائمة الجانبية فيها كل التابات) */
@@ -4608,93 +4577,6 @@ function homeQuickHtml(){
     ].filter(q=>can(q[0]));
     if(!Q.length) return '';
     return `<div class="home-sec"><h4>تسجيل سريع</h4><div class="home-quick">${Q.map(([t,ic,c,l,h])=>`<button type="button" onclick="switchTab('${t}')"><span class="hq-ic" style="background:${c}1a;color:${c}"><i class="fa-solid ${ic}"></i></span><span><b>${esc(l)}</b><small>${esc(h)}</small></span></button>`).join('')}</div></div>`;
-}
-/* v1311 محمد 2026-11-29 «عاوز داشبورد» → وافق على المعاينة «تمام اوي كدا»: لوحة الرئيسية (عرض بس، مفيش أي تعديل في البيانات) */
-function homeDashSet(p){ window.__hdP=p; try{ localStorage.setItem('kasara-hd-period',p); }catch(e){} renderHomeGrid(); }
-function homeDashRange(p){
-    const t=todayISO(); const d=new Date(t+'T00:00:00'); const iso=x=>x.toISOString().slice(0,10);
-    if(p==='today') return [t,t,'النهارده'];
-    if(p==='week'){ const back=(d.getDay()-4+7)%7; const s=new Date(d); s.setDate(d.getDate()-back); const sIso=new Date(Date.UTC(s.getFullYear(),s.getMonth(),s.getDate())).toISOString().slice(0,10); return [sIso,t,'الأسبوع ده (من الخميس)']; }
-    if(p==='all') return ['',t,'من أول التشغيل'];
-    void iso; return [t.slice(0,7)+'-01',t,'الشهر ده'];
-}
-function homeDashHtml(){
-    const can=x=>tabPerm(x)!=='none';
-    if(!can('dailylog') && !can('expenses') && !can('treasury')) return homeKpisHtml();
-    let p=window.__hdP; if(!p){ try{ p=localStorage.getItem('kasara-hd-period'); }catch(e){} } p=p||'month';
-    const [from,to,lbl]=homeDashRange(p);
-    const inR=x=>{ const d=(x.date||''); return d && (!from||d>=from) && d<=to; };
-    const bons=(db.dailyLog||[]).filter(inR);
-    const bv=r=>{ try{ return Number(bonValue(r))||0; }catch(e){ return 0; } };
-    const sales=bons.reduce((a,r)=>a+bv(r),0), qty=bons.reduce((a,r)=>a+bonQtyTotal(r),0);
-    let sin=0; bons.forEach(r=>{ try{ sin+=Number(bonNetSin(r))||0; }catch(e){} });
-    const ctrCats=(db.expenses||[]).filter(c=>c.nameType==='contractors').map(c=>c.name);
-    const exps=(db.expensesData||[]).filter(x=>inR(x) && x.category!=='إيراد' && !ctrCats.includes(x.category));
-    const expT=exps.reduce((a,x)=>a+(Number(x.paid)||0),0);
-    const coll=(db.expensesData||[]).filter(x=>inR(x) && x.category==='إيراد').reduce((a,x)=>a+(Number(x.paid)||0),0);
-    let sari=0, drawer=0, loans=0, profit=null; try{ sari=accBalance(SARI_ACC); drawer=accBalance(DRAWER_ACC); loans=sariLoanRows().closing; }catch(e){}
-    if(can('pl')){ try{ const r=computePL('ALL',from||undefined,to); profit=r?Number(r.profitBeforeTax)||0:null; }catch(e){} }
-    const chip=(k,l)=>`<button type="button" class="hd-chip${p===k?' on':''}" onclick="homeDashSet('${k}')">${l}</button>`;
-    const K=[
-        ['dailylog','💰','k1','المبيعات',fmt(sales),''],
-        ['dailylog','🚚','k2','عدد البونات',nfmt(bons.length),'بون'],
-        ['dailylog','📦','k3','التكعيب',nfmt(Math.round(qty)),'متر'],
-        ['dailylog','⛰️','k4','صافي السن',nfmt(Math.round(sin)),'متر'],
-        ['expenses','🧾','k5','المصروفات',fmt(expT),''],
-        ['incomes','🏦','k6','التحصيلات',fmt(coll),''],
-    ].filter(k=>can(k[0]));
-    let h=`<div class="hd"><div class="hd-top"><div class="hd-ttl">📊 لوحة الكسارة <small>${esc(lbl)}</small></div><div class="hd-chips">${chip('today','النهارده')}${chip('week','الأسبوع')}${chip('month','الشهر')}${chip('all','من الأول')}</div></div>`;
-    h+=`<div class="hd-kpis">${K.map(([t,ic,c,l,v,u])=>`<button type="button" class="hd-k ${c}" onclick="switchTab('${t}')"><span class="hd-ic">${ic}</span><span class="hd-l">${l}</span><b class="hd-v">${v}</b>${u?`<small>${u}</small>`:''}</button>`).join('')}</div>`;
-    /* رسم كل يوم (أو كل شهر لو الفترة طويلة) */
-    const days=[...new Set([...bons.map(r=>r.date),...exps.map(x=>x.date)])].sort();
-    const byMonth = days.length>45; const key=d=>byMonth?d.slice(0,7):d;
-    const B={}; bons.forEach(r=>{ const k=key(r.date); (B[k]=B[k]||{s:0,e:0}).s+=bv(r); }); exps.forEach(x=>{ const k=key(x.date); (B[k]=B[k]||{s:0,e:0}).e+=Number(x.paid)||0; });
-    const ks=Object.keys(B).sort();
-    let chart='<div class="hd-empty">مفيش حركة في الفترة دي</div>';
-    if(ks.length){
-        const mx=Math.max(1,...ks.map(k=>Math.max(B[k].s,B[k].e))); const W=560,H=230,L=58,T=14,Bt=190,cw=(W-L-10)/ks.length; const y=v=>Bt-v*(Bt-T)/mx;
-        const nice=v=>v>=1e6?(v/1e6).toFixed(1).replace(/\.0$/,'')+' مليون':v>=1e3?Math.round(v/1e3)+' ألف':String(Math.round(v));
-        let g=''; [0,.5,1].forEach(f=>{ const yy=y(mx*f); g+=`<line x1="${L}" y1="${yy}" x2="${W-6}" y2="${yy}" stroke="#e2e8f0"/><text x="${L-6}" y="${yy+5}" font-size="15" font-weight="700" fill="#64748b" text-anchor="end">${nice(mx*f)}</text>`; });
-        const step=Math.ceil(ks.length/8); let bars='',pts=[],lab='';
-        ks.forEach((k,i)=>{ const x=W-10-(i+1)*cw; /* يمين لشمال */ const bw=Math.max(2,cw*0.7);
-            bars+=`<rect x="${x+(cw-bw)/2}" y="${y(B[k].s)}" width="${bw}" height="${Bt-y(B[k].s)}" rx="3" fill="#1f4b73" opacity=".88"><title>${k} — مبيعات ${fmt(B[k].s)} / مصروفات ${fmt(B[k].e)}</title></rect>`;
-            pts.push(`${x+cw/2},${y(B[k].e)}`);
-            if(i%step===0) lab+=`<text x="${x+cw/2}" y="${Bt+22}" font-size="15" font-weight="700" fill="#64748b" text-anchor="middle">${byMonth?k.slice(5,7)+'/'+k.slice(2,4):Number(k.slice(8))+'/'+Number(k.slice(5,7))}</text>`; });
-        chart=`<svg viewBox="0 0 ${W} ${H}" width="100%" class="hd-svg">${g}${bars}${ks.length>1?`<polyline points="${pts.join(' ')}" fill="none" stroke="#e07a36" stroke-width="3.5" stroke-linejoin="round"/>`:pts.map(pt=>`<circle cx="${pt.split(',')[0]}" cy="${pt.split(',')[1]}" r="6" fill="#e07a36"/>`).join('')}${lab}</svg>`;
-    }
-    const cards=[];
-    if(can('dailylog')||can('expenses')) cards.push(`<div class="hd-c hd-wide"><h5>المبيعات والمصروفات ${byMonth?'كل شهر':'كل يوم'}</h5>${chart}<div class="hd-lg"><span><i style="background:#1f4b73"></i>المبيعات</span><span><i style="background:#e07a36"></i>المصروفات</span></div></div>`);
-    /* دايرة الكميات حسب الصنف */
-    if(can('dailylog')){
-        const pal=['#1f4b73','#e07a36','#14b8a6','#7c3aed','#ef4444','#0284c7','#ca8a04','#db2777','#94a3b8'];
-        let S=DL_SIZES.map(s=>[s.label,bons.reduce((a,r)=>a+(Number((r.q||{})[s.key])||0),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
-        if(S.length>8){ const rest=S.slice(7).reduce((a,x)=>a+x[1],0); S=S.slice(0,7).concat([['تاني',rest]]); }
-        const tot=S.reduce((a,x)=>a+x[1],0)||1; let a0=-Math.PI/2, d=''; const cx=110,cy=95,R=82,r=50;
-        S.forEach(([n,v],i)=>{ const fr=v/tot; const c=pal[i%pal.length];
-            if(fr>=0.9999){ d+=`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${c}" stroke-width="${R-r}"/>`; return; }
-            const a2=a0+fr*2*Math.PI, Lg=a2-a0>Math.PI?1:0, P=(rr,a)=>`${(cx+rr*Math.cos(a)).toFixed(2)},${(cy+rr*Math.sin(a)).toFixed(2)}`;
-            d+=`<path d="M${P(R,a0)} A${R},${R} 0 ${Lg} 1 ${P(R,a2)} L${P(r,a2)} A${r},${r} 0 ${Lg} 0 ${P(r,a0)}Z" fill="${c}" stroke="#fff" stroke-width="2"><title>${esc(n)} ${nfmt(v)} م</title></path>`; a0=a2; });
-        d+=`<text x="${cx}" y="${cy+2}" text-anchor="middle" font-size="24" font-weight="900" fill="#143553">${nfmt(Math.round(qty))}</text><text x="${cx}" y="${cy+24}" text-anchor="middle" font-size="14" font-weight="700" fill="#64748b">متر</text>`;
-        cards.push(`<div class="hd-c"><h5>الكميات حسب الصنف</h5>${S.length?`<svg viewBox="0 0 220 190" width="100%" class="hd-svg hd-donut">${d}</svg><div class="hd-lg hd-wrap">${S.map(([n,v],i)=>`<span><i style="background:${pal[i%pal.length]}"></i>${esc(n)} ${Math.round(v/tot*100)}%</span>`).join('')}</div>`:'<div class="hd-empty">مفيش بونات</div>'}</div>`);
-    }
-    if(can('treasury')||can('pl')){
-        let t='';
-        if(can('treasury')) t+=`<button type="button" class="hd-box" style="border-color:#1f4b73" onclick="switchTab('treasury')"><span>🏦 البنك (معلق عماد ناجي)</span><b>${fmt(sari)}</b></button><button type="button" class="hd-box" style="border-color:#e07a36" onclick="switchTab('treasury')"><span>🗄️ درج المكتب</span><b>${fmt(drawer)}</b></button>`+(loans?`<button type="button" class="hd-box" style="border-color:#b45309" onclick="switchTab('treasury')"><span>🤝 السلف المستحقة</span><b>${fmt(loans)}</b></button>`:'');
-        if(profit!=null) t+=`<button type="button" class="hd-box" style="border-color:${profit<0?'#dc2626':'#16a34a'}" onclick="switchTab('pl')"><span>📈 صافي الربح (${esc(lbl)})</span><b style="color:${profit<0?'#dc2626':'#16a34a'}">${fmt(profit)}</b></button>`;
-        cards.push(`<div class="hd-c"><h5>الخزن دلوقتي</h5><div class="hd-tre">${t}</div></div>`);
-    }
-    const bars=(rows,col)=>{ const m=Math.max(1,...rows.map(x=>x[1])); return rows.length?`<table class="hd-tb">${rows.map(([n,v])=>`<tr><td>${esc(n)}<div class="hd-bar"><b style="width:${(v/m*100).toFixed(1)}%;background:${col}"></b></div></td><td class="n">${fmt(v)}</td></tr>`).join('')}</table>`:'<div class="hd-empty">مفيش حركة</div>'; };
-    if(can('dailylog')){
-        const C={}; bons.forEach(r=>{ const c=r.client||'—'; C[c]=(C[c]||0)+bv(r); });
-        cards.push(`<div class="hd-c"><h5>أكبر 5 عملاء</h5>${bars(Object.entries(C).sort((a,b)=>b[1]-a[1]).slice(0,5),'#1f4b73')}</div>`);
-        const cash=bons.filter(r=>r.paidCash).reduce((a,r)=>a+bv(r),0), cr=sales-cash, pc=sales?Math.round(cash/sales*100):0;
-        cards.push(`<div class="hd-c"><h5>نقدي و آجل</h5><div class="hd-split"><div><span>آجل</span><div class="hd-bar big"><b style="width:${100-pc}%;background:#1f4b73"></b></div><b>${fmt(cr)} <small>(${100-pc}%)</small></b></div><div><span>نقدي</span><div class="hd-bar big"><b style="width:${pc}%;background:#e07a36"></b></div><b>${fmt(cash)} <small>(${pc}%)</small></b></div><small class="hd-note">من قيمة البونات</small></div></div>`);
-    }
-    if(can('expenses')){
-        const E={}; exps.forEach(x=>{ const c=x.category||'—'; E[c]=(E[c]||0)+(Number(x.paid)||0); });
-        cards.push(`<div class="hd-c"><h5>أكبر المصروفات</h5>${bars(Object.entries(E).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5),'#e07a36')}</div>`);
-    }
-    return h+`<div class="hd-grid">${cards.join('')}</div></div>`;
 }
 let __fromPop=false;
 /* Phone back button / edge swipe: close whatever is on top (a dialog, the edit banner) first and stay on the same screen; only when nothing is open go back to home. */
@@ -7824,7 +7706,7 @@ document.addEventListener('DOMContentLoaded', ()=>{ const f=document.getElementB
 /* ===== v260.9: كل شاشة تسجيل تدخل في الشاشة من غير تمرير (زي فورم البون) — الكشوف الطويلة بس هي اللي بتتمرر لتحت ===== */
 function fitPage(){ try{ const m=document.querySelector('main'), t=document.querySelector('main .tab-content.active')||document.getElementById('tab-'+activeTab); if(!m||!t) return;
     const dc=document.getElementById('exp-sap-day-card'), box=document.getElementById('exp-sap-day');
-    if(innerWidth<901 || activeTab==='dailylog' || (activeTab==='ledger' && document.getElementById('sub-ledger-form')?.classList.contains('active')) /* كشف الحساب بيظبط نفسه (acctFitSheet) */ || activeTab==='pl' || activeTab==='bs' || activeTab==='home' /* v1311 الداشبورد بحجمه الكامل */ /* قائمة الدخل والمركز المالي بحجمهم الكامل من غير تصغير — بتتمرر لتحت (محمد 2026-11-20، نظره ضعيف) */ || (window.matchMedia && matchMedia('(pointer:coarse)').matches)){ t.style.zoom=''; m.style.overflowY=''; if(dc) dc.style.display=''; if(box) box.style.height=''; return; }
+    if(innerWidth<901 || activeTab==='dailylog' || (activeTab==='ledger' && document.getElementById('sub-ledger-form')?.classList.contains('active')) /* كشف الحساب بيظبط نفسه (acctFitSheet) */ || activeTab==='pl' || activeTab==='bs' /* قائمة الدخل والمركز المالي بحجمهم الكامل من غير تصغير — بتتمرر لتحت (محمد 2026-11-20، نظره ضعيف) */ || (window.matchMedia && matchMedia('(pointer:coarse)').matches)){ t.style.zoom=''; m.style.overflowY=''; if(dc) dc.style.display=''; if(box) box.style.height=''; return; }
     /* الحجم بيتثبت لكل شاشة: يصغر لو احتاج، وعمره ما يكبر تاني وانت شغال فيها؛ ولو الشاشة دخلت كلها التمرير بيتقفل خالص (محمد 2026-11-13) */
     const F=window.__fitZ||(window.__fitZ={}), sub=t.querySelector(':scope > .subpage.active'), key=activeTab+'|'+(sub?sub.id:'')+'|'+innerWidth+'x'+innerHeight, prev=F[key]||1, st=m.scrollTop;
     const fits=()=>m.scrollHeight<=m.clientHeight, useDay=!!(dc && box && activeTab==='expenses' && sub && sub.id==='sub-expenses-form');
