@@ -4044,6 +4044,7 @@ window.onload = async function(){
     try{ await addMagdy50k1122Once(); }catch(e){ console.warn('magdy50k', e); }
     try{ await aliPrev1123Once(); }catch(e){ console.warn('ali1123', e); }
     setTimeout(()=>{ try{ autoDailyBackup(); refreshPendingBadge(); }catch(e){} }, 3000);
+    setTimeout(()=>{ try{ autoExcel10(); }catch(e){} }, 45000); setInterval(()=>{ try{ autoExcel10(); }catch(e){} }, 30*60000); /* v1309 نسخة برنامج الإكسيل كل 10 أيام */
     ensureCrusherPaperData();
     ensureWeeklyCustody();
     initApp();
@@ -11977,12 +11978,26 @@ async function kxLibs(){
     if(typeof ExcelJS==='undefined') await kxLoadScript(['https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js','https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js']);
     if(typeof JSZip==='undefined') await kxLoadScript(['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js']);
 }
-async function exportLiveExcel(){
-    const ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center'; ov.innerHTML='<div style="background:#fff;border-radius:14px;padding:18px 26px;font-weight:800;font-size:17px">⏳ بيتعمل ملف الإكسيل…</div>'; document.body.appendChild(ov);
+async function exportLiveExcel(opt){ opt=opt||{};
+    const ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center'; ov.innerHTML='<div style="background:#fff;border-radius:14px;padding:18px 26px;font-weight:800;font-size:17px;text-align:center">'+(opt.auto?'⏳ النسخة التلقائية (كل 10 أيام)<br>بيتعمل ملف برنامج الإكسيل…':'⏳ بيتعمل ملف الإكسيل…')+'</div>'; document.body.appendChild(ov);
     try{ await kxLibs(); await new Promise(r=>setTimeout(r,30)); const buf=await kxBuild();
         const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`كسارة-الديار-برنامج-إكسيل-${todayISO()}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
-    }catch(e){ console.error(e); alert('تعذّر عمل ملف الإكسيل: '+e.message); }
+        return true;
+    }catch(e){ console.error(e); if(opt.auto) return false; alert('تعذّر عمل ملف الإكسيل: '+e.message); }
     finally{ ov.remove(); }
+}
+/* v1309 محمد 2026-11-29 «تنزلي نسخة اتوماتك كل ١٠ ايام … لبرنامج الاكسيل» / «هتنزل ع تلفوني اتوماتك؟»:
+   ملف «كسارة-الديار-برنامج-إكسيل-التاريخ.xlsx» بيتنزل لوحده على الجهاز (التليفون أو اللاب) أول ما البرنامج يتفتح بعد ما تعدي 10 أيام من آخر ملف.
+   قراءة بس — نفس زرار «تصدير كل البيانات إكسيل»، مفيش أي تغيير في البيانات. لو فشل (نت ضعيف) بيحاول تاني بعد نص ساعة. */
+const AUTOXL_DAYS=10, AUTOXL_MARK='kasara-autoxl::'+STORAGE_KEY; let __autoXlBusy=false;
+async function autoExcel10(){
+    if(__autoXlBusy || currentRole!=='admin' || !db || !Array.isArray(db.dailyLog) || db.dailyLog.length<100) return;
+    if(SUPABASE_URL && !__cloudOK) return; /* لازم البيانات تكون اتحملت من السحابة الأول */
+    const today=todayISO(); let last=null; try{ last=localStorage.getItem(AUTOXL_MARK); }catch(e){}
+    if(last && (new Date(today+'T00:00:00')-new Date(last+'T00:00:00'))/864e5 < AUTOXL_DAYS) return;
+    __autoXlBusy=true;
+    try{ if(await exportLiveExcel({auto:true})){ try{ localStorage.setItem(AUTOXL_MARK, today); }catch(e){} } }
+    finally{ __autoXlBusy=false; }
 }
 async function kxBuild(){
     const OD='1F4B73', OD2='2E6A9E', LIGHT='E8EEF5', FOOT='DCE6F0', AUTO='F3F6FA', ADJ='FFF7E6';
