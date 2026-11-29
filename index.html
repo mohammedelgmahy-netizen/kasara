@@ -4044,7 +4044,7 @@ window.onload = async function(){
     try{ await addMagdy50k1122Once(); }catch(e){ console.warn('magdy50k', e); }
     try{ await aliPrev1123Once(); }catch(e){ console.warn('ali1123', e); }
     setTimeout(()=>{ try{ autoDailyBackup(); refreshPendingBadge(); }catch(e){} }, 3000);
-    setTimeout(()=>{ try{ autoExcel10(); }catch(e){} }, 45000); setInterval(()=>{ try{ autoExcel10(); }catch(e){} }, 30*60000); /* v1309 نسخة برنامج الإكسيل كل 10 أيام */
+    setTimeout(()=>{ try{ autoExcel10(); }catch(e){} }, 45000); setInterval(()=>{ try{ autoExcel10(); }catch(e){} }, 30*60000); /* v1310 نسخة برنامج الإكسيل كل 10 أيام */
     ensureCrusherPaperData();
     ensureWeeklyCustody();
     initApp();
@@ -11986,7 +11986,7 @@ async function exportLiveExcel(opt){ opt=opt||{};
     }catch(e){ console.error(e); if(opt.auto) return false; alert('تعذّر عمل ملف الإكسيل: '+e.message); }
     finally{ ov.remove(); }
 }
-/* v1309 محمد 2026-11-29 «تنزلي نسخة اتوماتك كل ١٠ ايام … لبرنامج الاكسيل» / «هتنزل ع تلفوني اتوماتك؟»:
+/* v1310 محمد 2026-11-29 «تنزلي نسخة اتوماتك كل ١٠ ايام … لبرنامج الاكسيل» / «هتنزل ع تلفوني اتوماتك؟»:
    ملف «كسارة-الديار-برنامج-إكسيل-التاريخ.xlsx» بيتنزل لوحده على الجهاز (التليفون أو اللاب) أول ما البرنامج يتفتح بعد ما تعدي 10 أيام من آخر ملف.
    قراءة بس — نفس زرار «تصدير كل البيانات إكسيل»، مفيش أي تغيير في البيانات. لو فشل (نت ضعيف) بيحاول تاني بعد نص ساعة. */
 const AUTOXL_DAYS=10, AUTOXL_MARK='kasara-autoxl::'+STORAGE_KEY; let __autoXlBusy=false;
