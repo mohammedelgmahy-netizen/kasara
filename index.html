@@ -13619,15 +13619,15 @@ function bonsTableHtml(rows, withNet, compact, pg){
     /* v1305 pg = {off, all, foot}: صفحة من صورة واتساب — الترقيم بيكمل، والإجمالي (على كل البونات) في آخر صفحة بس */
     const SZ = compact ? DL_SIZES.filter(s=>((pg&&pg.all)||rows).some(r=>Number((r.q||{})[s.key])||0)) : DL_SIZES;
     const sums = {}; DL_SIZES.forEach(s=>sums[s.key]=0); let net = 0;
-    const off = pg ? pg.off||0 : 0;
+    const off = pg ? pg.off||0 : 0, noW = !withNet && !!(pg && pg.noWorker); /* v1307 محمد: «الشغل تبع» شيلها خالص من صورة الواتساب */
     if(pg && pg.all) pg.all.forEach(r=>{ DL_SIZES.forEach(s=>sums[s.key]+=Number((r.q||{})[s.key])||0); net += bonNetSin(r); });
     const body = rows.map((r,i)=>{ const ns = bonNetSin(r); if(!(pg && pg.all)){ DL_SIZES.forEach(s=>sums[s.key]+=Number((r.q||{})[s.key])||0); net += ns; }
         return `<tr><td>${off+i+1}</td><td>${dmy(r.date)}</td><td>${esc(r.bon||'-')}</td><td>${esc(r.client||'')}</td><td>${esc(r.tractor||'')}</td><td>${esc(r.trailer||'')}</td>
         ${SZ.map(s=>`<td>${(r.q||{})[s.key]?nfmt(r.q[s.key]):''}${s.key==='tabaqa'&&r.tabaqaPct&&(r.q||{}).tabaqa?` (${r.tabaqaPct}%)`:''}</td>`).join('')}
-        ${withNet?`<td>${ns?nfmt(ns):''}</td>`:`<td>${esc(r.worker||'')}</td>`}</tr>`; }).join('');
-    return `<table class="rep-tbl"><thead><tr><th>م</th><th>التاريخ</th><th>البون</th><th>العميل</th><th>الجرار</th><th>المقطورة</th>${SZ.map(s=>`<th>${s.label}</th>`).join('')}<th>${withNet?'صافي السن':'الشغل تبع'}</th></tr></thead>
+        ${withNet?`<td>${ns?nfmt(ns):''}</td>`:(noW?'':`<td>${esc(r.worker||'')}</td>`)}</tr>`; }).join('');
+    return `<table class="rep-tbl"><thead><tr><th>م</th><th>التاريخ</th><th>البون</th><th>العميل</th><th>الجرار</th><th>المقطورة</th>${SZ.map(s=>`<th>${s.label}</th>`).join('')}${noW?'':`<th>${withNet?'صافي السن':'الشغل تبع'}</th>`}</tr></thead>
         <tbody>${body || `<tr><td colspan="${7+SZ.length}" style="text-align:center">مفيش بونات</td></tr>`}</tbody>
-        ${rows.length && !(pg && pg.foot===false)?`<tfoot><tr><td colspan="6">الإجمالي (${(pg&&pg.all||rows).length} بون)</td>${SZ.map(s=>`<td>${nfmt(sums[s.key])}${(compact?s===SZ[SZ.length-1]:s.key==='tabaqa')?`<div style="border-top:1px solid #333;margin-top:3px;padding-top:3px;font-size:11px">إجمالي الكمية (سن + طبقة)<br><b style="font-size:13px">${nfmt(DL_SIZES.reduce((a,x)=>a+(sums[x.key]||0),0))}</b></div>`:''}</td>`).join('')}<td>${withNet?nfmt(net):`<div style="font-size:11px">صافي السن</div><b style="font-size:13px">${nfmt(net)}</b>`}</td></tr></tfoot>`:''}</table>`;
+        ${rows.length && !(pg && pg.foot===false)?`<tfoot><tr><td colspan="6">الإجمالي (${(pg&&pg.all||rows).length} بون)</td>${SZ.map(s=>`<td>${nfmt(sums[s.key])}${(compact?s===SZ[SZ.length-1]:s.key==='tabaqa')?`<div style="border-top:1px solid #333;margin-top:3px;padding-top:3px;font-size:11px">إجمالي الكمية (سن + طبقة)<br><b style="font-size:13px">${nfmt(DL_SIZES.reduce((a,x)=>a+(sums[x.key]||0),0))}</b></div>`:''}</td>`).join('')}${noW?'':`<td>${withNet?nfmt(net):`<div style="font-size:11px">صافي السن</div><b style="font-size:13px">${nfmt(net)}</b>`}</td>`}</tr></tfoot>`:''}</table>`;
 }
 async function htmlToFiles(sections){
     await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
@@ -13645,15 +13645,18 @@ async function htmlToFiles(sections){
 function shareBonsWA(){
     const rows=dlRows(); if(!rows.length){ alert('مفيش بونات في العرض ده'); return; }
     /* v1301 محمد: الأيام والفترة ملهاش لازمة في الصورة — اسم العميل بس لو بيدور بيه + شريط عدد البونات/التكعيب/صافي السن */
-    const lbl=dlClientQuery()||'';
+    /* v1307 محمد: لو كل البونات لعميل واحد يتكتب اسمه كامل، وعماد ناجي = «م/ عماد ناجي» (في الصورة بس) */
+    const cls=[...new Set(rows.map(r=>(r.client||'').trim()))]; let lbl=(cls.length===1&&cls[0]) ? cls[0] : (dlClientQuery()||'');
+    if(/عماد\s*ناج[يى]/.test(lbl)) lbl='م/ عماد ناجي';
     let cube=0, sin=0; rows.forEach(r=>{ const q=r.q||{}; DL_SIZES.forEach(x=>cube+=Number(q[x.key])||0); sin+=pureSinQ(q,r.date)+(Number(q.tabaqa)||0)*tabPct(r)/100; });
-    const c='flex:1;text-align:center;padding:8px 6px;font-size:20px', strip=`<div dir="rtl" style="display:flex;gap:6px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;margin:6px 0"><div style="${c}">🚚 عدد البونات <b>${nfmt(rows.length)}</b></div><div style="${c}">📦 التكعيب <b>${nfmt(Math.round(cube*100)/100)} م³</b></div><div style="${c};color:#78350f">🪨 صافي السن <b>${nfmt(Math.round(sin*100)/100)}</b></div></div>`;
+    const c='flex:1;text-align:center;padding:8px 6px;font-size:20px', strip=`<div dir="rtl" style="display:flex;gap:6px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;margin:10px 0 6px"><div style="${c}">🚚 عدد البونات <b>${nfmt(rows.length)}</b></div><div style="${c}">📦 التكعيب <b>${nfmt(Math.round(cube*100)/100)} م³</b></div><div style="${c};color:#78350f">🪨 صافي السن <b>${nfmt(Math.round(sin*100)/100)}</b></div></div>`;
     /* v1305 محمد: الصورة بحجم صفحة عادية — لو البونات كتير تتقسم صفحات، كل صفحة برأس الجدول، والإجمالي في آخر صفحة.
-       v1306 محمد «كبر الخط شوية علشان اعرف اقرأ»: خط 20px، الأعمدة الفاضية في كل البونات مخفية، ولحد 15 بون في الصفحة (بيتوزعوا بالتساوي) */
-    const BIG=`<style>.wa-big .rep-tbl th,.wa-big .rep-tbl td{font-size:20px;padding:7px 9px;font-weight:700}.wa-big .rep-tbl td div{font-size:15px !important}.wa-big .rep-tbl td b{font-size:20px !important}.wa-big .rep-head{font-size:20px}.wa-big .rep-head img{width:60px;height:60px}.wa-big .rep-head div{font-size:16px !important}.wa-big .rep-head div div:first-child{font-size:24px !important}</style>`;
+       v1306 محمد «كبر الخط شوية علشان اعرف اقرأ»: خط 20px، الأعمدة الفاضية في كل البونات مخفية، ولحد 15 بون في الصفحة (بيتوزعوا بالتساوي)
+       v1307 محمد: شريط عدد البونات/التكعيب/صافي السن مرة واحدة بس تحت الجدول في آخر صفحة */
+    const BIG=`<style>.wa-big .rep-tbl th,.wa-big .rep-tbl td{font-size:20px;padding:7px 9px;font-weight:700}.wa-big .rep-tbl td div{font-size:15px !important}.wa-big .rep-tbl td b{font-size:20px !important}.wa-big .rep-head{font-size:20px}.wa-big .rep-head img{width:60px;height:60px}.wa-big .rep-head div{font-size:16px !important}.wa-big .rep-head div div:first-child{font-size:24px !important}.wa-big .rep-head>div:last-child{font-size:24px !important}</style>`;
     const PER=15, nP=Math.ceil(rows.length/PER), per=Math.ceil(rows.length/nP), secs=[];
     for(let p=0;p<nP;p++){ const part=rows.slice(p*per,(p+1)*per), last=p===nP-1, pl=nP>1?`صفحة ${p+1} من ${nP}`:'';
-        secs.push(['البونات'+(lbl?'-'+lbl:'')+(nP>1?'-'+(p+1):''), `${BIG}<div class="rep-sec wa-big" style="white-space:nowrap">${repHeadTxt('البونات'+(pl?' — '+pl:''), esc(lbl))}${strip}${bonsTableHtml(part,false,true,{off:p*per,all:rows,foot:last})}</div>`]); }
+        secs.push(['البونات'+(lbl?'-'+lbl:'')+(nP>1?'-'+(p+1):''), `${BIG}<div class="rep-sec wa-big" style="white-space:nowrap">${repHeadTxt('البونات'+(pl?' — '+pl:''), esc(lbl))}${bonsTableHtml(part,false,true,{off:p*per,all:rows,foot:last,noWorker:true})}${last?strip:''}</div>`]); }
     shareImagesModal('البونات'+(lbl?' — '+lbl:''), htmlToFiles(secs));
 }
 function printBonsOnly(){
