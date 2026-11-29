@@ -12379,12 +12379,12 @@ async function kxBuild(){
     ck.addConditionalFormatting({ref:`D${DR}:D${cr-1}`,rules:[{type:'containsText',operator:'containsText',text:'✖',style:{font:{color:A('B42318'),bold:true},fill:fill('FDE2E1')}},{type:'containsText',operator:'containsText',text:'✔',style:{font:{color:A('1F7A4D'),bold:true},fill:fill('E3F4EA')}}]});
     cell(ck,cr,2,'عدد الملاحظات',{bold:true,bg:FOOT}); cell(ck,cr,3,`=COUNTIF(D${DR}:D${cr-1},"✖*")`,{fmt:'0',bold:true,bg:FOOT}); const CHK_N=`'الفحص'!$C$${cr}`; frz(ck);
     /* لوحة الكسارة — v1313 محمد 2026-11-29 «عاوز ده» (لوحة البرنامج جوه الإكسيل): كروت + رسوم + الخزن + أكبر العملاء والمصروفات، بفترة تختارها (عرض بس، أرقام من الشيتات) */
-    { const nm='لوحة الكسارة', ws=add(nm,'B45309'), DC=30; topbar(ws,'لوحة الكسارة','',DC); for(let j=1;j<=DC;j++) ws.getColumn(j).width=5.6;
-      const BGD='F3F6FA'; for(let r=3;r<=34;r++) for(let j=1;j<=DC;j++) ws.getCell(r,j).fill=fill(BGD);
+    { const nm='لوحة الكسارة', ws=add(nm,'B45309'), DC=30; topbar(ws,'لوحة الكسارة','',DC); ws.getRow(1).height=44; NAVSH[nm]=44; /* v1314 شاشة واحدة */ for(let j=1;j<=DC;j++) ws.getColumn(j).width=5.6;
+      const BGD='F3F6FA'; for(let r=3;r<=27;r++) for(let j=1;j<=DC;j++) ws.getCell(r,j).fill=fill(BGD);
       const H0=36, hc=k=>H0+k; for(let j=H0;j<=H0+24;j++) ws.getColumn(j).hidden=true; /* خانات حساب مخفية */
       const FROM=`$${CL(hc(0))}$3`, TO=`$${CL(hc(1))}$3`, SEL='$D$3';
       /* الفترة */
-      ws.getRow(3).height=30; ws.mergeCells('A3:C3'); { const x=ws.getCell('A3'); x.value='الفترة:'; x.font=FN({size:14,bold:true,color:A(OD)}); x.alignment={horizontal:'left',vertical:'middle'}; }
+      ws.getRow(3).height=24; ws.mergeCells('A3:C3'); { const x=ws.getCell('A3'); x.value='الفترة:'; x.font=FN({size:14,bold:true,color:A(OD)}); x.alignment={horizontal:'left',vertical:'middle'}; }
       ws.mergeCells('D3:H3'); { const x=ws.getCell('D3'); x.value='الشهر'; x.font=FN({size:14,bold:true,color:A('FFFFFF')}); x.fill=fill(OD); x.alignment={horizontal:'center',vertical:'middle'}; x.protection={locked:false};
           x.note='اختار الفترة من السهم: النهارده / الأسبوع / الشهر / من الأول'; }
       ws.dataValidations.add('D3',{type:'list',allowBlank:false,formulae:['"النهارده,الأسبوع,الشهر,من الأول"']});
@@ -12402,24 +12402,24 @@ async function kxBuild(){
       /* الكروت */
       const K=[['💰 المبيعات',`SUMIFS(${B(Lv)},${per(B('A'))})`,'1F4B73','جنيه'],['🚚 عدد البونات',`COUNTIFS(${per(B('A'))})`,'E07A36','بون'],['📦 التكعيب',`SUMIFS(${B(Lq)},${per(B('A'))})`,'0F8B7D','متر'],
           ['⛰ صافي السن',SINF,'7C3AED','متر'],['🧾 المصروفات',EXPF(per(E('A'))),'C0392B','جنيه'],['🏦 التحصيلات',`SUMIFS(${C('C')},${per(C('A'))})`,'1F7A4D','جنيه']];
-      ws.getRow(4).height=10;
+      ws.getRow(4).height=4;
       K.forEach(([l,f,col,u],i)=>{ const c0=i*5+1; for(let r=5;r<=7;r++){ ws.mergeCells(r,c0,r,c0+3); for(let j=c0;j<=c0+3;j++) ws.getCell(r,j).fill=fill(col); }
           const x=ws.getCell(5,c0); x.value=l; x.font=FN({size:12,bold:true,color:A('FFFFFF')}); x.alignment={horizontal:'right',vertical:'bottom',indent:1};
           const v=ws.getCell(6,c0); v.value={formula:f}; v.numFmt='#,##0;[Red]-#,##0'; v.font=FN({size:20,bold:true,color:A('FFFFFF')}); v.alignment={horizontal:'right',vertical:'middle',indent:1};
           const w=ws.getCell(7,c0); w.value=u; w.font=FN({size:10,color:A('E8EEF5')}); w.alignment={horizontal:'right',vertical:'top',indent:1}; });
-      ws.getRow(5).height=22; ws.getRow(6).height=36; ws.getRow(7).height=16; ws.getRow(8).height=12;
+      ws.getRow(5).height=18; ws.getRow(6).height=30; ws.getRow(7).height=12; ws.getRow(8).height=4;
       const sec=(r,c1,c2,t)=>{ ws.mergeCells(r,c1,r,c2); const x=ws.getCell(r,c1); x.value='▌ '+t; x.font=FN({size:14,bold:true,color:A(OD)}); x.alignment={horizontal:'right',vertical:'middle'}; for(let j=c1;j<=c2;j++) ws.getCell(r,j).fill=fill('FFFFFF'); };
       const box=(r1,r2,c1,c2)=>{ for(let r=r1;r<=r2;r++) for(let j=c1;j<=c2;j++) ws.getCell(r,j).fill=fill('FFFFFF'); };
-      ws.getRow(9).height=28; sec(9,1,14,''); ws.getCell(9,1).value={formula:`"▌ المبيعات والمصروفات "&IF(${SEL}="من الأول","كل شهر","كل يوم")`}; sec(9,16,23,'المبيعات حسب الصنف'); sec(9,25,30,'الخزن دلوقتي');
-      box(10,22,1,14); box(10,22,16,23); box(10,22,25,30);
+      ws.getRow(9).height=22; sec(9,1,14,''); ws.getCell(9,1).value={formula:`"▌ المبيعات والمصروفات "&IF(${SEL}="من الأول","كل شهر","كل يوم")`}; sec(9,16,23,'المبيعات حسب الصنف'); sec(9,25,30,'الخزن دلوقتي');
+      box(10,19,1,14); box(10,19,16,23); box(10,19,25,30);
       /* الخزن */
       const bankL=(accounts.find(a=>a.label!=='درج المكتب')||{}).label, zr=l=>TZROW[l]?`'الخزن'!$J$${TZROW[l]}`:'0';
-      [[11,'🏦 '+(bankL||'البنك'),zr(bankL),OD],[15,'🗄 درج المكتب',zr('درج المكتب'),'E07A36'],[19,'📈 صافي الربح (من الأول)',PL_NET,'1F7A4D']].forEach(([r,l,f,col])=>{
+      [[10,'🏦 '+(bankL||'البنك'),zr(bankL),OD],[13,'🗄 درج المكتب',zr('درج المكتب'),'E07A36'],[16,'📈 صافي الربح (من الأول)',PL_NET,'1F7A4D']].forEach(([r,l,f,col])=>{
           ws.mergeCells(r,25,r,30); ws.mergeCells(r+1,25,r+1,30); const bd={style:'medium',color:A(col)};
           for(let j=25;j<=30;j++){ ws.getCell(r,j).border={top:bd}; ws.getCell(r+1,j).border={bottom:bd}; } ws.getCell(r,25).border={top:bd,right:bd}; ws.getCell(r+1,25).border={bottom:bd,right:bd}; ws.getCell(r,30).border={top:bd,left:bd}; ws.getCell(r+1,30).border={bottom:bd,left:bd};
           const x=ws.getCell(r,25); x.value=l; x.font=FN({size:12,bold:true,color:A('5B6B80')}); x.alignment={horizontal:'right',vertical:'middle',indent:1};
-          const v=ws.getCell(r+1,25); v.value={formula:f}; v.numFmt='#,##0;[Red]-#,##0'; v.font=FN({size:18,bold:true,color:A(col)}); v.alignment={horizontal:'left',vertical:'middle',indent:1}; ws.getRow(r).height=22; ws.getRow(r+1).height=30; });
-      for(let r=10;r<=22;r++) if(!ws.getRow(r).height) ws.getRow(r).height=18;
+          const v=ws.getCell(r+1,25); v.value={formula:f}; v.numFmt='#,##0;[Red]-#,##0'; v.font=FN({size:18,bold:true,color:A(col)}); v.alignment={horizontal:'left',vertical:'middle',indent:1}; ws.getRow(r).height=17; ws.getRow(r+1).height=24; });
+      [12,15,18,19].forEach(r=>{ ws.getRow(r).height=10; });
       /* خانات الرسم — بتمشي مع الفترة: كل يوم (النهارده/الأسبوع: آخر 7 أيام على الأقل، الشهر: من أوله) أو كل شهر (من الأول). مدى ثابت 31 سطر عشان يشتغل في أي إكسيل */
       const DD=hc(2), DS=hc(3), DE=hc(4), DL=hc(5), ALL=`${SEL}="من الأول"`, ST=`$${CL(hc(2))}$3`, CNT=`$${CL(hc(3))}$3`;
       ws.getCell(3,hc(2)).value={formula:`IF(${ALL},DATE(YEAR(MAX(${FROM},MIN(${B('A')}))),MONTH(MAX(${FROM},MIN(${B('A')}))),1),MIN(${FROM},${TO}-6))`};
@@ -12439,9 +12439,9 @@ async function kxBuild(){
       { const r=DR+6; ws.getCell(r,TQ).value={formula:`MAX(0,SUM($${CL(ZQ)}$${DR}:$${CL(ZQ)}$${DR+NS-1})-SUM(${CL(TQ)}${DR}:${CL(TQ)}${DR+5}))`};
         ws.getCell(r,TN).value={formula:`IF(${CL(TQ)}${r}>0,"تاني  "&TEXT(${CL(TQ)}${r}/MAX(1,SUM($${CL(ZQ)}$${DR}:$${CL(ZQ)}$${DR+NS-1})),"0%"),"")`}; }
       /* الجداول اللي تحت */
-      ws.getRow(23).height=12; ws.getRow(24).height=28; sec(24,1,10,'أكبر 5 عملاء'); sec(24,12,19,'نقدي و آجل'); sec(24,21,30,'أكبر المصروفات'); box(25,31,1,10); box(25,31,12,19); box(25,31,21,30);
+      ws.getRow(20).height=4; ws.getRow(21).height=22; sec(21,1,10,'أكبر 5 عملاء'); sec(21,12,19,'نقدي و آجل'); sec(21,21,30,'أكبر المصروفات'); box(22,26,1,10); box(22,26,12,19); box(22,26,21,30);
       const top5=(c1,nameRng,valCol,keyCol,color)=>{ const KR=`$${CL(keyCol)}$${DR}:$${CL(keyCol)}$${DR+300}`, VR=`$${CL(valCol)}$${DR}:$${CL(valCol)}$${DR+300}`;
-          for(let k=1;k<=5;k++){ const r=25+k; ws.getRow(r).height=24; ws.mergeCells(r,c1,r,c1+3); ws.mergeCells(r,c1+4,r,c1+6); ws.mergeCells(r,c1+7,r,c1+9);
+          for(let k=1;k<=5;k++){ const r=21+k; ws.getRow(r).height=20; ws.mergeCells(r,c1,r,c1+3); ws.mergeCells(r,c1+4,r,c1+6); ws.mergeCells(r,c1+7,r,c1+9);
               const v=`IFERROR(LARGE(${KR},${k}),0)`, ok=`${v}>=1`;
               const n=ws.getCell(r,c1); n.value={formula:`IF(${ok},INDEX(${nameRng},MATCH(${v},${KR},0)),"")`}; n.font=FN({size:12,bold:true}); n.alignment={horizontal:'right',vertical:'middle',indent:1};
               const b=ws.getCell(r,c1+4); b.value={formula:`IF(${ok},REPT("█",MAX(1,ROUND(INDEX(${VR},MATCH(${v},${KR},0))/MAX(1,MAX(${VR}))*14,0))),"")`}; b.font=FN({size:12,color:A(color)}); b.alignment={horizontal:'right',vertical:'middle'};
@@ -12456,44 +12456,46 @@ async function kxBuild(){
       top5(1,`$${CL(CN)}$${DR}:$${CL(CN)}$${DR+300}`,CV,CK,'1F4B73'); top5(21,`$${CL(XN)}$${DR}:$${CL(XN)}$${DR+300}`,XV,XK,'E07A36');
       /* نقدي وآجل */
       const TOTS=`SUMIFS(${B(Lv)},${per(B('A'))})`;
-      [[26,'آجل','1F4B73'],[28,'نقدي','E07A36']].forEach(([r,l,col])=>{ const f=`SUMIFS(${B(Lv)},${B(Lpay)},"${l}",${per(B('A'))})`; ws.getRow(r).height=24; ws.getRow(r+1).height=24;
+      [[22,'آجل','1F4B73'],[24,'نقدي','E07A36']].forEach(([r,l,col])=>{ const f=`SUMIFS(${B(Lv)},${B(Lpay)},"${l}",${per(B('A'))})`; ws.getRow(r).height=20; ws.getRow(r+1).height=20;
           ws.mergeCells(r,12,r,13); ws.mergeCells(r,14,r,19); ws.mergeCells(r+1,12,r+1,19);
           const a=ws.getCell(r,12); a.value=l; a.font=FN({size:13,bold:true,color:A(col)}); a.alignment={horizontal:'right',vertical:'middle',indent:1};
           const b=ws.getCell(r,14); b.value={formula:`IF(${TOTS}=0,"",REPT("█",MAX(1,ROUND(${f}/${TOTS}*16,0)))&"  "&TEXT(${f}/${TOTS},"0%"))`}; b.font=FN({size:13,bold:true,color:A(col)}); b.alignment={horizontal:'right',vertical:'middle'};
           const c=ws.getCell(r+1,12); c.value={formula:f}; c.numFmt='#,##0 "جنيه"'; c.font=FN({size:12,bold:true,color:A('33475B')}); c.alignment={horizontal:'right',vertical:'middle',indent:1}; });
-      ws.mergeCells(30,12,30,19); { const x=ws.getCell(30,12); x.value='من قيمة البونات في الفترة'; x.font=FN({size:10,color:A('5B6B80')}); x.alignment={horizontal:'center'}; }
-      ws.getRow(32).height=12;
-      ws.views=[{rightToLeft:true,showGridLines:false,state:'frozen',ySplit:3}];
-      ws.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1,printArea:`A1:${CL(DC)}32`}; ws.__keepPage=1;
+      ws.mergeCells(26,12,26,19); { const x=ws.getCell(26,12); x.value='من قيمة البونات في الفترة'; x.font=FN({size:10,color:A('5B6B80')}); x.alignment={horizontal:'center'}; }
+      ws.getRow(27).height=4;
+      ws.views=[{rightToLeft:true,showGridLines:false,zoomScale:75,zoomScaleNormal:75}];
+      ws.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1,printArea:`A1:${CL(DC)}27`}; ws.__keepPage=1;
       const fx=c=>`'${nm}'!$${CL(c)}$${DR}:$${CL(c)}$${DR+30}`;
-      KX_DASH={sheet:nm,bar:{cat:fx(DL),s:fx(DS),e:fx(DE),r1:9,r2:22,c1:0,c2:14},
-          pie:{cat:`'${nm}'!$${CL(TN)}$${DR}:$${CL(TN)}$${DR+6}`,v:`'${nm}'!$${CL(TQ)}$${DR}:$${CL(TQ)}$${DR+6}`,r1:9,r2:22,c1:15,c2:23}}; }
-    /* الرئيسية — v1313 محمد 2026-11-29 اختار «أول شكل»: 6 كروت ملونة + مربعات كبيرة لكل الشيتات في مجموعات (عرض بس) */
-    const h=home, HC=30; for(let j=1;j<=HC;j++) h.getColumn(j).width=5.6;
-    h.mergeCells(1,1,1,HC); { const c=h.getCell(1,1); c.value={richText:[{text:'كسارة الديار',font:FN({size:28,bold:true,color:A('FFFFFF')})},{text:'\nالشاشة الرئيسية',font:FN({size:14,bold:true,color:A('F5C24B')})}]}; c.fill=fill(OD); c.alignment={horizontal:'right',vertical:'middle',wrapText:true,indent:2}; } h.getRow(1).height=66;
-    h.mergeCells(2,1,2,HC); { const c=h.getCell(2,1); c.value={formula:`"البيانات من البرنامج لحد ${ASOF}  •  النهارده: "&TEXT(TODAY(),"dd/mm/yyyy")&"  •  دوس على أي مربع يفتحلك الشيت بتاعه"`}; c.font=FN({size:11,color:A('5B6B80')}); c.alignment={horizontal:'center',vertical:'middle'}; c.fill=fill('F3F6FA'); } h.getRow(2).height=20;
+      KX_DASH={sheet:nm,bar:{cat:fx(DL),s:fx(DS),e:fx(DE),r1:9,r2:19,c1:0,c2:14},
+          pie:{cat:`'${nm}'!$${CL(TN)}$${DR}:$${CL(TN)}$${DR+6}`,v:`'${nm}'!$${CL(TQ)}$${DR}:$${CL(TQ)}$${DR+6}`,r1:9,r2:19,c1:15,c2:23}}; }
+    /* الرئيسية — v1313 محمد 2026-11-29 اختار «أول شكل»: 6 كروت ملونة + مربعات كبيرة لكل الشيتات في مجموعات (عرض بس)
+       v1314 «لتنزل لتحت ليه؟»: كله على شاشة واحدة من غير سكرول (6 مربعات في الصف، صفوف أقصر، زوم 75%) */
+    const h=home, HC=36, TH=44; for(let j=1;j<=HC;j++) h.getColumn(j).width=5.2;
+    h.mergeCells(1,1,1,HC); { const c=h.getCell(1,1); c.value={richText:[{text:'كسارة الديار',font:FN({size:26,bold:true,color:A('FFFFFF')})},{text:`\nالشاشة الرئيسية  •  البيانات من البرنامج لحد ${ASOF}`,font:FN({size:12,bold:true,color:A('F5C24B')})}]}; c.fill=fill(OD); c.alignment={horizontal:'right',vertical:'middle',wrapText:true,indent:2}; } h.getRow(1).height=52;
     const mon=rd=>`${rd},">="&${MS},${rd},"<"&EDATE(${MS},1)`;
-    h.mergeCells(3,1,3,HC); { const c=h.getCell(3,1); c.value={formula:`HYPERLINK("#'الفحص'!A1",IF(${CHK_N}=0,"✔  فحص الملف: كل حاجة سليمة والميزانية متزنة","✖  فحص الملف: فيه "&${CHK_N}&" ملاحظة — دوس هنا تشوفها"))`}; c.font=FN({bold:true,size:13,color:A('FFFFFF')}); c.alignment={horizontal:'center',vertical:'middle'}; c.fill=fill('1F7A4D'); }
-    h.getRow(3).height=26; h.addConditionalFormatting({ref:`A3:${CL(HC)}3`,rules:[{type:'expression',formulae:[`${CHK_N}>0`],style:{fill:fill('B42318')}}]});
-    for(let r=4;r<=60;r++) for(let j=1;j<=HC;j++) h.getCell(r,j).fill=fill('F3F6FA');
-    h.getRow(4).height=12;
+    h.mergeCells(2,1,2,HC); { const c=h.getCell(2,1); c.value={formula:`HYPERLINK("#'الفحص'!A1",IF(${CHK_N}=0,"✔  فحص الملف: كل حاجة سليمة والميزانية متزنة","✖  فحص الملف: فيه "&${CHK_N}&" ملاحظة — دوس هنا تشوفها"))`}; c.font=FN({bold:true,size:13,color:A('FFFFFF')}); c.alignment={horizontal:'center',vertical:'middle'}; c.fill=fill('1F7A4D'); }
+    h.getRow(2).height=22; h.addConditionalFormatting({ref:`A2:${CL(HC)}2`,rules:[{type:'expression',formulae:[`${CHK_N}>0`],style:{fill:fill('B42318')}}]});
+    for(let r=3;r<=32;r++) for(let j=1;j<=HC;j++) h.getCell(r,j).fill=fill('F3F6FA');
+    h.getRow(3).height=6;
     { const bankL=(accounts.find(a=>a.label!=='درج المكتب')||{}).label, zr=l=>TZROW[l]?`'الخزن'!$J$${TZROW[l]}`:'0';
       const K=[['💰 المبيعات (الشهر)',`SUMIFS(${B(Lv)},${mon(B('A'))})`,'1F4B73'],['🏦 التحصيلات (الشهر)',`SUMIFS(${C('C')},${mon(C('A'))})`,'1F7A4D'],['🧾 المصروفات (الشهر)',`SUMIFS(${E('D')},${mon(E('A'))})`,'C0392B'],
           ['🏛 '+(bankL||'البنك'),zr(bankL),'0E7090'],['🗄 درج المكتب',zr('درج المكتب'),'E07A36'],['📈 صافي الربح',PL_NET,'6D28D9']];
-      K.forEach(([l,f,col],i)=>{ const c0=i*5+1; h.mergeCells(5,c0,5,c0+3); h.mergeCells(6,c0,6,c0+3);
-          for(let j=c0;j<=c0+3;j++){ h.getCell(5,j).fill=fill(col); h.getCell(6,j).fill=fill(col); }
-          const x=h.getCell(5,c0); x.value=l; x.font=FN({size:12,bold:true,color:A('FFFFFF')}); x.alignment={horizontal:'right',vertical:'bottom',indent:1};
-          const v=h.getCell(6,c0); v.value={formula:f}; v.numFmt='#,##0;[Red]-#,##0'; v.font=FN({size:20,bold:true,color:A('FFFFFF')}); v.alignment={horizontal:'right',vertical:'middle',indent:1}; }); }
-    h.getRow(5).height=24; h.getRow(6).height=38; h.getRow(7).height=14;
-    h.views=[{rightToLeft:true,showGridLines:false,state:'frozen',ySplit:3}]; /* العنوان ثابت */
-    const NAV=[['المتابعة','B45309',[['لوحة الكسارة','الكروت والرسوم']]],
-        ['التسجيل','1F7A4D',[['البونات','بون جديد'],['التحصيلات','فلوس من عميل'],['المصروفات','مصروف أو سلفة'],['المشتريات','فاتورة شراء'],['دفعات الموردين','دفع لمورد'],['المستخلصات','مستخلص مقاول'],['صرف المخزون','صرف صنف'],['الإيرادات','إيراد تاني'],['التحويلات','بين الخزن']]],
+      K.forEach(([l,f,col],i)=>{ const c0=i*6+1; h.mergeCells(4,c0,4,c0+4); h.mergeCells(5,c0,5,c0+4);
+          for(let j=c0;j<=c0+4;j++){ h.getCell(4,j).fill=fill(col); h.getCell(5,j).fill=fill(col); }
+          const x=h.getCell(4,c0); x.value=l; x.font=FN({size:13,bold:true,color:A('FFFFFF')}); x.alignment={horizontal:'right',vertical:'bottom',indent:1};
+          const v=h.getCell(5,c0); v.value={formula:f}; v.numFmt='#,##0;[Red]-#,##0'; v.font=FN({size:22,bold:true,color:A('FFFFFF')}); v.alignment={horizontal:'right',vertical:'middle',indent:1}; }); }
+    h.getRow(4).height=20; h.getRow(5).height=34; h.getRow(6).height=8;
+    h.views=[{rightToLeft:true,showGridLines:false,zoomScale:75,zoomScaleNormal:75}]; /* شاشة واحدة من غير سكرول */
+    const NAV=[['التسجيل','1F7A4D',[['البونات','بون جديد'],['التحصيلات','فلوس من عميل'],['المصروفات','مصروف أو سلفة'],['المشتريات','فاتورة شراء'],['دفعات الموردين','دفع لمورد'],['المستخلصات','مستخلص مقاول'],['صرف المخزون','صرف صنف'],['الإيرادات','إيراد تاني'],['التحويلات','بين الخزن']]],
         ['الحسابات والكشوف',OD,[['الخزن','البنك والدرج'],['أرصدة العملاء','لينا وعليهم'],['كشف عميل','عميل واحد'],['أرصدة الموردين','الموردين'],['أصحاب المعدات','أرصدتهم'],['كشف صاحب معدة','واحد بس'],['المخزون','الأرصدة'],['نقلات السولار','السولار'],['الرواتب','الموظفين']]],
         ['القوائم المالية','0E7090',[['قائمة الدخل','الربح'],['المركز المالي','الميزانية'],['ميزان المراجعة','الميزان'],['الفحص','مراجعة الملف'],['دليل الأكواد','إضافة أسماء']]]];
-    rr=8; const TILES=[];
-    NAV.forEach(([g,col,its])=>{ its=its.filter(([s])=>SH[s]); if(!its.length) return; h.mergeCells(rr,1,rr,HC); const x=h.getCell(rr,1); x.value='▌ '+g; x.font=FN({bold:true,size:15,color:A(col)}); x.alignment={horizontal:'right',vertical:'middle'}; h.getRow(rr).height=28; rr++;
-        its.forEach(([s,hint],k)=>{ if(k&&k%5===0) rr+=3; const cc=(k%5)*6+1; TILES.push({s,lab:s,hint,col,r:rr,c:cc}); h.getRow(rr).height=28; h.getRow(rr+1).height=28; h.getRow(rr+2).height=10; });
-        rr+=4; });
+    rr=7; const TILES=[];
+    /* «لوحة الكسارة»: مربع كبير فوق في العنوان على الشمال */
+    if(SH['لوحة الكسارة']) TILES.push({s:'لوحة الكسارة',lab:'لوحة الكسارة',hint:'الكروت والرسوم',col:'E07A36',r:1,c:30,top:6,bot:46});
+    NAV.forEach(([g,col,its])=>{ its=its.filter(([s])=>SH[s]); if(!its.length) return; h.mergeCells(rr,1,rr,HC); const x=h.getCell(rr,1); x.value='▌ '+g; x.font=FN({bold:true,size:15,color:A(col)}); x.alignment={horizontal:'right',vertical:'middle'}; h.getRow(rr).height=22; rr++;
+        its.forEach(([s,hint],k)=>{ if(k&&k%6===0) rr+=2; const cc=(k%6)*6+1; TILES.push({s,lab:s,hint,col,r:rr,c:cc,top:0,bot:TH}); h.getRow(rr).height=TH; h.getRow(rr+1).height=6; });
+        rr+=2; });
+    h.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1,printArea:`A1:${CL(HC)}${rr}`}; h.__keepPage=1;
     const chartRow=rr;
     /* ترتيب الشيتات */
     const order=['الرئيسية','لوحة الكسارة','البونات','التحصيلات','المصروفات','المشتريات','دفعات الموردين','المستخلصات','صرف المخزون','الإيرادات','التحويلات','الخزن','أرصدة العملاء','كشف عميل','أرصدة الموردين','أصحاب المعدات','كشف صاحب معدة','المخزون','نقلات السولار','الرواتب','قائمة الدخل','المركز المالي','ميزان المراجعة','الفحص','دليل الأكواد'];
@@ -12540,11 +12542,11 @@ function kxSpXml(id,name,rid,S,lab,sz){ const esc=t=>String(t).replace(/&/g,'&am
     return `<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="${id}" name="${name}" descr="${esc(lab)}"><a:hlinkClick r:id="${rid}"/></xdr:cNvPr><xdr:cNvSpPr><a:spLocks noMove="1" noResize="1" noRot="1" noTextEdit="1" noChangeShapeType="1"/></xdr:cNvSpPr></xdr:nvSpPr><xdr:spPr>${geom}${fillx}<a:ln w="${S.lnw||9525}">${S.ln?`<a:solidFill><a:srgbClr val="${S.ln}"/></a:solidFill>`:'<a:noFill/>'}</a:ln>${sh0}</xdr:spPr><xdr:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr" rtlCol="1"/><a:lstStyle/><a:p><a:pPr algn="ctr" rtl="1"/>${S.icon&&KX_ICON[S.icon]?`<a:r><a:rPr lang="en-US" sz="${sz||S.sz||1000}"><a:latin typeface="Segoe UI Emoji"/><a:ea typeface="Segoe UI Emoji"/><a:cs typeface="Segoe UI Emoji"/><a:sym typeface="Segoe UI Emoji"/></a:rPr><a:t>${KX_ICON[S.icon]}</a:t></a:r><a:r><a:rPr lang="ar-EG" sz="${sz||S.sz||1000}"><a:latin typeface="Arial"/><a:cs typeface="Arial"/></a:rPr><a:t> </a:t></a:r>`:''}<a:r><a:rPr lang="ar-EG" sz="${sz||S.sz||1000}" b="${S.b===0?0:1}"><a:solidFill><a:srgbClr val="${S.fg}"/></a:solidFill><a:latin typeface="Arial"/><a:cs typeface="Arial"/></a:rPr><a:t>${esc(lab)}</a:t></a:r></a:p></xdr:txBody></xdr:sp>`; }
 /* v1313: مربع الرئيسية (كارت أبيض + خط ملون تحت + أيقونة + اسم الشيت + سطر صغير) */
 function kxTileXml(t,rid,i){ const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-    const anc=(r2,off,inner)=>`<xdr:twoCellAnchor editAs="absolute"><xdr:from><xdr:col>${t.c-1}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${t.r-1}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>${t.c+4}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${r2}</xdr:row><xdr:rowOff>${off}</xdr:rowOff></xdr:to>${inner}<xdr:clientData fPrintsWithSheet="1"/></xdr:twoCellAnchor>`;
+    const P=12700, anc=(b,inner)=>`<xdr:twoCellAnchor editAs="absolute"><xdr:from><xdr:col>${t.c-1}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${t.r-1}</xdr:row><xdr:rowOff>${Math.round((t.top||0)*P)}</xdr:rowOff></xdr:from><xdr:to><xdr:col>${t.c+4}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${t.r-1}</xdr:row><xdr:rowOff>${Math.round(b*P)}</xdr:rowOff></xdr:to>${inner}<xdr:clientData fPrintsWithSheet="1"/></xdr:twoCellAnchor>`;
     const sp=(id,nm,fillC,ln,txt,shadow)=>`<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="${id}" name="${nm}" descr="${esc(t.lab)}"><a:hlinkClick r:id="${rid}"/></xdr:cNvPr><xdr:cNvSpPr><a:spLocks noMove="1" noResize="1" noRot="1" noTextEdit="1" noChangeShapeType="1"/></xdr:cNvSpPr></xdr:nvSpPr><xdr:spPr><a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val 12000"/></a:avLst></a:prstGeom><a:solidFill><a:srgbClr val="${fillC}"/></a:solidFill><a:ln w="9525">${ln?`<a:solidFill><a:srgbClr val="${ln}"/></a:solidFill>`:'<a:noFill/>'}</a:ln>${shadow?'<a:effectLst><a:outerShdw blurRad="38100" dist="12700" dir="5400000" algn="t" rotWithShape="0"><a:srgbClr val="0B1520"><a:alpha val="12000"/></a:srgbClr></a:outerShdw></a:effectLst>':''}</xdr:spPr>${txt||'<xdr:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="ar-EG"/></a:p></xdr:txBody>'}</xdr:sp>`;
     const ic=KX_ICON[t.s]||'📄', E='<a:latin typeface="Segoe UI Emoji"/><a:ea typeface="Segoe UI Emoji"/><a:cs typeface="Segoe UI Emoji"/><a:sym typeface="Segoe UI Emoji"/>', F='<a:latin typeface="Arial"/><a:cs typeface="Arial"/>';
-    const txt=`<xdr:txBody><a:bodyPr wrap="square" lIns="91440" tIns="0" rIns="137160" bIns="0" anchor="ctr" rtlCol="1"/><a:lstStyle/><a:p><a:pPr algn="r" rtl="1"/><a:r><a:rPr lang="en-US" sz="1400">${E}</a:rPr><a:t>${ic}</a:t></a:r><a:r><a:rPr lang="ar-EG" sz="1300" b="1"><a:solidFill><a:srgbClr val="0B1520"/></a:solidFill>${F}</a:rPr><a:t>  ${esc(t.lab)}</a:t></a:r></a:p>${t.hint?`<a:p><a:pPr algn="r" rtl="1"/><a:r><a:rPr lang="ar-EG" sz="1100"><a:solidFill><a:srgbClr val="5B6B80"/></a:solidFill>${F}</a:rPr><a:t>${esc(t.hint)}</a:t></a:r></a:p>`:''}</xdr:txBody>`;
-    return anc(t.r+1,0,sp(2+2*i,'tileb'+i,t.col,null,null,1))+anc(t.r,304800,sp(3+2*i,'tile'+i,'FFFFFF','DFE6EE',txt,0)); }
+    const txt=`<xdr:txBody><a:bodyPr wrap="square" lIns="91440" tIns="0" rIns="137160" bIns="0" anchor="ctr" rtlCol="1"/><a:lstStyle/><a:p><a:pPr algn="r" rtl="1"/><a:r><a:rPr lang="en-US" sz="1400">${E}</a:rPr><a:t>${ic}</a:t></a:r><a:r><a:rPr lang="ar-EG" sz="1200" b="1"><a:solidFill><a:srgbClr val="0B1520"/></a:solidFill>${F}</a:rPr><a:t>  ${esc(t.lab)}</a:t></a:r></a:p>${t.hint?`<a:p><a:pPr algn="r" rtl="1"/><a:r><a:rPr lang="ar-EG" sz="1100"><a:solidFill><a:srgbClr val="5B6B80"/></a:solidFill>${F}</a:rPr><a:t>${esc(t.hint)}</a:t></a:r></a:p>`:''}</xdr:txBody>`;
+    return anc(t.bot,sp(2+2*i,'tileb'+i,t.col,null,null,1))+anc(t.bot-3.5,sp(3+2*i,'tile'+i,'FFFFFF','DFE6EE',txt,0)); }
 /* v1313: رسمين «لوحة الكسارة» (المبيعات والمصروفات كل يوم + المبيعات حسب الصنف) — بيتضافوا لنفس رسمة شريط الزراير بتاعة الشيت */
 async function kxAddDash(z,DRW){
     const K=KX_DASH; if(!K||!DRW[K.sheet]) return; const d=DRW[K.sheet];
