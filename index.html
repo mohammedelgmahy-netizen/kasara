@@ -15219,5 +15219,35 @@ function lgOpen(k){ try{ const t=document.getElementById('tab-ledger'); if(!t) r
     if(typeof oST==='function') window.switchTab=switchTab=function(tabId){ const r=oST.apply(this,arguments); if(tabId==='ledger'){ const t=document.getElementById('tab-ledger'), ttl=document.getElementById('lg-back-ttl'); if(t) t.classList.remove('lg-home','lg-saved'); const a=t&&t.querySelector(':scope > .subpage.active'), it=a&&LG_ITEMS.find(x=>'sub-ledger-'+x[0]===a.id); if(ttl&&it) ttl.textContent=it[1]+' '+it[2]; } return r; };
 })();
 </script>
+<style id="kbrow-css">/* v1295 محمد 2026-11-29: الصف المظلل بينزل/يطلع بأسهم الكيبورد — عرض بس */
+body.kbrow-on main table tbody tr:hover:not(.kb-row) td{background:transparent !important}
+body.kbrow-on main table tbody tr:nth-child(even):hover:not(.kb-row) td{background:rgba(246,248,251,.6) !important}
+body.kbrow-on main table tbody tr.kb-row td{background:var(--od-t) !important}
+</style>
+<script>
+/* v1295 محمد 2026-11-29: «عاوز الخط اللي عليه السهم ينزل مع كل ضغطة سهم لأسفل أو لأعلى» — في سجل البونات وكل جداول البرنامج. عرض بس، ولا رقم بيتغير */
+(function(){
+  let cur=null, kb=false;
+  const rowOf=t=>(t&&t.closest)?t.closest('main table tbody tr'):null;
+  const vis=r=>r&&r.isConnected&&r.offsetParent!==null&&r.getClientRects().length>0;
+  function setKb(on){ kb=on; document.body.classList.toggle('kbrow-on',on); }
+  function mark(r){ if(cur&&cur!==r) cur.classList.remove('kb-row'); cur=r; if(r) r.classList.add('kb-row'); }
+  document.addEventListener('mouseover',e=>{ if(kb) return; const r=rowOf(e.target); if(r) mark(r); else if(cur&&!(e.target.closest&&e.target.closest('main table'))) mark(null); },true);
+  document.addEventListener('mousemove',e=>{ if(!kb) return; if(!(e.movementX||e.movementY)) return; setKb(false); mark(rowOf(e.target)); },true);
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowDown'&&e.key!=='ArrowUp') return;
+    if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey) return;
+    const a=document.activeElement; if(a&&(/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)||a.isContentEditable)) return;
+    if(!vis(cur)) return;
+    const down=e.key==='ArrowDown'; let n=down?cur.nextElementSibling:cur.previousElementSibling;
+    while(n&&!vis(n)) n=down?n.nextElementSibling:n.previousElementSibling;
+    e.preventDefault();
+    if(!n) return;
+    setKb(true); mark(n);
+    try{ const th=n.closest('table').querySelector('thead'); n.style.scrollMarginTop=((th?th.offsetHeight:0)+6)+'px'; n.style.scrollMarginBottom='6px'; }catch(_){}
+    n.scrollIntoView({block:'nearest'});
+  },true);
+})();
+</script>
 </body>
 </html>
