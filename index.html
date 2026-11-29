@@ -845,7 +845,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                             <button type="button" onclick="dlShiftDay(1)" title="اليوم اللي بعده" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold">◀</button>
                         </span>
                         <button type="button" id="dl-days-list" onclick="dlDaysPicker()" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold">📅 سجل كل يوم</button>
-                        <span id="dl-range-wrap" style="display:inline-flex" class="items-center gap-1 text-xs font-bold text-slate-600">من <input id="dl-view-from" type="date" onchange="dlRangeChanged()" class="bg-white border border-slate-200 rounded px-2 py-1 text-xs"> إلى <input id="dl-view-to" type="date" onchange="dlRangeChanged()" class="bg-white border border-slate-200 rounded px-2 py-1 text-xs"></span>
+                        <span id="dl-range-wrap" style="display:none" class="items-center gap-1 text-xs font-bold text-slate-600">من <input id="dl-view-from" type="date" onchange="dlRangeChanged()" class="bg-white border border-slate-200 rounded px-2 py-1 text-xs"> إلى <input id="dl-view-to" type="date" onchange="dlRangeChanged()" class="bg-white border border-slate-200 rounded px-2 py-1 text-xs"></span>
                         <span class="inline-flex items-center gap-1 text-xs font-bold text-slate-600">من بون <input id="dl-bon-from" type="number" inputmode="numeric" oninput="renderDailyLog()" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold w-20"> إلى بون <input id="dl-bon-to" type="number" inputmode="numeric" oninput="renderDailyLog()" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold w-20"></span>
                         <button type="button" id="dl-pay-kind" value="ALL" onclick="dlPayKindNext(this)" class="bg-white border border-amber-500 text-amber-700 rounded px-3 py-1 text-xs font-bold">نقدي + آجل (الكل)</button>
                         <select id="dl-filter-client" onchange="renderDailyLog()" style="display:none" class="bg-white border border-slate-200 rounded px-2 py-1 text-xs"></select>
@@ -11722,7 +11722,7 @@ function dlShiftDay(dir){
     const days = [...new Set((db.dailyLog||[]).map(r=>r.date))].sort();
     const target = dir<0 ? days.filter(d=>d<cur).pop() : days.find(d=>d>cur);
     if(!target){ alert(dir<0 ? 'مفيش أيام فيها بونات قبل كده' : 'مفيش أيام فيها بونات بعد كده'); return; }
-    el.value = target; renderDailyLog();
+    el.value = target; window.__dlDayPicked=true; renderDailyLog();
 }
 function fillDaysList(){
     const s = document.getElementById('dl-days-list'); if(!s) return;
@@ -11770,8 +11770,9 @@ function dlpApply(){
     const p = dlpPicked(); if(!p.length){ alert('اختار يوم واحد على الأقل'); return; }
     const vm = document.getElementById('dl-view-mode');
     document.getElementById('dlp-modal')?.remove();
+    window.__dlDayPicked=false;
     if(p.includes('')){ window.__dlDays=[]; vm.value='ALL'; }
-    else if(p.length===1){ window.__dlDays=[]; vm.value='DAY'; document.getElementById('dl-view-date').value=p[0]; }
+    else if(p.length===1){ window.__dlDays=[]; window.__dlDayPicked=true; vm.value='DAY'; document.getElementById('dl-view-date').value=p[0]; }
     else { window.__dlDays=p.slice().sort(); vm.value='MULTI'; }
     dlModeChanged();
 }
@@ -11832,9 +11833,10 @@ function dlBonRange(){ const n=id=>{ const v=String(document.getElementById(id)?
 function dlBonIn(n){ const b=dlBonRange(); if(!b) return true; n=Number(n); if(!isFinite(n)) return false; return (b.f==null||n>=b.f) && (b.t==null||n<=b.t); }
 function dlSearchOn(){ return !!(dlClientQuery() || dlBonRange()); }
 function dlClientRange(){ if(!dlSearchOn() || (document.getElementById('dl-view-mode')?.value||'DAY')!=='RANGE') return null; return {from:document.getElementById('dl-view-from')?.value||'', to:document.getElementById('dl-view-to')?.value||''}; }
-function dlClientInRange(d){ if((document.getElementById('dl-view-mode')?.value)==='MULTI') return dlInDay(d); const cr=dlClientRange(); return !cr || ((!cr.from||d>=cr.from)&&(!cr.to||d<=cr.to)); }
+/* v1302 محمد «على كدا لهم لازمة؟»: خانتين من/إلى تاريخ اتشالوا من الشاشة — الأيام بتتختار من قايمة الأيام؛ لو اختار يوم بإيده البحث بالعميل/البون بيبقى على اليوم ده */
+function dlClientInRange(d){ const _m=document.getElementById('dl-view-mode')?.value; if(_m==='MULTI' || (_m==='DAY' && window.__dlDayPicked)) return dlInDay(d); const cr=dlClientRange(); return !cr || ((!cr.from||d>=cr.from)&&(!cr.to||d<=cr.to)); }
 function dlClientLabel(){ const cr=dlClientRange(), q=dlClientQuery(), b=dlBonRange(), m=document.getElementById('dl-view-mode')?.value;
-    return 'بونات ' + (q?`العميل «${q}» `:'') + (b?`من بون ${b.f??'الأول'} إلى بون ${b.t??'الآخر'} `:'') + (m==='MULTI' ? '— '+dlMultiLabel() : cr ? `من ${dmy(cr.from)||'البداية'} إلى ${dmy(cr.to)||'النهارده'}` : 'من بداية الشغل'); }
+    return 'بونات ' + (q?`العميل «${q}» `:'') + (b?`من بون ${b.f??'الأول'} إلى بون ${b.t??'الآخر'} `:'') + (m==='MULTI' ? '— '+dlMultiLabel() : (m==='DAY' && window.__dlDayPicked) ? (()=>{ const d=document.getElementById('dl-view-date')?.value||todayISO(); return `يوم ${dayNameAr(d)} ${dmy(d)}`; })() : cr ? `من ${dmy(cr.from)||'البداية'} إلى ${dmy(cr.to)||'النهارده'}` : 'من بداية الشغل'); }
 function dlRows(){
     const mode = document.getElementById('dl-view-mode')?.value || 'DAY';
     const day = document.getElementById('dl-view-date')?.value || todayISO();
