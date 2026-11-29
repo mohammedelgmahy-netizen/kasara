@@ -11261,6 +11261,8 @@ async function reportPartFiles(names, d){
     for(const [name, html] of dailyReportSections(d).filter(([n])=>names.includes(n))){
         const box=document.createElement('div'); box.style.cssText='position:fixed;left:-10000px;top:0;width:900px;background:#fff;padding:18px;direction:rtl;color:#000';
         box.innerHTML=html; document.body.appendChild(box);
+        /* v1305: لو الجدول أعرض من 900 الصندوق يوسع عشان مفيش أعمدة تتقص من الشمال */
+        if(box.scrollWidth>box.clientWidth+1) box.style.width=(box.scrollWidth+4)+'px';
         try{ const canvas=await H2C(box); const blob=await new Promise(r=>canvas.toBlob(r,'image/png')); files.push(new File([blob], `${name}-${d}.png`, {type:'image/png'})); }
         finally{ box.remove(); }
     }
@@ -13613,16 +13615,19 @@ function dlViewLabel(){
 function repHeadTxt(title, sub){
     return `<div class="rep-head"><div style="display:flex;align-items:center;gap:10px"><img src="${brandLogoSrc()}" alt=""><div><div style="font-weight:800;font-size:17px">${siteName()}</div><div style="font-size:11px;color:#555">${title}</div></div></div><div style="font-weight:800">${sub||''}</div></div>`;
 }
-function bonsTableHtml(rows, withNet, compact){
+function bonsTableHtml(rows, withNet, compact, pg){
+    /* v1305 pg = {off, all, foot}: صفحة من صورة واتساب — الترقيم بيكمل، والإجمالي (على كل البونات) في آخر صفحة بس */
     const SZ = compact ? DL_SIZES.filter(s=>rows.some(r=>Number((r.q||{})[s.key])||0)) : DL_SIZES;
     const sums = {}; DL_SIZES.forEach(s=>sums[s.key]=0); let net = 0;
-    const body = rows.map((r,i)=>{ DL_SIZES.forEach(s=>sums[s.key]+=Number((r.q||{})[s.key])||0); const ns = bonNetSin(r); net += ns;
-        return `<tr><td>${i+1}</td><td>${dmy(r.date)}</td><td>${esc(r.bon||'-')}</td><td>${esc(r.client||'')}</td><td>${esc(r.tractor||'')}</td><td>${esc(r.trailer||'')}</td>
+    const off = pg ? pg.off||0 : 0;
+    if(pg && pg.all) pg.all.forEach(r=>{ DL_SIZES.forEach(s=>sums[s.key]+=Number((r.q||{})[s.key])||0); net += bonNetSin(r); });
+    const body = rows.map((r,i)=>{ const ns = bonNetSin(r); if(!(pg && pg.all)){ DL_SIZES.forEach(s=>sums[s.key]+=Number((r.q||{})[s.key])||0); net += ns; }
+        return `<tr><td>${off+i+1}</td><td>${dmy(r.date)}</td><td>${esc(r.bon||'-')}</td><td>${esc(r.client||'')}</td><td>${esc(r.tractor||'')}</td><td>${esc(r.trailer||'')}</td>
         ${SZ.map(s=>`<td>${(r.q||{})[s.key]?nfmt(r.q[s.key]):''}${s.key==='tabaqa'&&r.tabaqaPct&&(r.q||{}).tabaqa?` (${r.tabaqaPct}%)`:''}</td>`).join('')}
         ${withNet?`<td>${ns?nfmt(ns):''}</td>`:`<td>${esc(r.worker||'')}</td>`}</tr>`; }).join('');
     return `<table class="rep-tbl"><thead><tr><th>م</th><th>التاريخ</th><th>البون</th><th>العميل</th><th>الجرار</th><th>المقطورة</th>${SZ.map(s=>`<th>${s.label}</th>`).join('')}<th>${withNet?'صافي السن':'الشغل تبع'}</th></tr></thead>
         <tbody>${body || `<tr><td colspan="${7+SZ.length}" style="text-align:center">مفيش بونات</td></tr>`}</tbody>
-        ${rows.length?`<tfoot><tr><td colspan="6">الإجمالي (${rows.length} بون)</td>${SZ.map(s=>`<td>${nfmt(sums[s.key])}${(compact?s===SZ[SZ.length-1]:s.key==='tabaqa')?`<div style="border-top:1px solid #333;margin-top:3px;padding-top:3px;font-size:11px">إجمالي الكمية (سن + طبقة)<br><b style="font-size:13px">${nfmt(DL_SIZES.reduce((a,x)=>a+(sums[x.key]||0),0))}</b></div>`:''}</td>`).join('')}<td>${withNet?nfmt(net):`<div style="font-size:11px">صافي السن</div><b style="font-size:13px">${nfmt(net)}</b>`}</td></tr></tfoot>`:''}</table>`;
+        ${rows.length && !(pg && pg.foot===false)?`<tfoot><tr><td colspan="6">الإجمالي (${(pg&&pg.all||rows).length} بون)</td>${SZ.map(s=>`<td>${nfmt(sums[s.key])}${(compact?s===SZ[SZ.length-1]:s.key==='tabaqa')?`<div style="border-top:1px solid #333;margin-top:3px;padding-top:3px;font-size:11px">إجمالي الكمية (سن + طبقة)<br><b style="font-size:13px">${nfmt(DL_SIZES.reduce((a,x)=>a+(sums[x.key]||0),0))}</b></div>`:''}</td>`).join('')}<td>${withNet?nfmt(net):`<div style="font-size:11px">صافي السن</div><b style="font-size:13px">${nfmt(net)}</b>`}</td></tr></tfoot>`:''}</table>`;
 }
 async function htmlToFiles(sections){
     await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
@@ -13630,6 +13635,8 @@ async function htmlToFiles(sections){
     for(const [name, html] of sections){
         const box=document.createElement('div'); box.style.cssText='position:fixed;left:-10000px;top:0;width:900px;background:#fff;padding:18px;direction:rtl;color:#000';
         box.innerHTML=html; document.body.appendChild(box);
+        /* v1305: لو الجدول أعرض من 900 الصندوق يوسع عشان مفيش أعمدة تتقص من الشمال */
+        if(box.scrollWidth>box.clientWidth+1) box.style.width=(box.scrollWidth+4)+'px';
         try{ const canvas=await H2C(box); const blob=await new Promise(r=>canvas.toBlob(r,'image/png')); files.push(new File([blob], name.replace(/[\\/:*?"<>|]/g,'-')+'.png', {type:'image/png'})); }
         finally{ box.remove(); }
     }
@@ -13641,7 +13648,11 @@ function shareBonsWA(){
     const lbl=dlClientQuery()||'';
     let cube=0, sin=0; rows.forEach(r=>{ const q=r.q||{}; DL_SIZES.forEach(x=>cube+=Number(q[x.key])||0); sin+=pureSinQ(q,r.date)+(Number(q.tabaqa)||0)*tabPct(r)/100; });
     const c='flex:1;text-align:center;padding:6px 4px;font-size:13px', strip=`<div dir="rtl" style="display:flex;gap:6px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;margin:6px 0"><div style="${c}">🚚 عدد البونات <b>${nfmt(rows.length)}</b></div><div style="${c}">📦 التكعيب <b>${nfmt(Math.round(cube*100)/100)} م³</b></div><div style="${c};color:#78350f">🪨 صافي السن <b>${nfmt(Math.round(sin*100)/100)}</b></div></div>`;
-    shareImagesModal('البونات'+(lbl?' — '+lbl:''), htmlToFiles([['البونات'+(lbl?'-'+lbl:''), `<div class="rep-sec">${repHeadTxt('البونات', esc(lbl))}${strip}${bonsTableHtml(rows,false)}</div>`]]));
+    /* v1305 محمد: الصورة بحجم صفحة عادية — لو البونات كتير تتقسم صفحات (لحد 25 بون في الصفحة، ولو أكتر بيتوزعوا بالتساوي)، كل صفحة برأس الجدول، والإجمالي في آخر صفحة */
+    const PER=25, nP=Math.ceil(rows.length/PER), per=Math.ceil(rows.length/nP), secs=[];
+    for(let p=0;p<nP;p++){ const part=rows.slice(p*per,(p+1)*per), last=p===nP-1, pl=nP>1?`صفحة ${p+1} من ${nP}`:'';
+        secs.push(['البونات'+(lbl?'-'+lbl:'')+(nP>1?'-'+(p+1):''), `<div class="rep-sec" style="white-space:nowrap">${repHeadTxt('البونات'+(pl?' — '+pl:''), esc(lbl))}${strip}${bonsTableHtml(part,false,false,{off:p*per,all:rows,foot:last})}</div>`]); }
+    shareImagesModal('البونات'+(lbl?' — '+lbl:''), htmlToFiles(secs));
 }
 function printBonsOnly(){
     const rows = dlRows();
