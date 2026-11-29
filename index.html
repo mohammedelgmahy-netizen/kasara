@@ -837,13 +837,13 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3">
                     <span class="font-bold text-slate-800">سجل يومي</span>
                     <div class="flex flex-wrap gap-2 items-center">
-                        <select id="dl-view-mode" onchange="dlModeChanged()" class="bg-white border border-slate-200 rounded px-2 py-1 text-xs"><option value="DAY">يوم محدد</option><option value="RANGE" hidden>فترة</option><option value="ALL">كل الأيام</option></select>
+                        <select id="dl-view-mode" onchange="dlModeChanged()" class="bg-white border border-slate-200 rounded px-2 py-1 text-xs"><option value="DAY">يوم محدد</option><option value="RANGE" hidden>فترة</option><option value="MULTI" hidden>أيام مختارة</option><option value="ALL">كل الأيام</option></select>
                         <span id="dl-day-nav" class="inline-flex items-center gap-1">
                             <button type="button" onclick="dlShiftDay(-1)" title="اليوم اللي قبله" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold">▶</button>
                             <input id="dl-view-date" type="date" onchange="renderDailyLog()" class="bg-white border border-slate-200 rounded px-2 py-1 text-xs">
                             <button type="button" onclick="dlShiftDay(1)" title="اليوم اللي بعده" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold">◀</button>
                         </span>
-                        <select id="dl-days-list" onchange="if(this.value){ document.getElementById('dl-view-mode').value='DAY'; document.getElementById('dl-view-date').value=this.value; dlModeChanged(); }" class="bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold"></select>
+                        <button type="button" id="dl-days-list" onclick="dlDaysPicker()" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold">📅 سجل كل يوم</button>
                         <span id="dl-range-wrap" style="display:inline-flex" class="items-center gap-1 text-xs font-bold text-slate-600">من <input id="dl-view-from" type="date" onchange="dlRangeChanged()" class="bg-white border border-slate-200 rounded px-2 py-1 text-xs"> إلى <input id="dl-view-to" type="date" onchange="dlRangeChanged()" class="bg-white border border-slate-200 rounded px-2 py-1 text-xs"></span>
                         <input id="dl-client-search" type="search" oninput="renderDailyLog()" placeholder="اسم العميل — واختار من/إلى لفترة" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold w-56">
                         <button type="button" id="dl-pay-kind" value="ALL" onclick="dlPayKindNext(this)" class="bg-white border border-amber-500 text-amber-700 rounded px-3 py-1 text-xs font-bold">نقدي + آجل (الكل)</button>
@@ -11727,10 +11727,54 @@ function fillDaysList(){
     const s = document.getElementById('dl-days-list'); if(!s) return;
     const cnt = {}; (db.dailyLog||[]).forEach(r=>{ cnt[r.date] = (cnt[r.date]||0) + 1; });
     const days = Object.keys(cnt).sort().reverse();
-    const cur = (document.getElementById('dl-view-mode')?.value==='DAY') ? document.getElementById('dl-view-date')?.value : '';
-    s.innerHTML = `<option value="">📅 سجل كل يوم (${days.length} يوم)</option>` + days.map(d=>`<option value="${d}">${dayNameAr(d)} ${dmy(d)} — ${cnt[d]} بون</option>`).join('');
-    s.value = days.includes(cur) ? cur : '';
+    const m = document.getElementById('dl-view-mode')?.value;
+    const sel = m==='MULTI' ? dlMultiDays() : [];
+    s.textContent = sel.length ? `📅 ${sel.length} أيام مختارة — ${sel.reduce((a,d)=>a+(cnt[d]||0),0)} بون` : `📅 سجل كل يوم (${days.length} يوم)`;
+    s.classList.toggle('bg-violet-600', sel.length>0); s.classList.toggle('text-white', sel.length>0);
 }
+/* v1299 محمد 2026-11-29 «عاوز اختار اكتر من يوم… يوم او اتنين او تلاته مع بعض»: قايمة الأيام بقت اختيار متعدد (✓).
+   يوم واحد = «يوم محدد» زي الأول؛ أكتر من يوم = وضع MULTI والسجل والإجمالي والطباعة والإكسيل والواتساب على الأيام المختارة. عرض بس */
+function dlMultiDays(){ return (window.__dlDays||[]).slice().sort(); }
+function dlInDay(d){ const m=document.getElementById('dl-view-mode')?.value||'DAY'; if(m==='MULTI') return (window.__dlDays||[]).includes(d); return d===(document.getElementById('dl-view-date')?.value||todayISO()); }
+function dlDaysPicker(){
+    document.getElementById('dlp-modal')?.remove();
+    const cnt = {}; (db.dailyLog||[]).forEach(r=>{ cnt[r.date] = (cnt[r.date]||0) + 1; });
+    const days = Object.keys(cnt).sort().reverse();
+    const m = document.getElementById('dl-view-mode')?.value||'DAY';
+    const cur = new Set(m==='MULTI' ? dlMultiDays() : m==='DAY' ? [document.getElementById('dl-view-date')?.value] : []);
+    const row = (v, label, on) => `<label style="display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid #e2e8f0;cursor:pointer;font-weight:800;font-size:17px"><input type="checkbox" data-d="${v}" ${on?'checked':''} onchange="dlpTick(this)" style="width:24px;height:24px;flex:none;accent-color:#7c3aed"><span>${label}</span></label>`;
+    const md = document.createElement('div'); md.id='dlp-modal';
+    md.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:12px';
+    md.onclick = e => { if(e.target===md) md.remove(); };
+    md.innerHTML = `<div dir="rtl" style="background:#fff;border-radius:18px;width:100%;max-width:460px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden">
+        <div style="padding:12px 14px;font-weight:800;font-size:16px;background:#f5f3ff;color:#5b21b6;display:flex;justify-content:space-between;align-items:center"><span>اختار يوم أو أكتر</span><span id="dlp-sum" style="font-size:14px;color:#334155"></span></div>
+        <div style="overflow-y:auto;flex:1">${row('', `📅 سجل كل يوم (${days.length} يوم)`, m==='ALL')}${days.map(d=>row(d, `${dayNameAr(d)} ${dmy(d)} — ${cnt[d]} بون`, cur.has(d))).join('')}</div>
+        <div style="display:flex;gap:8px;padding:10px 12px;border-top:1px solid #e2e8f0">
+            <button type="button" onclick="dlpApply()" style="flex:2;background:#7c3aed;color:#fff;border-radius:10px;padding:11px;font-weight:800;font-size:16px">عرض</button>
+            <button type="button" onclick="document.querySelectorAll('#dlp-modal input[data-d]').forEach(x=>x.checked=false); dlpSum()" style="flex:1;background:#e2e8f0;border-radius:10px;padding:11px;font-weight:800;font-size:15px">مسح</button>
+            <button type="button" onclick="document.getElementById('dlp-modal').remove()" style="flex:1;background:#f1f5f9;border-radius:10px;padding:11px;font-weight:800;font-size:15px">إلغاء</button>
+        </div></div>`;
+    document.body.appendChild(md); window.__dlpCnt = cnt; dlpSum();
+}
+function dlpTick(el){
+    const all = document.querySelector('#dlp-modal input[data-d=""]');
+    if(el.dataset.d===''){ if(el.checked) document.querySelectorAll('#dlp-modal input[data-d]').forEach(x=>{ if(x!==el) x.checked=false; }); }
+    else if(el.checked && all) all.checked=false;
+    dlpSum();
+}
+function dlpPicked(){ return [...document.querySelectorAll('#dlp-modal input[data-d]:checked')].map(x=>x.dataset.d); }
+function dlpSum(){ const p=dlpPicked(), el=document.getElementById('dlp-sum'); if(!el) return; const c=window.__dlpCnt||{};
+    el.textContent = p.includes('') ? 'كل الأيام' : p.length ? `${p.length} يوم — ${p.reduce((a,d)=>a+(c[d]||0),0)} بون` : ''; }
+function dlpApply(){
+    const p = dlpPicked(); if(!p.length){ alert('اختار يوم واحد على الأقل'); return; }
+    const vm = document.getElementById('dl-view-mode');
+    document.getElementById('dlp-modal')?.remove();
+    if(p.includes('')){ window.__dlDays=[]; vm.value='ALL'; }
+    else if(p.length===1){ window.__dlDays=[]; vm.value='DAY'; document.getElementById('dl-view-date').value=p[0]; }
+    else { window.__dlDays=p.slice().sort(); vm.value='MULTI'; }
+    dlModeChanged();
+}
+function dlMultiLabel(){ const L=dlMultiDays(); return L.length<=4 ? 'الأيام: '+L.map(d=>`${dayNameAr(d)} ${dmy(d)}`).join(' + ') : `${L.length} أيام مختارة: ${L.map(dmy).join('، ')}`; }
 function nextBonNo(){ const ns = (db.dailyLog||[]).map(bonNum).filter(isFinite).concat(cancelledList().map(x=>x.n).filter(isFinite)); return ns.length ? Math.max(...ns) + 1 : ''; }
 function bonUsedSet(){ return new Set((db.dailyLog||[]).map(bonNum).filter(isFinite).concat(cancelledList().map(x=>x.n).filter(isFinite))); }
 function nextFreeBon(after){ const U=bonUsedSet(); let c=Number(after)+1; if(!isFinite(c)) return nextBonNo(); while(U.has(c)) c++; return c; }
@@ -11791,7 +11835,7 @@ function dlRows(){
     const from = document.getElementById('dl-view-from')?.value || '', to = document.getElementById('dl-view-to')?.value || '';
     const fc = document.getElementById('dl-filter-client')?.value || 'ALL';
     const qs = dlClientQuery();
-    const inView = r => (qs ? dlClientInRange(r.date) : false) || mode==='ALL' || (mode==='RANGE' ? ((!from || r.date>=from) && (!to || r.date<=to)) : r.date===day);
+    const inView = r => (qs ? dlClientInRange(r.date) : false) || mode==='ALL' || (mode==='RANGE' ? ((!from || r.date>=from) && (!to || r.date<=to)) : dlInDay(r.date));
     const pk = document.getElementById('dl-pay-kind')?.value || 'ALL';
     return (db.dailyLog||[]).filter(r=>inView(r)&&(pk==='ALL' || (pk==='CASH')===!!r.paidCash)&&(fc==='ALL'||r.client===fc)&&(!qs||(r.client||'').replace(/\s+/g,' ').includes(qs)))
         .slice().sort(bonOrder);
@@ -11812,7 +11856,7 @@ function renderDailyLog(){
     const day = document.getElementById('dl-view-date')?.value || todayISO();
     const head = document.getElementById('dl-print-head');
     const from = document.getElementById('dl-view-from')?.value || '', to = document.getElementById('dl-view-to')?.value || '';
-    if(head) head.innerHTML = `<span>كسارة الديار — ${DL_PHONE}</span><span>${dlClientQuery() ? esc(dlClientLabel()) : mode==='DAY' ? `اليوم: ${dayNameAr(day)} — التاريخ: ${dmy(day)}` : mode==='RANGE' ? `الفترة: من ${dmy(from)||'البداية'} إلى ${dmy(to)||'النهارده'}` : 'كل الأيام'}</span>`;
+    if(head) head.innerHTML = `<span>كسارة الديار — ${DL_PHONE}</span><span>${dlClientQuery() ? esc(dlClientLabel()) : mode==='DAY' ? `اليوم: ${dayNameAr(day)} — التاريخ: ${dmy(day)}` : mode==='RANGE' ? `الفترة: من ${dmy(from)||'البداية'} إلى ${dmy(to)||'النهارده'}` : mode==='MULTI' ? esc(dlMultiLabel()) : 'كل الأيام'}</span>`;
     const sums = {}; DL_SIZES.forEach(s=>sums[s.key]=0);
     let tip=0, val=0, tabSin=0;
     let pureAcc=0;
@@ -11833,7 +11877,7 @@ function renderDailyLog(){
     });
     {
         const fc = document.getElementById('dl-filter-client')?.value || 'ALL';
-        const inV = d => mode==='ALL' || (mode==='RANGE' ? ((!from || d>=from) && (!to || d<=to)) : d===day);
+        const inV = d => mode==='ALL' || (mode==='RANGE' ? ((!from || d>=from) && (!to || d<=to)) : dlInDay(d));
         const cx = fc==='ALL' && !dlClientQuery() ? cancelledList().filter(x=>x.date && inV(x.date)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(Number(a.n)-Number(b.n))) : [];
         // البونات الملغية بتفضل في مكانها بترتيب البون (تاريخ ثم رقم)، ومكتوب عليها «لاغي»
         const cxHtml = x => `<tr class="border-b border-slate-50 bg-slate-100 text-slate-500"><td class="p-2">🚫</td><td class="p-2 font-bold line-through">${x.n}</td><td class="p-2 font-extrabold text-rose-700" colspan="${3+DL_SIZES.length+3}">لاغي${(x.note||'').replace(/^لاغي\s*[—-]?\s*/,'')?' — '+esc((x.note||'').replace(/^لاغي\s*[—-]?\s*/,'')):''}</td><td class="p-2 text-xs">${dmy(x.date)}</td><td class="p-2"><button onclick="uncancelBon(${x.n})" class="text-xs" title="شيل الإلغاء">↩️</button></td></tr>`;
@@ -11885,7 +11929,7 @@ function renderDailyLog(){
         const mode = document.getElementById('dl-view-mode')?.value || 'DAY';
         const tipsTotal = rows.reduce((s,r)=>s+(Number(r.tip)||0),0);
         const from = document.getElementById('dl-view-from')?.value||'', to = document.getElementById('dl-view-to')?.value||'', day = document.getElementById('dl-view-date')?.value||todayISO();
-        const inView = d => (dlClientQuery() ? dlClientInRange(d) : false) || mode==='ALL' || (mode==='RANGE' ? ((!from||d>=from)&&(!to||d<=to)) : d===day);
+        const inView = d => (dlClientQuery() ? dlClientInRange(d) : false) || mode==='ALL' || (mode==='RANGE' ? ((!from||d>=from)&&(!to||d<=to)) : dlInDay(d));
         const dep = (db.expensesData||[]).filter(x=>x.tipDeposit && inView(x.date)).reduce((s,x)=>s+(Number(x.paid)||0),0);
         tipBox.innerHTML = `<b class="text-lime-900">💵 الإكرامية:</b>
             <span>الإجمالي <b>${mfmt(tipsTotal)}</b></span>
@@ -13538,6 +13582,7 @@ function dlViewLabel(){
     if(dlClientQuery()) return dlClientLabel();
     const m = document.getElementById('dl-view-mode')?.value || 'DAY';
     if(m==='ALL') return 'كل الأيام';
+    if(m==='MULTI') return dlMultiLabel();
     if(m==='RANGE') return `من ${dmy(document.getElementById('dl-view-from')?.value)||'البداية'} إلى ${dmy(document.getElementById('dl-view-to')?.value)||'النهارده'}`;
     const d = document.getElementById('dl-view-date')?.value || todayISO(); return `${dayNameAr(d)} — ${dmy(d)}`;
 }
