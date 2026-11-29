@@ -802,7 +802,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                         <div id="dl-extra-sizes" class="contents"></div>
                         <div><label class="block text-xs font-bold text-slate-600 mb-1">طبقة</label><input id="dl-q-tabaqa" type="number" step="any" min="0" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                         <div id="dl-extra-sizes2" class="contents"></div>
-                        <div><label class="block text-xs font-bold text-slate-600 mb-1">نسبة السن في الطبقة</label><select id="dl-tabaqa-pct" onchange="document.getElementById('dl-tabaqa-pct-custom').style.display=this.value==='custom'?'':'none'" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm font-bold"><option value="">50%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50" hidden>50%</option><option value="60">60%</option><option value="custom">نسبة تانية...</option></select>
+                        <div><label class="block text-xs font-bold text-slate-600 mb-1">نسبة السن في الطبقة</label><select id="dl-tabaqa-pct" onchange="document.getElementById('dl-tabaqa-pct-custom').style.display=this.value==='custom'?'':'none'" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm font-bold"><option value="">— اختر النسبة —</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="custom">نسبة تانية...</option></select>
                             <input id="dl-tabaqa-pct-custom" type="number" step="any" min="0" max="100" placeholder="اكتب النسبة %" style="display:none" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm mt-1"></div>
                         <div class="flex items-end"><button type="button" onclick="addSizeType()" class="w-full bg-white border-2 border-dashed border-amber-400 text-amber-700 font-bold rounded-lg p-2 text-xs">+ صنف جديد</button></div>
                         <div><label class="block text-xs font-bold text-slate-600 mb-1">إكرامية (ج.م)</label><input id="dl-tip" type="number" step="any" min="0" oninput="this.dataset.touched=1" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
@@ -11136,6 +11136,9 @@ function addDailyLog(e){
     const q = {}; DL_SIZES.forEach(s=>{ q[s.key] = Number(g('dl-q-'+s.key).value)||0; });
     if(!Object.values(q).some(v=>v>0)){ const picked=[...(window.__dlSel||[])]; if(picked.length){ alert('اكتب الكمية في المقاس اللي اخترته'); try{ g('dl-q-'+picked[0]).focus(); }catch(e){} } else alert('اكتب الكمية في خانة مقاس واحد على الأقل'); return; }
     const EB = (__editSnap && window.__editBon) ? window.__editBon : null;
+    /* v1297 محمد 2026-11-29: «انا اللي اختار النسبة» — مفيش نسبة افتراضية؛ بون فيه طبقة ما يتحفظش من غير ما يختار النسبة بإيده (البونات القديمة زي ما هي) */
+    if(!EB && q.tabaqa>0 && !g('dl-tabaqa-pct').value){ alert('اختار نسبة السن في الطبقة'); g('dl-tabaqa-pct').focus(); return; }
+    if(q.tabaqa>0 && g('dl-tabaqa-pct').value==='custom' && !(Number(g('dl-tabaqa-pct-custom').value)>0)){ alert('اكتب النسبة'); g('dl-tabaqa-pct-custom').focus(); return; }
     if(!EB && window.__manualBon){
         const mn=bonNum({bon:g('dl-bon').value}); if(!isFinite(mn)){ alert('اكتب رقم البون'); g('dl-bon').focus(); return; }
         if(dlIsCash()){ if(cashBonUsed(mn)){ alert('البون النقدي رقم '+mn+' متسجل قبل كده'); g('dl-bon').focus(); return; } } else
