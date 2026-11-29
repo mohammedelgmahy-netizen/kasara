@@ -13617,7 +13617,7 @@ function repHeadTxt(title, sub){
 }
 function bonsTableHtml(rows, withNet, compact, pg){
     /* v1305 pg = {off, all, foot}: صفحة من صورة واتساب — الترقيم بيكمل، والإجمالي (على كل البونات) في آخر صفحة بس */
-    const SZ = compact ? DL_SIZES.filter(s=>rows.some(r=>Number((r.q||{})[s.key])||0)) : DL_SIZES;
+    const SZ = compact ? DL_SIZES.filter(s=>((pg&&pg.all)||rows).some(r=>Number((r.q||{})[s.key])||0)) : DL_SIZES;
     const sums = {}; DL_SIZES.forEach(s=>sums[s.key]=0); let net = 0;
     const off = pg ? pg.off||0 : 0;
     if(pg && pg.all) pg.all.forEach(r=>{ DL_SIZES.forEach(s=>sums[s.key]+=Number((r.q||{})[s.key])||0); net += bonNetSin(r); });
@@ -13647,11 +13647,13 @@ function shareBonsWA(){
     /* v1301 محمد: الأيام والفترة ملهاش لازمة في الصورة — اسم العميل بس لو بيدور بيه + شريط عدد البونات/التكعيب/صافي السن */
     const lbl=dlClientQuery()||'';
     let cube=0, sin=0; rows.forEach(r=>{ const q=r.q||{}; DL_SIZES.forEach(x=>cube+=Number(q[x.key])||0); sin+=pureSinQ(q,r.date)+(Number(q.tabaqa)||0)*tabPct(r)/100; });
-    const c='flex:1;text-align:center;padding:6px 4px;font-size:13px', strip=`<div dir="rtl" style="display:flex;gap:6px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;margin:6px 0"><div style="${c}">🚚 عدد البونات <b>${nfmt(rows.length)}</b></div><div style="${c}">📦 التكعيب <b>${nfmt(Math.round(cube*100)/100)} م³</b></div><div style="${c};color:#78350f">🪨 صافي السن <b>${nfmt(Math.round(sin*100)/100)}</b></div></div>`;
-    /* v1305 محمد: الصورة بحجم صفحة عادية — لو البونات كتير تتقسم صفحات (لحد 25 بون في الصفحة، ولو أكتر بيتوزعوا بالتساوي)، كل صفحة برأس الجدول، والإجمالي في آخر صفحة */
-    const PER=25, nP=Math.ceil(rows.length/PER), per=Math.ceil(rows.length/nP), secs=[];
+    const c='flex:1;text-align:center;padding:8px 6px;font-size:20px', strip=`<div dir="rtl" style="display:flex;gap:6px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;margin:6px 0"><div style="${c}">🚚 عدد البونات <b>${nfmt(rows.length)}</b></div><div style="${c}">📦 التكعيب <b>${nfmt(Math.round(cube*100)/100)} م³</b></div><div style="${c};color:#78350f">🪨 صافي السن <b>${nfmt(Math.round(sin*100)/100)}</b></div></div>`;
+    /* v1305 محمد: الصورة بحجم صفحة عادية — لو البونات كتير تتقسم صفحات، كل صفحة برأس الجدول، والإجمالي في آخر صفحة.
+       v1306 محمد «كبر الخط شوية علشان اعرف اقرأ»: خط 20px، الأعمدة الفاضية في كل البونات مخفية، ولحد 15 بون في الصفحة (بيتوزعوا بالتساوي) */
+    const BIG=`<style>.wa-big .rep-tbl th,.wa-big .rep-tbl td{font-size:20px;padding:7px 9px;font-weight:700}.wa-big .rep-tbl td div{font-size:15px !important}.wa-big .rep-tbl td b{font-size:20px !important}.wa-big .rep-head{font-size:20px}.wa-big .rep-head img{width:60px;height:60px}.wa-big .rep-head div{font-size:16px !important}.wa-big .rep-head div div:first-child{font-size:24px !important}</style>`;
+    const PER=15, nP=Math.ceil(rows.length/PER), per=Math.ceil(rows.length/nP), secs=[];
     for(let p=0;p<nP;p++){ const part=rows.slice(p*per,(p+1)*per), last=p===nP-1, pl=nP>1?`صفحة ${p+1} من ${nP}`:'';
-        secs.push(['البونات'+(lbl?'-'+lbl:'')+(nP>1?'-'+(p+1):''), `<div class="rep-sec" style="white-space:nowrap">${repHeadTxt('البونات'+(pl?' — '+pl:''), esc(lbl))}${strip}${bonsTableHtml(part,false,false,{off:p*per,all:rows,foot:last})}</div>`]); }
+        secs.push(['البونات'+(lbl?'-'+lbl:'')+(nP>1?'-'+(p+1):''), `${BIG}<div class="rep-sec wa-big" style="white-space:nowrap">${repHeadTxt('البونات'+(pl?' — '+pl:''), esc(lbl))}${strip}${bonsTableHtml(part,false,true,{off:p*per,all:rows,foot:last})}</div>`]); }
     shareImagesModal('البونات'+(lbl?' — '+lbl:''), htmlToFiles(secs));
 }
 function printBonsOnly(){
