@@ -12474,30 +12474,30 @@ async function kxBuild(){
           pie:{cat:`'${nm}'!$${CL(TN)}$${DR}:$${CL(TN)}$${DR+6}`,v:`'${nm}'!$${CL(TQ)}$${DR}:$${CL(TQ)}$${DR+6}`,r1:9,r2:19,c1:15+O,c2:23+O},rowsH:Array.from({length:28},(_,i)=>RAW.getRow(i+1).height||15),colW:Array.from({length:O},(_,i)=>RAW.getColumn(i+1).width)}; }
     /* الرئيسية — v1313 محمد 2026-11-29 اختار «أول شكل»: 6 كروت ملونة + مربعات كبيرة لكل الشيتات في مجموعات (عرض بس)
        v1314 «لتنزل لتحت ليه؟»: كله على شاشة واحدة من غير سكرول (6 مربعات في الصف، صفوف أقصر، زوم 75%) */
-    const h=home, HC=36, TH=44; for(let j=1;j<=HC;j++) h.getColumn(j).width=5.2;
-    h.mergeCells(1,1,1,HC); { const c=h.getCell(1,1); c.value={richText:[{text:'كسارة الديار',font:FN({size:26,bold:true,color:A('FFFFFF')})},{text:`\nالشاشة الرئيسية  •  البيانات من البرنامج لحد ${ASOF}`,font:FN({size:12,bold:true,color:A('F5C24B')})}]}; c.fill=fill(OD); c.alignment={horizontal:'right',vertical:'middle',wrapText:true,indent:2}; } h.getRow(1).height=52;
+    const h=home, HC=54, TH=44, DK='111C2C', DK2='17263A'; for(let j=1;j<=HC;j++) h.getColumn(j).width=3.5; /* v1320 محمد «عاوز برنامج الاكسيل الشكل ده» = تصميم-4 الغامق: 9 مربعات في الصف */
+    h.mergeCells(1,1,1,HC); { const c=h.getCell(1,1); c.value={richText:[{text:'كسارة الديار',font:FN({size:26,bold:true,color:A('FFFFFF')})},{text:`\nالشاشة الرئيسية  •  البيانات من البرنامج لحد ${ASOF}`,font:FN({size:12,bold:true,color:A('F5C24B')})}]}; c.fill=fill(DK); c.alignment={horizontal:'right',vertical:'middle',wrapText:true,indent:2}; } h.getRow(1).height=62;
     const mon=rd=>`${rd},">="&${MS},${rd},"<"&EDATE(${MS},1)`;
-    h.mergeCells(2,1,2,HC); { const c=h.getCell(2,1); c.value={formula:`HYPERLINK("#'الفحص'!A1",IF(${CHK_N}=0,"✔  فحص الملف: كل حاجة سليمة والميزانية متزنة","✖  فحص الملف: فيه "&${CHK_N}&" ملاحظة — دوس هنا تشوفها"))`}; c.font=FN({bold:true,size:13,color:A('FFFFFF')}); c.alignment={horizontal:'center',vertical:'middle'}; c.fill=fill('1F7A4D'); }
-    h.getRow(2).height=22; h.addConditionalFormatting({ref:`A2:${CL(HC)}2`,rules:[{type:'expression',formulae:[`${CHK_N}>0`],style:{fill:fill('B42318')}}]});
-    for(let r=3;r<=32;r++) for(let j=1;j<=HC;j++) h.getCell(r,j).fill=fill('F3F6FA');
+    h.mergeCells(2,1,2,HC); { const c=h.getCell(2,1); c.value={formula:`HYPERLINK("#'الفحص'!A1",IF(${CHK_N}=0,"✔  فحص الملف: كل حاجة سليمة والميزانية متزنة","✖  فحص الملف: فيه "&${CHK_N}&" ملاحظة — دوس هنا تشوفها"))`}; c.font=FN({bold:true,size:13,color:A('4ADE80')}); c.alignment={horizontal:'right',vertical:'middle',indent:1}; c.fill=fill(DK); }
+    h.getRow(2).height=22; h.addConditionalFormatting({ref:`A2:${CL(HC)}2`,rules:[{type:'expression',formulae:[`${CHK_N}>0`],style:{font:{bold:true,color:{argb:'FFF87171'}}}}]});
+    for(let r=3;r<=40;r++) for(let j=1;j<=HC;j++) h.getCell(r,j).fill=fill(DK);
     h.getRow(3).height=6;
     { const bankL=(accounts.find(a=>a.label!=='درج المكتب')||{}).label, zr=l=>TZROW[l]?`'الخزن'!$J$${TZROW[l]}`:'0';
-      const K=[['💰 المبيعات (الشهر)',`SUMIFS(${B(Lv)},${mon(B('A'))})`,'1F4B73'],['🏦 التحصيلات (الشهر)',`SUMIFS(${C('C')},${mon(C('A'))})`,'1F7A4D'],['🧾 المصروفات (الشهر)',`SUMIFS(${E('D')},${mon(E('A'))})`,'C0392B'],
-          ['🏛 '+(bankL||'البنك'),zr(bankL),'0E7090'],['🗄 درج المكتب',zr('درج المكتب'),'E07A36'],['📈 صافي الربح',PL_NET,'6D28D9']];
-      K.forEach(([l,f,col],i)=>{ const c0=i*6+1; h.mergeCells(4,c0,4,c0+4); h.mergeCells(5,c0,5,c0+4);
-          for(let j=c0;j<=c0+4;j++){ h.getCell(4,j).fill=fill(col); h.getCell(5,j).fill=fill(col); }
-          const x=h.getCell(4,c0); x.value=l; x.font=FN({size:13,bold:true,color:A('FFFFFF')}); x.alignment={horizontal:'right',vertical:'bottom',indent:1};
+      const K=[['💰 المبيعات (الشهر)',`SUMIFS(${B(Lv)},${mon(B('A'))})`,'60A5FA'],['🏦 التحصيلات (الشهر)',`SUMIFS(${C('C')},${mon(C('A'))})`,'22A06B'],['🧾 المصروفات (الشهر)',`SUMIFS(${E('D')},${mon(E('A'))})`,'E5484D'],
+          ['🏛 '+(bankL||'البنك'),zr(bankL),'1E93B8'],['🗄 درج المكتب',zr('درج المكتب'),'F08A3C'],['📈 صافي الربح',PL_NET,'8B5CF6']];
+      K.forEach(([l,f,col],i)=>{ const c0=i*9+1; h.mergeCells(4,c0,4,c0+7); h.mergeCells(5,c0,5,c0+7);
+          for(let j=c0;j<=c0+7;j++){ h.getCell(4,j).fill=fill(DK2); h.getCell(5,j).fill=fill(DK2); h.getCell(4,j).border={top:{style:'thick',color:A(col)}}; }
+          const x=h.getCell(4,c0); x.value=l; x.font=FN({size:12,bold:true,color:A('A9B8CC')}); x.alignment={horizontal:'right',vertical:'bottom',indent:1};
           const v=h.getCell(5,c0); v.value={formula:f}; v.numFmt='#,##0;[Red]-#,##0'; v.font=FN({size:22,bold:true,color:A('FFFFFF')}); v.alignment={horizontal:'right',vertical:'middle',indent:1}; }); }
     h.getRow(4).height=20; h.getRow(5).height=34; h.getRow(6).height=8;
     h.views=[{rightToLeft:true,showGridLines:false,zoomScale:75,zoomScaleNormal:75}]; /* شاشة واحدة من غير سكرول */
-    const NAV=[['التسجيل','1F7A4D',[['البونات','بون جديد'],['التحصيلات','فلوس من عميل'],['المصروفات','مصروف أو سلفة'],['المشتريات','فاتورة شراء'],['دفعات الموردين','دفع لمورد'],['المستخلصات','مستخلص مقاول'],['صرف المخزون','صرف صنف'],['الإيرادات','إيراد تاني'],['التحويلات','بين الخزن']]],
-        ['الحسابات والكشوف',OD,[['الخزن','البنك والدرج'],['أرصدة العملاء','لينا وعليهم'],['كشف عميل','عميل واحد'],['أرصدة الموردين','الموردين'],['أصحاب المعدات','أرصدتهم'],['كشف صاحب معدة','واحد بس'],['المخزون','الأرصدة'],['نقلات السولار','السولار'],['الرواتب','الموظفين']]],
-        ['القوائم المالية','0E7090',[['قائمة الدخل','الربح'],['المركز المالي','الميزانية'],['ميزان المراجعة','الميزان'],['الفحص','مراجعة الملف'],['دليل الأكواد','إضافة أسماء']]]];
+    const NAV=[['التسجيل','4ADE80',[['البونات','بون جديد'],['التحصيلات','فلوس من عميل'],['المصروفات','مصروف أو سلفة'],['المشتريات','فاتورة شراء'],['دفعات الموردين','دفع لمورد'],['المستخلصات','مستخلص مقاول'],['صرف المخزون','صرف صنف'],['الإيرادات','إيراد تاني'],['التحويلات','بين الخزن']]],
+        ['الحسابات والكشوف','60A5FA',[['الخزن','البنك والدرج'],['أرصدة العملاء','لينا وعليهم'],['كشف عميل','عميل واحد'],['أرصدة الموردين','الموردين'],['أصحاب المعدات','أرصدتهم'],['كشف صاحب معدة','واحد بس'],['المخزون','الأرصدة'],['نقلات السولار','السولار'],['الرواتب','الموظفين']]],
+        ['القوائم المالية','22D3EE',[['قائمة الدخل','الربح'],['المركز المالي','الميزانية'],['ميزان المراجعة','الميزان'],['الفحص','مراجعة الملف'],['دليل الأكواد','إضافة أسماء']]]];
     rr=7; const TILES=[];
     /* «لوحة الكسارة»: مربع كبير فوق في العنوان على الشمال */
-    if(SH['لوحة الكسارة']) TILES.push({s:'لوحة الكسارة',lab:'لوحة الكسارة',hint:'الكروت والرسوم',col:'E07A36',r:1,c:30,top:6,bot:46});
+    if(SH['لوحة الكسارة']) TILES.push({s:'لوحة الكسارة',lab:'لوحة الكسارة',col:'F5C24B',r:1,c:HC-9,w:9,top:10,bot:44,gold:1});
     NAV.forEach(([g,col,its])=>{ its=its.filter(([s])=>SH[s]); if(!its.length) return; h.mergeCells(rr,1,rr,HC); const x=h.getCell(rr,1); x.value='▌ '+g; x.font=FN({bold:true,size:15,color:A(col)}); x.alignment={horizontal:'right',vertical:'middle'}; h.getRow(rr).height=22; rr++;
-        its.forEach(([s,hint],k)=>{ if(k&&k%6===0) rr+=2; const cc=(k%6)*6+1; TILES.push({s,lab:s,hint,col,r:rr,c:cc,top:0,bot:TH}); h.getRow(rr).height=TH; h.getRow(rr+1).height=6; });
+        its.forEach(([s,hint],k)=>{ if(k&&k%9===0) rr+=2; const cc=(k%9)*6+1; TILES.push({s,lab:s,col,r:rr,c:cc,top:0,bot:TH,dark:1}); h.getRow(rr).height=TH; h.getRow(rr+1).height=6; });
         rr+=2; });
     h.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1,printArea:`A1:${CL(HC)}${rr}`}; h.__keepPage=1;
     const chartRow=rr;
@@ -12507,7 +12507,7 @@ async function kxBuild(){
     wb.eachSheet(ws=>{ if(ws.__keepPage) return; ws.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:ws.name==='الرئيسية'?1:0}; });
     /* شكل برنامج: من غير أرقام الصفوف وحروف الأعمدة ومن غير تابات الإكسيل تحت — التنقل بالزراير */
     wb.worksheets.forEach(ws=>{ ws.views=(ws.views&&ws.views.length?ws.views:[{rightToLeft:true,showGridLines:false}]).map(v=>Object.assign({},v,{showRowColHeaders:false})); });
-    wb.views=[{x:0,y:0,width:28800,height:17000,firstSheet:0,activeTab:SH['لوحة الكسارة']?1:0, /* v1318 بيفتح على اللوحة */visibility:'visible',showSheetTabs:false}];
+    wb.views=[{x:0,y:0,width:28800,height:17000,firstSheet:0,activeTab:0, /* v1320 بيفتح على الرئيسية الغامقة */visibility:'visible',showSheetTabs:false}];
     /* حماية المعادلات (من غير باسورد: مراجعة ← إلغاء حماية الورقة لو احتجت) — خانات التسجيل مفتوحة */
     for(const ws of wb.worksheets){ if(ws.name==='دليل الأكواد') continue;
         await ws.protect('',{selectLockedCells:true,selectUnlockedCells:true,formatColumns:true,formatRows:true,autoFilter:true,sort:false,insertRows:false,deleteRows:false,objects:false}); }
@@ -12546,10 +12546,14 @@ function kxSpXml(id,name,rid,S,lab,sz){ const esc=t=>String(t).replace(/&/g,'&am
     return `<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="${id}" name="${name}" descr="${esc(lab)}"><a:hlinkClick r:id="${rid}"/></xdr:cNvPr><xdr:cNvSpPr><a:spLocks noMove="1" noResize="1" noRot="1" noTextEdit="1" noChangeShapeType="1"/></xdr:cNvSpPr></xdr:nvSpPr><xdr:spPr>${geom}${fillx}<a:ln w="${S.lnw||9525}">${S.ln?`<a:solidFill><a:srgbClr val="${S.ln}"/></a:solidFill>`:'<a:noFill/>'}</a:ln>${sh0}</xdr:spPr><xdr:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr" rtlCol="1"/><a:lstStyle/><a:p><a:pPr algn="ctr" rtl="1"/>${S.icon&&KX_ICON[S.icon]?`<a:r><a:rPr lang="en-US" sz="${sz||S.sz||1000}"><a:latin typeface="Segoe UI Emoji"/><a:ea typeface="Segoe UI Emoji"/><a:cs typeface="Segoe UI Emoji"/><a:sym typeface="Segoe UI Emoji"/></a:rPr><a:t>${KX_ICON[S.icon]}</a:t></a:r><a:r><a:rPr lang="ar-EG" sz="${sz||S.sz||1000}"><a:latin typeface="Arial"/><a:cs typeface="Arial"/></a:rPr><a:t> </a:t></a:r>`:''}<a:r><a:rPr lang="ar-EG" sz="${sz||S.sz||1000}" b="${S.b===0?0:1}"><a:solidFill><a:srgbClr val="${S.fg}"/></a:solidFill><a:latin typeface="Arial"/><a:cs typeface="Arial"/></a:rPr><a:t>${esc(lab)}</a:t></a:r></a:p></xdr:txBody></xdr:sp>`; }
 /* v1313: مربع الرئيسية (كارت أبيض + خط ملون تحت + أيقونة + اسم الشيت + سطر صغير) */
 function kxTileXml(t,rid,i){ const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-    const P=12700, anc=(b,inner)=>`<xdr:twoCellAnchor editAs="absolute"><xdr:from><xdr:col>${t.c-1}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${t.r-1}</xdr:row><xdr:rowOff>${Math.round((t.top||0)*P)}</xdr:rowOff></xdr:from><xdr:to><xdr:col>${t.c+4}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${t.r-1}</xdr:row><xdr:rowOff>${Math.round(b*P)}</xdr:rowOff></xdr:to>${inner}<xdr:clientData fPrintsWithSheet="1"/></xdr:twoCellAnchor>`;
+    const P=12700, anc=(b,inner)=>`<xdr:twoCellAnchor editAs="absolute"><xdr:from><xdr:col>${t.c-1}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${t.r-1}</xdr:row><xdr:rowOff>${Math.round((t.top||0)*P)}</xdr:rowOff></xdr:from><xdr:to><xdr:col>${t.c-1+(t.w||5)}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${t.r-1}</xdr:row><xdr:rowOff>${Math.round(b*P)}</xdr:rowOff></xdr:to>${inner}<xdr:clientData fPrintsWithSheet="1"/></xdr:twoCellAnchor>`;
     const sp=(id,nm,fillC,ln,txt,shadow)=>`<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="${id}" name="${nm}" descr="${esc(t.lab)}"><a:hlinkClick r:id="${rid}"/></xdr:cNvPr><xdr:cNvSpPr><a:spLocks noMove="1" noResize="1" noRot="1" noTextEdit="1" noChangeShapeType="1"/></xdr:cNvSpPr></xdr:nvSpPr><xdr:spPr><a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val 12000"/></a:avLst></a:prstGeom><a:solidFill><a:srgbClr val="${fillC}"/></a:solidFill><a:ln w="9525">${ln?`<a:solidFill><a:srgbClr val="${ln}"/></a:solidFill>`:'<a:noFill/>'}</a:ln>${shadow?'<a:effectLst><a:outerShdw blurRad="38100" dist="12700" dir="5400000" algn="t" rotWithShape="0"><a:srgbClr val="0B1520"><a:alpha val="12000"/></a:srgbClr></a:outerShdw></a:effectLst>':''}</xdr:spPr>${txt||'<xdr:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="ar-EG"/></a:p></xdr:txBody>'}</xdr:sp>`;
     const ic=KX_ICON[t.s]||'📄', E='<a:latin typeface="Segoe UI Emoji"/><a:ea typeface="Segoe UI Emoji"/><a:cs typeface="Segoe UI Emoji"/><a:sym typeface="Segoe UI Emoji"/>', F='<a:latin typeface="Arial"/><a:cs typeface="Arial"/>';
     const txt=`<xdr:txBody><a:bodyPr wrap="square" lIns="91440" tIns="0" rIns="137160" bIns="0" anchor="ctr" rtlCol="1"/><a:lstStyle/><a:p><a:pPr algn="r" rtl="1"/><a:r><a:rPr lang="en-US" sz="1400">${E}</a:rPr><a:t>${ic}</a:t></a:r><a:r><a:rPr lang="ar-EG" sz="1200" b="1"><a:solidFill><a:srgbClr val="0B1520"/></a:solidFill>${F}</a:rPr><a:t>  ${esc(t.lab)}</a:t></a:r></a:p>${t.hint?`<a:p><a:pPr algn="r" rtl="1"/><a:r><a:rPr lang="ar-EG" sz="1100"><a:solidFill><a:srgbClr val="5B6B80"/></a:solidFill>${F}</a:rPr><a:t>${esc(t.hint)}</a:t></a:r></a:p>`:''}</xdr:txBody>`;
+    if(t.gold){ const g=`<xdr:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr" rtlCol="1"/><a:lstStyle/><a:p><a:pPr algn="ctr" rtl="1"/><a:r><a:rPr lang="en-US" sz="1300">${E}</a:rPr><a:t>${ic}</a:t></a:r><a:r><a:rPr lang="ar-EG" sz="1300" b="1"><a:solidFill><a:srgbClr val="F5C24B"/></a:solidFill>${F}</a:rPr><a:t>  ${esc(t.lab)}</a:t></a:r></a:p></xdr:txBody>`;
+        return anc(t.bot,sp(2+2*i,'tile'+i,'111C2C','F5C24B',g,0).replace('<a:ln w="9525">','<a:ln w="28575">')); }
+    if(t.dark){ const d=`<xdr:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr" rtlCol="1"/><a:lstStyle/><a:p><a:pPr algn="ctr" rtl="1"/><a:r><a:rPr lang="en-US" sz="1500">${E}</a:rPr><a:t>${ic}</a:t></a:r></a:p><a:p><a:pPr algn="ctr" rtl="1"/><a:r><a:rPr lang="ar-EG" sz="1200" b="1"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill>${F}</a:rPr><a:t>${esc(t.lab)}</a:t></a:r></a:p></xdr:txBody>`;
+        return anc(t.bot,sp(2+2*i,'tileb'+i,t.col,null,null,0))+anc(t.bot-3,sp(3+2*i,'tile'+i,'17263A','2A3B52',d,0)); }
     return anc(t.bot,sp(2+2*i,'tileb'+i,t.col,null,null,1))+anc(t.bot-3.5,sp(3+2*i,'tile'+i,'FFFFFF','DFE6EE',txt,0)); }
 /* v1313: رسمين «لوحة الكسارة» (المبيعات والمصروفات كل يوم + المبيعات حسب الصنف) — بيتضافوا لنفس رسمة شريط الزراير بتاعة الشيت */
 async function kxAddDash(z,DRW){
