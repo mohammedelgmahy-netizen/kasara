@@ -7768,7 +7768,7 @@ function renderAccountsOverview(){
     /* v1304 محمد 2026-11-29: «اسم العميل، عدد البونات الجديدة، الرصيد المرحل، المدفوع، المتبقي» — عرض بس، ولا رقم في الحسابات بيتغير.
        الجديد = بعد آخر كشف محفوظ (أو بعد 11/11 أرصدة البداية). المرحل = رصيده لحد يوم الكشف ده، المدفوع = اللي اتحصّل بعده، المتبقي = الرصيد الحالي زي ما هو (المرحل + الجديد − المدفوع). */
     const clients = acctNames('client').filter(n=>textMatch([n], term)).map(n=>{ const R=getClientAccountRowsAll(n), t=acctTotals(R), cut=csClosedTo(n)>CS_BASE_CLOSE?csClosedTo(n):CS_BASE_CLOSE, aft=r=>!r.openAdj && (r.date||'')>cut;
-        const nb=clientBons(n).filter(b=>(b.date||'')>cut).length, newAmt=R.filter(aft).reduce((a,r)=>a+(r.debit||0),0), cr=R.filter(r=>aft(r) && r.credit>0).sort((x,y)=>(x.date||'').localeCompare(y.date||'')), paid=cr.reduce((a,r)=>a+r.credit,0);
+        const nb=clientBons(n).filter(b=>(b.date||'')>cut).length, newAmt=R.filter(aft).reduce((a,r)=>a+(r.debit||0)-(r.cashBon?(r.credit||0):0),0), cr=R.filter(r=>aft(r) && r.credit>0 && !r.cashBon).sort((x,y)=>(x.date||'').localeCompare(y.date||'')), paid=cr.reduce((a,r)=>a+r.credit,0);
         return {n, t, b:clientBons(n).length, cut, nb, newAmt, cr, paid, carry:t.balance-newAmt+paid}; }).filter(r=>r.t.debit||r.t.credit||r.b)
         .filter(r=> (st==='ALL' && Math.abs(r.t.balance)>0.5) || (st==='ON' && r.t.balance>0.5) || (st==='FOR' && r.t.balance<-0.5) || (st==='ZERO' && Math.abs(r.t.balance)<=0.5));
     cEl.innerHTML = clients.map(r=>`<tr class="border-b border-slate-50 hover:bg-slate-50 cursor-pointer" data-n="${esc(r.n)}" onclick="openAcct('client', this.dataset.n)">
@@ -12112,19 +12112,24 @@ async function kxBuild(){
     frz(tz);
     /* أرصدة العملاء */
     const cl=add('أرصدة العملاء','1F7A4D'); topbar(cl,'أرصدة العملاء',SUBM+SUBLIVE,8); 
-    header(cl,HR,['الكود','العميل','عدد البونات','المسحوب آجل','المحصّل','أرصدة وتسويات من البرنامج','الرصيد','الحالة'],[9,26,11,16,16,17,17,12]);
+    /* v1305 محمد 2026-11-29 «لبرنامج الاكسيل»: نفس أعمدة البرنامج — اسم العميل / عدد البونات الجديدة / الرصيد المرحل / المدفوع / المتبقي.
+       الجديد = بعد آخر كشف محفوظ (العمود I المخفي، أو 11/11). المتبقي نفس معادلة الرصيد القديمة بالظبط، وخانة التسويات (F) مخفية بس لسه داخلة فيه. */
+    header(cl,HR,['الكود','اسم العميل','عدد البونات الجديدة','الرصيد المرحل','المدفوع','أرصدة وتسويات من البرنامج','المتبقي','الحالة','آخر كشف'],[9,26,13,17,16,17,17,12,12]);
     const nCl=clients.length+SPARE, rCT=DR+nCl;
     for(let i=0;i<nCl;i++){ const r=DR+i, c=clients[i]; linkName(cl,'العملاء',i,r);
-        cell(cl,r,3,W(r,`COUNTIFS(${B('C')},B${r})`),{fmt:NUMF,bg:AUTO}); cell(cl,r,4,W(r,`SUMIFS(${B(Lv)},${B('C')},B${r},${B(Lpay)},"آجل")`),{fmt:NUMF,bg:AUTO});
-        cell(cl,r,5,W(r,`SUMIFS(${C('C')},${C('B')},B${r})`),{fmt:NUMF,bg:AUTO});
+        { const ct=c&&csClosedTo(c.name)>CS_BASE_CLOSE?csClosedTo(c.name):CS_BASE_CLOSE; cell(cl,r,9,D(ct),{fmt:'dd/mm/yyyy',bg:AUTO}); }
+        const AJ=`SUMIFS(${B(Lv)},${B('C')},B${r},${B(Lpay)},"آجل")`, CO=`SUMIFS(${C('C')},${C('B')},B${r})`;
+        cell(cl,r,3,W(r,`COUNTIFS(${B('C')},B${r},${B('A')},">"&$I${r})`),{fmt:NUMF,bg:AUTO});
+        cell(cl,r,4,W(r,`N(F${r})+SUMIFS(${B(Lv)},${B('C')},B${r},${B(Lpay)},"آجل",${B('A')},"<="&$I${r})-SUMIFS(${C('C')},${C('B')},B${r},${C('A')},"<="&$I${r})`),{fmt:NUMF,bg:AUTO});
+        cell(cl,r,5,W(r,`SUMIFS(${C('C')},${C('B')},B${r},${C('A')},">"&$I${r})`),{fmt:NUMF,bg:AUTO});
         cell(cl,r,6,c?r2(c.bal-(sum(bons,x=>x.value,x=>x.client===c.name&&!x.cash)-sum(coll,x=>x.amt,x=>x.name===c.name))):null,{fmt:NUMF,bg:ADJ});
-        cell(cl,r,7,W(r,`N(F${r})+D${r}-E${r}`),{fmt:NUMF,bold:true,bg:FOOT});
+        cell(cl,r,7,W(r,`N(F${r})+${AJ}-${CO}`),{fmt:NUMF,bold:true,bg:FOOT});
         cell(cl,r,8,W(r,`IF(ROUND(G${r},0)>0,"عليه",IF(ROUND(G${r},0)<0,"ليه (مقدم)","خالص"))`),{bg:AUTO}); }
     cell(cl,rCT,2,'الإجمالي',{bold:true,bg:FOOT}); [3,4,5,6,7].forEach(j=>cell(cl,rCT,j,`=SUM(${CL(j)}${DR}:${CL(j)}${rCT-1})`,{fmt:NUMF,bold:true,bg:FOOT}));
     cell(cl,rCT+1,2,'إجمالي اللي لينا (عليهم)',{bold:true,bg:FOOT}); cell(cl,rCT+1,7,`=SUMIF(G${DR}:G${rCT-1},">0")`,{fmt:NUMF,bold:true,bg:FOOT});
     cell(cl,rCT+2,2,'إجمالي اللي علينا (ليهم مقدم)',{bold:true,bg:FOOT}); cell(cl,rCT+2,7,`=-SUMIF(G${DR}:G${rCT-1},"<0")`,{fmt:NUMF,bold:true,bg:FOOT});
     const CL_REC=`'أرصدة العملاء'!$G$${rCT+1}`, CL_ADV=`'أرصدة العملاء'!$G$${rCT+2}`, CLB=`'أرصدة العملاء'!$B$${DR}:$B$${rCT-1}`, CLG=`'أرصدة العملاء'!$G$${DR}:$G$${rCT-1}`;
-    redGreen(cl,`G${DR}:G${rCT-1}`); frz(cl);
+    redGreen(cl,`G${DR}:G${rCT-1}`); redGreen(cl,`D${DR}:D${rCT-1}`); cl.getColumn(6).hidden=true; cl.getColumn(9).hidden=true; frz(cl);
     /* الموردين */
     const sp=add('أرصدة الموردين','B54708'); topbar(sp,'أرصدة الموردين',SUBM+SUBLIVE,7); 
     header(sp,HR,['الكود','المورد','مشتريات آجل','مدفوع','أرصدة وتسويات من البرنامج','الباقي له','الحالة'],[9,26,16,16,17,17,12]);
