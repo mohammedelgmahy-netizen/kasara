@@ -853,13 +853,13 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                         <button onclick="exportDailyLogExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i><span>إكسيل</span></button>
                     </div>
                 </div>
-                <div id="dl-print-head" class="px-4 py-3 border-b border-slate-100 flex flex-wrap justify-between text-sm font-bold text-slate-700"></div>
+                <div id="dl-print-head" style="display:none" class="px-4 py-3 border-b border-slate-100 flex flex-wrap justify-between text-sm font-bold text-slate-700"></div>
                 <div class="pl-no-print-hide flex flex-wrap gap-2 px-3 pt-3">
                     <button type="button" onclick="shareBonsWA()" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-1.5 rounded"><i class="fa-brands fa-whatsapp"></i> واتساب البونات</button>
                     <button type="button" onclick="printBonsOnly()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded">🖨️ طباعة البونات</button>
                     <button type="button" onclick="printSinOnly()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded">🖨️ طباعة كمية السن</button>
                 </div>
-                <div id="dl-sin-summary" class="grid grid-cols-2 md:grid-cols-4 gap-2 p-3 text-center"></div>
+                <div id="dl-sin-summary" class="grid grid-cols-2 md:grid-cols-4 gap-1 px-3 py-2 text-center"></div>
                 <div id="dl-tip-box" class="mx-3 mb-3 p-3 rounded-lg bg-lime-50 border border-lime-200 flex flex-wrap items-center gap-3 text-sm"></div>
                 <div class="overflow-x-auto max-h-[28rem]">
                     <table class="w-full text-sm text-right">
@@ -11902,14 +11902,14 @@ function renderDailyLog(){
         const pure = pureAcc;
         const cube = DL_SIZES.reduce((a,x)=>a+(Number(sums[x.key])||0),0);
         sinBox.innerHTML = rows.length ? `
-            <div class="col-span-2 md:col-span-4 grid grid-cols-3 gap-2 bg-violet-50 border border-violet-200 rounded-lg p-2">
-                <div><div class="text-xs font-bold text-violet-700">🚚 عدد البونات</div><div class="text-xl font-extrabold">${nfmt(rows.length)}</div></div>
-                <div><div class="text-xs font-bold text-violet-700">📦 التكعيب</div><div class="text-xl font-extrabold">${nfmt(Math.round(cube*100)/100)} م³</div></div>
-                <div><div class="text-xs font-bold text-amber-700">🪨 صافي السن</div><div class="text-xl font-extrabold text-amber-900">${nfmt(pure+tabSin)}</div></div>
+            <div class="col-span-2 md:col-span-4 grid grid-cols-3 gap-1 bg-violet-50 border border-violet-200 rounded-lg px-2 py-1">
+                <div><span class="text-[11px] font-bold text-violet-700">🚚 عدد البونات</span> <b class="text-sm">${nfmt(rows.length)}</b></div>
+                <div><span class="text-[11px] font-bold text-violet-700">📦 التكعيب</span> <b class="text-sm">${nfmt(Math.round(cube*100)/100)} م³</b></div>
+                <div><span class="text-[11px] font-bold text-amber-700">🪨 صافي السن</span> <b class="text-sm text-amber-900">${nfmt(pure+tabSin)}</b></div>
             </div>
-            <div class="bg-amber-100 border border-amber-300 rounded-lg p-3 col-span-2"><div class="text-xs font-bold text-amber-800">🪨 صافي السن المطلع</div><div class="text-2xl font-bold text-amber-900">${nfmt(pure+tabSin)}</div></div>
-            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3"><div class="text-[11px] font-bold text-slate-600">السن (${DL_SIZES.filter(isSinSize).map(s=>s.label.replace('سن ','')).join(' + ')} + سن الطبقة)</div><div class="text-lg font-bold">${nfmt(pure+tabSin)}</div></div>
-            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3"><div class="text-[11px] font-bold text-slate-600">سن من الطبقة (${nfmt(sums.tabaqa)} طبقة)</div><div class="text-lg font-bold">${nfmt(tabSin)}</div></div>` : '';
+            <div class="bg-amber-100 border border-amber-300 rounded-lg px-2 py-1 col-span-2"><div class="text-[11px] font-bold text-amber-800">🪨 صافي السن المطلع</div><div class="text-lg font-bold text-amber-900">${nfmt(pure+tabSin)}</div></div>
+            <div class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1"><div class="text-[10px] font-bold text-slate-600 leading-tight">السن (${DL_SIZES.filter(isSinSize).map(s=>s.label.replace('سن ','')).join(' + ')} + سن الطبقة)</div><div class="text-sm font-bold">${nfmt(pure+tabSin)}</div></div>
+            <div class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1"><div class="text-[10px] font-bold text-slate-600 leading-tight">سن من الطبقة (${nfmt(sums.tabaqa)} طبقة)</div><div class="text-sm font-bold">${nfmt(tabSin)}</div></div>` : '';
     }
     // تجميعة الكميات حسب الشغل تبع مين (عشان الحساب بالمتر)
     const ws = document.getElementById('dl-worker-summary');
@@ -13625,8 +13625,11 @@ async function htmlToFiles(sections){
 }
 function shareBonsWA(){
     const rows=dlRows(); if(!rows.length){ alert('مفيش بونات في العرض ده'); return; }
-    const lbl=dlViewLabel();
-    shareImagesModal('البونات — '+lbl, htmlToFiles([['البونات-'+lbl, `<div class="rep-sec">${repHeadTxt('البونات', lbl)}${bonsTableHtml(rows,false)}</div>`]]));
+    /* v1301 محمد: الأيام والفترة ملهاش لازمة في الصورة — اسم العميل بس لو بيدور بيه + شريط عدد البونات/التكعيب/صافي السن */
+    const lbl=dlClientQuery()||'';
+    let cube=0, sin=0; rows.forEach(r=>{ const q=r.q||{}; DL_SIZES.forEach(x=>cube+=Number(q[x.key])||0); sin+=pureSinQ(q,r.date)+(Number(q.tabaqa)||0)*tabPct(r)/100; });
+    const c='flex:1;text-align:center;padding:6px 4px;font-size:13px', strip=`<div dir="rtl" style="display:flex;gap:6px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;margin:6px 0"><div style="${c}">🚚 عدد البونات <b>${nfmt(rows.length)}</b></div><div style="${c}">📦 التكعيب <b>${nfmt(Math.round(cube*100)/100)} م³</b></div><div style="${c};color:#78350f">🪨 صافي السن <b>${nfmt(Math.round(sin*100)/100)}</b></div></div>`;
+    shareImagesModal('البونات'+(lbl?' — '+lbl:''), htmlToFiles([['البونات'+(lbl?'-'+lbl:''), `<div class="rep-sec">${repHeadTxt('البونات', esc(lbl))}${strip}${bonsTableHtml(rows,false)}</div>`]]));
 }
 function printBonsOnly(){
     const rows = dlRows();
