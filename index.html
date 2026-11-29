@@ -789,7 +789,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                         <div><label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label><input id="dl-date" type="date" required class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                         <div><label class="block text-xs font-bold text-slate-600 mb-1">رقم البون</label><div class="flex gap-1"><input id="dl-bon" type="text" inputmode="numeric" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm font-extrabold text-slate-800" title="الرقم بيتكتب لوحده، وتقدر تغيره بإيدك لأي رقم مش متسجل"><button type="button" id="dl-bon-manual" onclick="toggleManualBon()" title="رقم بون نسيته" class="shrink-0 bg-amber-100 border border-amber-300 text-amber-900 rounded-lg px-2 text-xs font-bold whitespace-nowrap">بون فات</button></div></div>
                         <div class="col-span-2"><label class="block text-xs font-bold text-slate-600 mb-1">اسم العميل</label><select id="dl-client" required onchange="dlClientPrice(); dlClientBal()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></select><div id="dl-client-bal" class="text-xs font-bold mt-1"></div></div>
-                        <div><label class="block text-xs font-bold text-slate-600 mb-1">رقم الجرار</label><input id="dl-tractor" type="text" list="dl-tractor-list" oninput="dlTractorFill()" autocomplete="off" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"><datalist id="dl-tractor-list"></datalist></div>
+                        <div><label class="block text-xs font-bold text-slate-600 mb-1">رقم الجرار</label><input id="dl-tractor" type="text" oninput="dlTractorFill()" autocomplete="off" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"><datalist id="dl-tractor-list"></datalist></div>
                         <div><label class="block text-xs font-bold text-slate-600 mb-1">رقم المقطورة</label><input id="dl-trailer" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                         <div><label class="block text-xs font-bold text-slate-600 mb-1">التكعيب</label><input id="dl-cube" type="text" onfocus="this.dataset.prev=this.value" oninput="dlCubeChanged(this)" placeholder="بيتكتب لوحده لو الجرار متسجل" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                     </div>
@@ -802,7 +802,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                         <div id="dl-extra-sizes" class="contents"></div>
                         <div><label class="block text-xs font-bold text-slate-600 mb-1">طبقة</label><input id="dl-q-tabaqa" type="number" step="any" min="0" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                         <div id="dl-extra-sizes2" class="contents"></div>
-                        <div><label class="block text-xs font-bold text-slate-600 mb-1">نسبة السن في الطبقة</label><select id="dl-tabaqa-pct" onchange="document.getElementById('dl-tabaqa-pct-custom').style.display=this.value==='custom'?'':'none'" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm font-bold"><option value="">عادي (50%)</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="custom">نسبة تانية...</option></select>
+                        <div><label class="block text-xs font-bold text-slate-600 mb-1">نسبة السن في الطبقة</label><select id="dl-tabaqa-pct" onchange="document.getElementById('dl-tabaqa-pct-custom').style.display=this.value==='custom'?'':'none'" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm font-bold"><option value="">50%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50" hidden>50%</option><option value="60">60%</option><option value="custom">نسبة تانية...</option></select>
                             <input id="dl-tabaqa-pct-custom" type="number" step="any" min="0" max="100" placeholder="اكتب النسبة %" style="display:none" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm mt-1"></div>
                         <div class="flex items-end"><button type="button" onclick="addSizeType()" class="w-full bg-white border-2 border-dashed border-amber-400 text-amber-700 font-bold rounded-lg p-2 text-xs">+ صنف جديد</button></div>
                         <div><label class="block text-xs font-bold text-slate-600 mb-1">إكرامية (ج.م)</label><input id="dl-tip" type="number" step="any" min="0" oninput="this.dataset.touched=1" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
@@ -15247,6 +15247,23 @@ body.kbrow-on main table tbody tr.kb-row td{background:var(--od-t) !important}
     try{ const th=n.closest('table').querySelector('thead'); n.style.scrollMarginTop=((th?th.offsetHeight:0)+6)+'px'; n.style.scrollMarginBottom='6px'; }catch(_){}
     n.scrollIntoView({block:'nearest'});
   },true);
+})();
+</script>
+<script id="dl-client-search-js">/* v1296 محمد 2026-11-29: «اختار العميل بالبحث» — خانة اسم العميل في تسجيل البون بقت كتابة وبحث. القايمة الأصلية (dl-client) فاضلة مخفية وهي اللي بيتقري منها الاسم، فمفيش أي قيمة اتغيرت. عرض بس */
+(function(){
+  function init(){
+    var sel=document.getElementById('dl-client'); if(!sel || sel.dataset.ss) return;
+    selSearch('dl-client','🔍 اكتب جزء من اسم العميل');
+    var inp=document.getElementById('dl-client-q'); if(!inp) return;
+    sel.removeAttribute('required'); inp.required=true;
+    var sync=function(){ if(document.activeElement===inp) return; var o=[].slice.call(sel.options).find(function(o){return o.value===sel.value;}); inp.value=o&&o.value?o.text:''; };
+    /* أي حتة في البرنامج بتكتب sel.value (تعديل بون، مسح الفورم...) الخانة تتحدث معاها */
+    var d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+    try{ Object.defineProperty(sel,'value',{configurable:true,get:function(){return d.get.call(sel);},set:function(v){d.set.call(sel,v); setTimeout(sync,0);}}); }catch(e){}
+    var f=sel.form; if(f) f.addEventListener('reset',function(){ setTimeout(sync,0); });
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var v=inp.value.trim(); if(!v) return; var n=typeof normName==='function'?normName:function(x){return x;}; var m=[].slice.call(sel.options).filter(function(o){return o.value && n(o.text).indexOf(n(v))>=0;}); if(m.length===1){ e.preventDefault(); sel.value=m[0].value; sel.dispatchEvent(new Event('change')); inp.blur(); } } });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
 </body>
