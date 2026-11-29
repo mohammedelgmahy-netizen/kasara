@@ -12379,15 +12379,19 @@ async function kxBuild(){
     ck.addConditionalFormatting({ref:`D${DR}:D${cr-1}`,rules:[{type:'containsText',operator:'containsText',text:'✖',style:{font:{color:A('B42318'),bold:true},fill:fill('FDE2E1')}},{type:'containsText',operator:'containsText',text:'✔',style:{font:{color:A('1F7A4D'),bold:true},fill:fill('E3F4EA')}}]});
     cell(ck,cr,2,'عدد الملاحظات',{bold:true,bg:FOOT}); cell(ck,cr,3,`=COUNTIF(D${DR}:D${cr-1},"✖*")`,{fmt:'0',bold:true,bg:FOOT}); const CHK_N=`'الفحص'!$C$${cr}`; frz(ck);
     /* لوحة الكسارة — v1313 محمد 2026-11-29 «عاوز ده» (لوحة البرنامج جوه الإكسيل): كروت + رسوم + الخزن + أكبر العملاء والمصروفات، بفترة تختارها (عرض بس، أرقام من الشيتات) */
-    { const nm='لوحة الكسارة', ws=add(nm,'B45309'), DC=30; topbar(ws,'لوحة الكسارة','',DC); ws.getRow(1).height=44; NAVSH[nm]=44; /* v1314 شاشة واحدة */ for(let j=1;j<=DC;j++) ws.getColumn(j).width=5.6;
+    { const nm='لوحة الكسارة', RAW=add(nm,'B45309'), DC=30, O=KX_SIDE_O; /* v1318: الأعمدة كلها اتزحزحت O عمود عشان الشريط الجانبي على اليمين (زي البرنامج) */
+      const sh=j=>(typeof j==='number'&&j<=DC)?j+O:j, cn=c=>[...c].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0), sA=a=>a.replace(/([A-Z]+)(\d+)/g,(m,c,r)=>cn(c)<=DC?CL(cn(c)+O)+r:m);
+      const ws=new Proxy(RAW,{get(t,p){ if(p==='getCell') return (a,b)=>typeof a==='string'?t.getCell(sA(a)):t.getCell(a,sh(b)); if(p==='mergeCells') return (...a)=>a.length===1?t.mergeCells(sA(a[0])):t.mergeCells(a[0],sh(a[1]),a[2],sh(a[3])); if(p==='getColumn') return j=>t.getColumn(sh(j)); const v=Reflect.get(t,p); return typeof v==='function'?v.bind(t):v; }});
+      topbar(RAW,'لوحة الكسارة','',DC+O); RAW.getRow(1).height=44; NAVSH[nm]=44; RAW.getRow(2).height=6; for(let j=1;j<=DC;j++) ws.getColumn(j).width=5.6;
+      for(let j=1;j<O;j++) RAW.getColumn(j).width=5; RAW.getColumn(O).width=1.6; const SS=KX_SIDE_ST(); for(let r=2;r<=27;r++){ for(let j=1;j<O;j++) RAW.getCell(r,j).fill=fill(SS.bg); RAW.getCell(r,O).fill=fill('F3F6FA'); if(SS.line) RAW.getCell(r,O-1).border={left:{style:'thin',color:A(SS.line)}}; } for(let j=O+1;j<=DC+O;j++) RAW.getCell(2,j).fill=fill('F3F6FA');
       const BGD='F3F6FA'; for(let r=3;r<=27;r++) for(let j=1;j<=DC;j++) ws.getCell(r,j).fill=fill(BGD);
-      const H0=36, hc=k=>H0+k; for(let j=H0;j<=H0+24;j++) ws.getColumn(j).hidden=true; /* خانات حساب مخفية */
-      const FROM=`$${CL(hc(0))}$3`, TO=`$${CL(hc(1))}$3`, SEL='$D$3';
+      const H0=40, hc=k=>H0+k; for(let j=H0;j<=H0+24;j++) ws.getColumn(j).hidden=true; /* خانات حساب مخفية */
+      const FROM=`$${CL(hc(0))}$3`, TO=`$${CL(hc(1))}$3`, SEL=`$${CL(4+O)}$3`;
       /* الفترة */
       ws.getRow(3).height=24; ws.mergeCells('A3:C3'); { const x=ws.getCell('A3'); x.value='الفترة:'; x.font=FN({size:14,bold:true,color:A(OD)}); x.alignment={horizontal:'left',vertical:'middle'}; }
       ws.mergeCells('D3:H3'); { const x=ws.getCell('D3'); x.value='الشهر'; x.font=FN({size:14,bold:true,color:A('FFFFFF')}); x.fill=fill(OD); x.alignment={horizontal:'center',vertical:'middle'}; x.protection={locked:false};
           x.note='اختار الفترة من السهم: النهارده / الأسبوع / الشهر / من الأول'; }
-      ws.dataValidations.add('D3',{type:'list',allowBlank:false,formulae:['"النهارده,الأسبوع,الشهر,من الأول"']});
+      ws.dataValidations.add(sA('D3'),{type:'list',allowBlank:false,formulae:['"النهارده,الأسبوع,الشهر,من الأول"']});
       ws.mergeCells('I3:AD3'); { const x=ws.getCell('I3'); x.value={formula:`"  ◄ اختار الفترة من السهم  •  من "&TEXT(${FROM},"dd/mm/yyyy")&" لحد "&TEXT(${TO},"dd/mm/yyyy")`}; x.font=FN({size:12,color:A('5B6B80')}); x.alignment={horizontal:'right',vertical:'middle'}; }
       ws.getCell(3,hc(0)).value={formula:`IF(${SEL}="النهارده",TODAY(),IF(${SEL}="الأسبوع",TODAY()-MOD(WEEKDAY(TODAY())-5,7),IF(${SEL}="من الأول",DATE(2000,1,1),DATE(YEAR(TODAY()),MONTH(TODAY()),1))))`};
       ws.getCell(3,hc(1)).value={formula:'TODAY()'};
@@ -12464,10 +12468,10 @@ async function kxBuild(){
       ws.mergeCells(26,12,26,19); { const x=ws.getCell(26,12); x.value='من قيمة البونات في الفترة'; x.font=FN({size:10,color:A('5B6B80')}); x.alignment={horizontal:'center'}; }
       ws.getRow(27).height=4;
       ws.views=[{rightToLeft:true,showGridLines:false,zoomScale:75,zoomScaleNormal:75}];
-      ws.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1,printArea:`A1:${CL(DC)}27`}; ws.__keepPage=1;
+      ws.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1,printArea:`A1:${CL(DC+O)}27`}; ws.__keepPage=1;
       const fx=c=>`'${nm}'!$${CL(c)}$${DR}:$${CL(c)}$${DR+30}`;
-      KX_DASH={sheet:nm,bar:{cat:fx(DL),s:fx(DS),e:fx(DE),r1:9,r2:19,c1:0,c2:14},
-          pie:{cat:`'${nm}'!$${CL(TN)}$${DR}:$${CL(TN)}$${DR+6}`,v:`'${nm}'!$${CL(TQ)}$${DR}:$${CL(TQ)}$${DR+6}`,r1:9,r2:19,c1:15,c2:23}}; }
+      KX_DASH={sheet:nm,bar:{cat:fx(DL),s:fx(DS),e:fx(DE),r1:9,r2:19,c1:O,c2:14+O},
+          pie:{cat:`'${nm}'!$${CL(TN)}$${DR}:$${CL(TN)}$${DR+6}`,v:`'${nm}'!$${CL(TQ)}$${DR}:$${CL(TQ)}$${DR+6}`,r1:9,r2:19,c1:15+O,c2:23+O},rowsH:Array.from({length:28},(_,i)=>RAW.getRow(i+1).height||15),colW:Array.from({length:O},(_,i)=>RAW.getColumn(i+1).width)}; }
     /* الرئيسية — v1313 محمد 2026-11-29 اختار «أول شكل»: 6 كروت ملونة + مربعات كبيرة لكل الشيتات في مجموعات (عرض بس)
        v1314 «لتنزل لتحت ليه؟»: كله على شاشة واحدة من غير سكرول (6 مربعات في الصف، صفوف أقصر، زوم 75%) */
     const h=home, HC=36, TH=44; for(let j=1;j<=HC;j++) h.getColumn(j).width=5.2;
@@ -12503,7 +12507,7 @@ async function kxBuild(){
     wb.eachSheet(ws=>{ if(ws.__keepPage) return; ws.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:ws.name==='الرئيسية'?1:0}; });
     /* شكل برنامج: من غير أرقام الصفوف وحروف الأعمدة ومن غير تابات الإكسيل تحت — التنقل بالزراير */
     wb.worksheets.forEach(ws=>{ ws.views=(ws.views&&ws.views.length?ws.views:[{rightToLeft:true,showGridLines:false}]).map(v=>Object.assign({},v,{showRowColHeaders:false})); });
-    wb.views=[{x:0,y:0,width:28800,height:17000,firstSheet:0,activeTab:0,visibility:'visible',showSheetTabs:false}];
+    wb.views=[{x:0,y:0,width:28800,height:17000,firstSheet:0,activeTab:SH['لوحة الكسارة']?1:0, /* v1318 بيفتح على اللوحة */visibility:'visible',showSheetTabs:false}];
     /* حماية المعادلات (من غير باسورد: مراجعة ← إلغاء حماية الورقة لو احتجت) — خانات التسجيل مفتوحة */
     for(const ws of wb.worksheets){ if(ws.name==='دليل الأكواد') continue;
         await ws.protect('',{selectLockedCells:true,selectUnlockedCells:true,formatColumns:true,formatRows:true,autoFilter:true,sort:false,insertRows:false,deleteRows:false,objects:false}); }
@@ -12513,7 +12517,7 @@ async function kxBuild(){
 }
 /* شريط زراير التنقل فوق كل شيت (أشكال بلينكات، زي تابات البرنامج) — الشاشة الحالية بلون مختلف */
 /* شكل زراير التنقل في الإكسيل */
-const KX_DESIGN='D'; let KX_DASH=null; /* v1313: شريط واحد فوق كل شيت (الرئيسية + مجموعة الشيت بس) */
+const KX_DESIGN='D', KX_SIDE_O=7, KX_SIDE_ST=()=>({1:{bg:'FFFFFF',fg:'1F2D3D',cur:'1F4B73',curFg:'FFFFFF',cap:'8A99AD',line:'DFE6EE'},2:{bg:'1F4B73',fg:'FFFFFF',cur:'E07A36',curFg:'FFFFFF',cap:'A9C1DA'},3:{bg:'FFFFFF',fg:'1F2D3D',cur:'E07A36',curFg:'FFFFFF',cap:'1F4B73',item:'F1F5F9',line:'DFE6EE'},4:{bg:'0F2A44',fg:'E8EEF5',cur:'F5C24B',curFg:'0F2A44',cap:'F5C24B'}})[(typeof window!=='undefined'&&window.__kxSideV)||3]; /* محمد اختار التالت */ let KX_DASH=null; /* v1313: شريط واحد فوق كل شيت (الرئيسية + مجموعة الشيت بس) */
 const KX_ICON={'الرئيسية':'🏠','لوحة الكسارة':'📊','البونات':'🧾','التحصيلات':'💰','المصروفات':'💸','المشتريات':'🛒','دفعات الموردين':'🤝','المستخلصات':'📑','صرف المخزون':'📤','الإيرادات':'📈','التحويلات':'🔁','الخزن':'🏦','أرصدة العملاء':'👥','كشف عميل':'📋','أرصدة الموردين':'🏭','أصحاب المعدات':'🚜','كشف صاحب معدة':'📋','المخزون':'📦','نقلات السولار':'⛽','الرواتب':'👷','قائمة الدخل':'📊','المركز المالي':'⚖️','ميزان المراجعة':'🧮','الفحص':'✅','دليل الأكواد':'📒'};
 const KX_LAY={A:{bg:'FFFFFF',BW:96,BH:34,GAP:5,lab:0},B:{bg:'EEF1F5',BW:96,BH:28,GAP:5,lab:112},C:{bg:'FFFFFF',BW:96,BH:28,GAP:3,lab:0,line:'D5DDE6'},D:{bg:'FFFFFF',BW:116,BH:40,GAP:8,lab:0,line:'DFE6EE'}}[KX_DESIGN];
 const KX_NAVBG=KX_LAY.bg;
@@ -12567,7 +12571,20 @@ async function kxAddDash(z,DRW){
     let id=d.id+1; const gf=(rid,P)=>`<xdr:twoCellAnchor editAs="absolute"><xdr:from><xdr:col>${P.c1}</xdr:col><xdr:colOff>45720</xdr:colOff><xdr:row>${P.r1}</xdr:row><xdr:rowOff>45720</xdr:rowOff></xdr:from><xdr:to><xdr:col>${P.c2}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${P.r2}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${id}" name="chart${id++}"/><xdr:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></xdr:cNvGraphicFramePr></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="${rid}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>`;
     z.file('xl/charts/kxchart1.xml',bar); z.file('xl/charts/kxchart2.xml',pie);
     const CT='http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart';
-    const shapes=d.shapes.concat([gf('rIdC1',K.bar),gf('rIdC2',K.pie)]), hrel=d.hrel.concat([`<Relationship Id="rIdC1" Type="${CT}" Target="../charts/kxchart1.xml"/>`,`<Relationship Id="rIdC2" Type="${CT}" Target="../charts/kxchart2.xml"/>`]);
+    /* v1318: الشريط الجانبي على اليمين بكل الشيتات (زي البرنامج) */
+    const SIDE=[['المتابعة',['لوحة الكسارة','الرئيسية']],['التسجيل',['البونات','التحصيلات','المصروفات','المشتريات','دفعات الموردين','المستخلصات','صرف المخزون','الإيرادات','التحويلات']],
+        ['الحسابات',['الخزن','أرصدة العملاء','كشف عميل','أرصدة الموردين','أصحاب المعدات','كشف صاحب معدة','المخزون','نقلات السولار','الرواتب']],['التقارير',['قائمة الدخل','المركز المالي','ميزان المراجعة','الفحص','دليل الأكواد']]];
+    const sideSh=[], sideRel=[]; { const SS=KX_SIDE_ST(); const PX=9525, PT=12700, RH=K.rowsH||[], xs=(K.colW||[]).slice(0,-1).reduce((a,w)=>a+Math.round(w*7+5),0)*PX||200*PX;
+        const y0=Math.round(((RH[0]||44)+(RH[1]||6))*PT)+6*PX, yEnd=Math.round(RH.slice(0,27).reduce((a,h)=>a+h,0)*PT)-4*PX;
+        const nItems=SIDE.reduce((a,g)=>a+g[1].length,0), CAP=15*PX, IH=Math.max(15*PX,Math.min(26*PX,Math.floor((yEnd-y0-SIDE.length*CAP)*0.95/nItems)));
+        const W=xs-12*PX, X=6*PX, abs=(x,y,w,h,inner)=>`<xdr:absoluteAnchor><xdr:pos x="${x}" y="${y}"/><xdr:ext cx="${w}" cy="${h}"/>${inner}<xdr:clientData fPrintsWithSheet="0"/></xdr:absoluteAnchor>`;
+        const F='<a:latin typeface="Arial"/><a:cs typeface="Arial"/>', E='<a:latin typeface="Segoe UI Emoji"/><a:ea typeface="Segoe UI Emoji"/><a:cs typeface="Segoe UI Emoji"/><a:sym typeface="Segoe UI Emoji"/>';
+        const sp=(nm,link,fillC,body)=>`<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="${id}" name="${nm}${id++}">${link?`<a:hlinkClick r:id="${link}"/>`:''}</xdr:cNvPr><xdr:cNvSpPr><a:spLocks noMove="1" noResize="1" noRot="1" noTextEdit="1"/></xdr:cNvSpPr></xdr:nvSpPr><xdr:spPr><a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val 18000"/></a:avLst></a:prstGeom>${fillC?`<a:solidFill><a:srgbClr val="${fillC}"/></a:solidFill>`:'<a:noFill/>'}<a:ln><a:noFill/></a:ln></xdr:spPr><xdr:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="91440" bIns="0" anchor="ctr" rtlCol="1"/><a:lstStyle/><a:p><a:pPr algn="r" rtl="1"/>${body}</a:p></xdr:txBody></xdr:sp>`;
+        let y=y0, n=0; SIDE.forEach(([cap,G])=>{ sideSh.push(abs(X,y,W,CAP,sp('sidecap',null,null,`<a:r><a:rPr lang="ar-EG" sz="900" b="1"><a:solidFill><a:srgbClr val="${SS.cap}"/></a:solidFill>${F}</a:rPr><a:t>${esc(cap)}</a:t></a:r>`))); y+=CAP;
+            G.forEach(s=>{ const cur=s===K.sheet, rid='rIdS'+(n++), col=cur?SS.curFg:SS.fg;
+                sideRel.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="#'${esc(s)}'!A1"/>`);
+                sideSh.push(abs(X,y+PX,W,IH-2*PX,sp('side',rid,cur?SS.cur:(SS.item||null),`<a:r><a:rPr lang="en-US" sz="1100">${E}</a:rPr><a:t>${KX_ICON[s]||'📄'}</a:t></a:r><a:r><a:rPr lang="ar-EG" sz="1150" b="1"><a:solidFill><a:srgbClr val="${col}"/></a:solidFill>${F}</a:rPr><a:t>  ${esc(s)}</a:t></a:r>`))); y+=IH; }); }); }
+    const shapes=d.shapes.concat(sideSh,[gf('rIdC1',K.bar),gf('rIdC2',K.pie)]), hrel=d.hrel.concat(sideRel,[`<Relationship Id="rIdC1" Type="${CT}" Target="../charts/kxchart1.xml"/>`,`<Relationship Id="rIdC2" Type="${CT}" Target="../charts/kxchart2.xml"/>`]);
     z.file(d.dp,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${shapes.join('')}</xdr:wsDr>`);
     z.file(d.dp.replace('drawings/','drawings/_rels/')+'.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${hrel.join('')}</Relationships>`);
     const ctx=await z.file('[Content_Types].xml').async('string');
@@ -12582,7 +12599,7 @@ async function kxAddNav(z,wbx,rels,NAVSH){
     let ctx=await z.file('[Content_Types].xml').async('string'); let k=0;
     const DRW={};
     for(const [name,h1] of Object.entries(NAVSH)){
-        const ROWSD=KX_DESIGN==='D'?(()=>{ const g=[[G1.slice(1),'1F7A4D'],[G2a,'1F4B73'],[G2b,'0E7090']].find(([G])=>G.some(([s])=>s===name))||[G2b,'0E7090']; return [[null,g[1],[G1[0],...g[0]]]]; })():ROWS;
+        const ROWSD=(KX_DASH&&name===KX_DASH.sheet)?[]:KX_DESIGN==='D'?(()=>{ const g=[[G1.slice(1),'1F7A4D'],[G2a,'1F4B73'],[G2b,'0E7090']].find(([G])=>G.some(([s])=>s===name))||[G2b,'0E7090']; return [[null,g[1],[G1[0],...g[0]]]]; })():ROWS;
         const sm=wbx.match(new RegExp('<sheet [^>]*name="'+name+'"[^>]*r:id="([^"]+)"')); if(!sm) continue;
         const tm=rels.match(new RegExp('<Relationship [^>]*Id="'+sm[1]+'"[^>]*Target="([^"]+)"'))||rels.match(new RegExp('<Relationship [^>]*Target="([^"]+)"[^>]*Id="'+sm[1]+'"')); if(!tm) continue;
         const sheetPath='xl/'+tm[1].replace(/^\/?xl\//,'').replace(/^\//,''), sheetFile=sheetPath.split('/').pop(), relPath='xl/worksheets/_rels/'+sheetFile+'.rels';
