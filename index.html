@@ -12519,9 +12519,9 @@ async function kxBuild(){
 /* شكل زراير التنقل في الإكسيل */
 const KX_DESIGN='D', KX_SIDE_O=7, KX_SIDE_ST=()=>({1:{bg:'FFFFFF',fg:'1F2D3D',cur:'1F4B73',curFg:'FFFFFF',cap:'8A99AD',line:'DFE6EE'},2:{bg:'1F4B73',fg:'FFFFFF',cur:'E07A36',curFg:'FFFFFF',cap:'A9C1DA'},3:{bg:'FFFFFF',fg:'1F2D3D',cur:'E07A36',curFg:'FFFFFF',cap:'1F4B73',item:'F1F5F9',line:'DFE6EE'},4:{bg:'0F2A44',fg:'E8EEF5',cur:'F5C24B',curFg:'0F2A44',cap:'F5C24B'}})[(typeof window!=='undefined'&&window.__kxSideV)||2]; /* محمد اختار التاني (كحلي) */ let KX_DASH=null; /* v1313: شريط واحد فوق كل شيت (الرئيسية + مجموعة الشيت بس) */
 const KX_ICON={'الرئيسية':'🏠','لوحة الكسارة':'📊','البونات':'🧾','التحصيلات':'💰','المصروفات':'💸','المشتريات':'🛒','دفعات الموردين':'🤝','المستخلصات':'📑','صرف المخزون':'📤','الإيرادات':'📈','التحويلات':'🔁','الخزن':'🏦','أرصدة العملاء':'👥','كشف عميل':'📋','أرصدة الموردين':'🏭','أصحاب المعدات':'🚜','كشف صاحب معدة':'📋','المخزون':'📦','نقلات السولار':'⛽','الرواتب':'👷','قائمة الدخل':'📊','المركز المالي':'⚖️','ميزان المراجعة':'🧮','الفحص':'✅','دليل الأكواد':'📒'};
-const KX_LAY={A:{bg:'FFFFFF',BW:96,BH:34,GAP:5,lab:0},B:{bg:'EEF1F5',BW:96,BH:28,GAP:5,lab:112},C:{bg:'FFFFFF',BW:96,BH:28,GAP:3,lab:0,line:'D5DDE6'},D:{bg:'FFFFFF',BW:116,BH:40,GAP:8,lab:0,line:'DFE6EE'}}[KX_DESIGN];
+const KX_LAY={A:{bg:'FFFFFF',BW:96,BH:34,GAP:5,lab:0},B:{bg:'EEF1F5',BW:96,BH:28,GAP:5,lab:112},C:{bg:'FFFFFF',BW:96,BH:28,GAP:3,lab:0,line:'D5DDE6'},D:{bg:'FFFFFF',BW:100,BH:30,GAP:5,lab:0,line:'DFE6EE'}}[KX_DESIGN];
 const KX_NAVBG=KX_LAY.bg;
-const KX_ROWS=(()=>{ const n=KX_DESIGN==='D'?1:KX_LAY.lab?3:2; return KX_LAY.GAP+n*(KX_LAY.BH+KX_LAY.GAP)+2; })(); /* ارتفاع شريط الزراير بالبكسل */
+const KX_ROWS=(()=>{ const n=KX_DESIGN==='D'?3:KX_LAY.lab?3:2; /* v1321: كل الشيتات في 3 صفوف ثابتة فوق */ return KX_LAY.GAP+n*(KX_LAY.BH+KX_LAY.GAP)+2; })(); /* ارتفاع شريط الزراير بالبكسل */
 const KX_LIGHT={'1F7A4D':'2FA36A','1F4B73':'3474AD','0E7090':'1E93B8'};
 function KX_NAV(col,cur,home){ /*STYLE*/
     if(KX_DESIGN==='D'){
@@ -12603,7 +12603,7 @@ async function kxAddNav(z,wbx,rels,NAVSH){
     let ctx=await z.file('[Content_Types].xml').async('string'); let k=0;
     const DRW={};
     for(const [name,h1] of Object.entries(NAVSH)){
-        const ROWSD=(KX_DASH&&name===KX_DASH.sheet)?[]:KX_DESIGN==='D'?(()=>{ const g=[[G1.slice(1),'1F7A4D'],[G2a,'1F4B73'],[G2b,'0E7090']].find(([G])=>G.some(([s])=>s===name))||[G2b,'0E7090']; return [[null,g[1],[G1[0],...g[0]]]]; })():ROWS;
+        const ROWSD=(KX_DASH&&name===KX_DASH.sheet)?[]:KX_DESIGN==='D'?[[null,'1F7A4D',[G1[0],...G2b.filter(([s])=>s==='لوحة الكسارة'),...G1.slice(1)]],[null,'1F4B73',G2a],[null,'0E7090',G2b.filter(([s])=>s!=='لوحة الكسارة')]]:ROWS;
         const sm=wbx.match(new RegExp('<sheet [^>]*name="'+name+'"[^>]*r:id="([^"]+)"')); if(!sm) continue;
         const tm=rels.match(new RegExp('<Relationship [^>]*Id="'+sm[1]+'"[^>]*Target="([^"]+)"'))||rels.match(new RegExp('<Relationship [^>]*Target="([^"]+)"[^>]*Id="'+sm[1]+'"')); if(!tm) continue;
         const sheetPath='xl/'+tm[1].replace(/^\/?xl\//,'').replace(/^\//,''), sheetFile=sheetPath.split('/').pop(), relPath='xl/worksheets/_rels/'+sheetFile+'.rels';
