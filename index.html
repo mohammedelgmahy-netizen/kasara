@@ -12467,7 +12467,7 @@ async function kxBuild(){
           const c=ws.getCell(r+1,12); c.value={formula:f}; c.numFmt='#,##0 "جنيه"'; c.font=FN({size:12,bold:true,color:A('33475B')}); c.alignment={horizontal:'right',vertical:'middle',indent:1}; });
       ws.mergeCells(26,12,26,19); { const x=ws.getCell(26,12); x.value='من قيمة البونات في الفترة'; x.font=FN({size:10,color:A('5B6B80')}); x.alignment={horizontal:'center'}; }
       ws.getRow(27).height=4;
-      ws.views=[{rightToLeft:true,showGridLines:false,zoomScale:85,zoomScaleNormal:85}]; /* v1321 «بملئ الشاشة» */
+      ws.views=[{rightToLeft:true,showGridLines:false,zoomScale:80,zoomScaleNormal:80,state:"frozen",xSplit:O,ySplit:27,topLeftCell:CL(O+1)+"28"}]; /* v1321 «بملئ الشاشة» + v1322 «نخلي دول ثابتين مش بيتحركوا»: الشريط واللوحة متثبتين */
       ws.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1,printArea:`A1:${CL(DC+O)}27`}; ws.__keepPage=1;
       const fx=c=>`'${nm}'!$${CL(c)}$${DR}:$${CL(c)}$${DR+30}`;
       KX_DASH={sheet:nm,bar:{cat:fx(DL),s:fx(DS),e:fx(DE),r1:9,r2:19,c1:O,c2:14+O},
