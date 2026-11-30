@@ -12467,7 +12467,7 @@ async function kxBuild(){
           const c=ws.getCell(r+1,12); c.value={formula:f}; c.numFmt='#,##0 "جنيه"'; c.font=FN({size:12,bold:true,color:A('33475B')}); c.alignment={horizontal:'right',vertical:'middle',indent:1}; });
       ws.mergeCells(26,12,26,19); { const x=ws.getCell(26,12); x.value='من قيمة البونات في الفترة'; x.font=FN({size:10,color:A('5B6B80')}); x.alignment={horizontal:'center'}; }
       ws.getRow(27).height=4;
-      ws.views=[{rightToLeft:true,showGridLines:false,zoomScale:75,zoomScaleNormal:75}];
+      ws.views=[{rightToLeft:true,showGridLines:false,zoomScale:85,zoomScaleNormal:85}]; /* v1321 «بملئ الشاشة» */
       ws.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1,printArea:`A1:${CL(DC+O)}27`}; ws.__keepPage=1;
       const fx=c=>`'${nm}'!$${CL(c)}$${DR}:$${CL(c)}$${DR+30}`;
       KX_DASH={sheet:nm,bar:{cat:fx(DL),s:fx(DS),e:fx(DE),r1:9,r2:19,c1:O,c2:14+O},
@@ -12507,7 +12507,7 @@ async function kxBuild(){
     wb.eachSheet(ws=>{ if(ws.__keepPage) return; ws.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:ws.name==='الرئيسية'?1:0}; });
     /* شكل برنامج: من غير أرقام الصفوف وحروف الأعمدة ومن غير تابات الإكسيل تحت — التنقل بالزراير */
     wb.worksheets.forEach(ws=>{ ws.views=(ws.views&&ws.views.length?ws.views:[{rightToLeft:true,showGridLines:false}]).map(v=>Object.assign({},v,{showRowColHeaders:false})); });
-    wb.views=[{x:0,y:0,width:28800,height:17000,firstSheet:0,activeTab:0, /* v1320 بيفتح على الرئيسية الغامقة */visibility:'visible',showSheetTabs:false}];
+    wb.views=[{x:0,y:0,width:28800,height:17000,firstSheet:0,activeTab:SH['لوحة الكسارة']?1:0, /* v1321 محمد «الشكل ده يبقى هو الشكل الثابت»: بيفتح على اللوحة */visibility:'visible',showSheetTabs:false}];
     /* حماية المعادلات (من غير باسورد: مراجعة ← إلغاء حماية الورقة لو احتجت) — خانات التسجيل مفتوحة */
     for(const ws of wb.worksheets){ if(ws.name==='دليل الأكواد') continue;
         await ws.protect('',{selectLockedCells:true,selectUnlockedCells:true,formatColumns:true,formatRows:true,autoFilter:true,sort:false,insertRows:false,deleteRows:false,objects:false}); }
