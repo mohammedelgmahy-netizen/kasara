@@ -596,7 +596,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1331</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1332</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -15560,6 +15560,23 @@ main:has(#tab-dash.active),main:has(#tab-home.active.ds-home){background:#0b1324
 #tab-home.ds-home .home-quick button b{color:#e8eef8;font-size:16px}
 #tab-home.ds-home .home-quick button small{color:#93a3bf}
 #tab-home:not(.ds-home) #ds-root,#tab-home:not(.ds-home) #home-after{display:none}
+/* v1332 محمد «ظبط الألوان علشان تبقى متناسقة»: على الداشبورد بس القايمة الجانبية بتبقى كحلي غامق زيها (باقي الشاشات زي ما هي) */
+body:has(#tab-home.active.ds-home) aside#sidebar{background:#0e1830 !important;border-left:1px solid #22324f !important;color:#e8eef8}
+body:has(#tab-home.active.ds-home) aside#sidebar p.tracking-wider{background:#0a1224 !important;color:#8fa3c4 !important}
+body:has(#tab-home.active.ds-home) aside#sidebar .tab-btn{color:#e2e8f0 !important;border-bottom:1px solid #1c2a45 !important;background:transparent !important}
+body:has(#tab-home.active.ds-home) aside#sidebar .tab-btn span{color:#e2e8f0 !important}
+body:has(#tab-home.active.ds-home) aside#sidebar .tab-btn:hover{background:#16233f !important;color:#fff !important}
+body:has(#tab-home.active.ds-home) aside#sidebar .tab-btn .nav-ic{background:color-mix(in srgb,var(--c) 22%,#0e1830) !important;color:var(--c) !important}
+body:has(#tab-home.active.ds-home) aside#sidebar .tab-btn.active{background:linear-gradient(270deg,rgba(56,189,248,.22),rgba(56,189,248,.04)) !important;color:#fff !important}
+body:has(#tab-home.active.ds-home) aside#sidebar .tab-btn.active span{color:#fff !important}
+body:has(#tab-home.active.ds-home) aside#sidebar .tab-btn.active .nav-ic{background:var(--c) !important;color:#0b1324 !important}
+body:has(#tab-home.active.ds-home) aside#sidebar .tab-btn.active::before{background:#38bdf8 !important}
+body:has(#tab-home.active.ds-home) aside#sidebar > div:last-child{border-top:1px solid #22324f !important;background:#0a1224}
+body:has(#tab-home.active.ds-home) aside#sidebar > div:last-child .text-slate-200{color:#e8eef8 !important}
+body:has(#tab-home.active.ds-home) aside#sidebar > div:last-child .bg-slate-800{background:#16233f !important;color:#7dd3fc !important}
+#tab-home.ds-home #home-grid .home-wrap > div > button[style*="border-right:5px"]{background:#111c33 !important;border-top-color:#243556 !important;border-bottom-color:#243556 !important;border-left-color:#243556 !important;filter:brightness(1.35) saturate(1.1);font-size:16px}
+body:has(#tab-home.active.ds-home) #backup-reminder{background:#0e1830 !important;color:#cbd5e1 !important;border-color:#22324f !important}
+
 #tab-home.ds-home #ds-root .ds-title{display:none}
 #tab-dash.active{display:flex}
 #ds-root{color:var(--d-tx);font-family:Cairo,sans-serif;display:flex;flex-direction:column;gap:14px;padding:6px 0 18px}
