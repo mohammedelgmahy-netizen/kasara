@@ -522,10 +522,10 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
     <aside id="sidebar" class="w-64 bg-slate-900 border-l border-slate-800 flex flex-col justify-between shrink-0">
         <div class="p-3 flex flex-col gap-1 overflow-y-auto">
             <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1 px-3">المتابعة</p>
-            <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn active w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white">
+            <button onclick="switchTab('dashboard')" id="btn-dashboard" style="display:none" class="tab-btn active w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white">
                 <i class="fa-solid fa-gauge-high nav-ic" style="--c:#3b82f6"></i><span>مؤشر الكسارة</span>
             </button>
-            <button onclick="switchTab('dash')" id="btn-dash" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white">
+            <button onclick="switchTab('home')" id="btn-dash" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white">
                 <i class="fa-solid fa-chart-line nav-ic" style="--c:#22d3ee"></i><span>داشبورد</span>
             </button>
             <button onclick="switchTab('masterdata')" id="btn-masterdata" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white">
@@ -596,15 +596,15 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1326</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1328</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
     <main class="flex-1 px-6 pt-2 pb-6 overflow-y-auto">
 
         <!-- DASHBOARD -->
-        <div id="tab-home" class="tab-content active flex-col gap-4"><div id="home-grid"></div></div>
-        <div id="tab-dash" class="tab-content flex-col"><div id="ds-root"></div></div><!-- v1326 داشبورد متحرك (عرض بس) -->
+        <div id="tab-home" class="tab-content active flex-col gap-4"><div id="home-grid"></div><div id="ds-root"></div><div id="home-after"></div></div>
+        <div id="tab-dash" class="tab-content flex-col"></div><!-- v1326 داشبورد متحرك (عرض بس) -->
         <div id="tab-users" class="tab-content flex-col gap-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-xl font-extrabold text-slate-900">إدارة المستخدمين</h2>
@@ -3592,7 +3592,7 @@ function applyTabVisibility(){
     const isUser = currentRole==='user' || (currentRole==='viewer' && !!SUPABASE_URL);
     document.querySelectorAll('aside#sidebar .tab-btn').forEach(b=>{
         const t = b.id.replace('btn-','');
-        if(t==='cashday'||t==='audit'||t==='collections') return; if(t==='commission'||t==='equipment'){ b.style.display='none'; return; } // تاب العمولة اتشال (محمد 2026-11-07)
+        if(t==='cashday'||t==='audit'||t==='collections') return; if(t==='commission'||t==='equipment'||t==='dashboard'){ b.style.display='none'; return; } /* v1327: مؤشر الكسارة اتشال — الداشبورد مكانه */ // تاب العمولة اتشال (محمد 2026-11-07)
         b.style.display = (t==='users' ? currentRole==='admin' : (!isUser || tabPerm(t)!=='none')) ? '' : 'none';
     });
     const ub = document.getElementById('users-btn'); if(ub) ub.style.display = currentRole==='admin' ? '' : 'none';
@@ -7711,7 +7711,7 @@ document.addEventListener('DOMContentLoaded', ()=>{ const f=document.getElementB
 /* ===== v260.9: كل شاشة تسجيل تدخل في الشاشة من غير تمرير (زي فورم البون) — الكشوف الطويلة بس هي اللي بتتمرر لتحت ===== */
 function fitPage(){ try{ const m=document.querySelector('main'), t=document.querySelector('main .tab-content.active')||document.getElementById('tab-'+activeTab); if(!m||!t) return;
     const dc=document.getElementById('exp-sap-day-card'), box=document.getElementById('exp-sap-day');
-    if(innerWidth<901 || activeTab==='dailylog' || (activeTab==='ledger' && document.getElementById('sub-ledger-form')?.classList.contains('active')) /* كشف الحساب بيظبط نفسه (acctFitSheet) */ || activeTab==='pl' || activeTab==='bs' || activeTab==='dash' /* قائمة الدخل والمركز المالي بحجمهم الكامل من غير تصغير — بتتمرر لتحت (محمد 2026-11-20، نظره ضعيف) */ || (window.matchMedia && matchMedia('(pointer:coarse)').matches)){ t.style.zoom=''; m.style.overflowY=''; if(dc) dc.style.display=''; if(box) box.style.height=''; return; }
+    if(innerWidth<901 || activeTab==='dailylog' || (activeTab==='ledger' && document.getElementById('sub-ledger-form')?.classList.contains('active')) /* كشف الحساب بيظبط نفسه (acctFitSheet) */ || activeTab==='pl' || activeTab==='bs' || activeTab==='dash' || (activeTab==='home' && window.__dsHome) /* قائمة الدخل والمركز المالي بحجمهم الكامل من غير تصغير — بتتمرر لتحت (محمد 2026-11-20، نظره ضعيف) */ || (window.matchMedia && matchMedia('(pointer:coarse)').matches)){ t.style.zoom=''; m.style.overflowY=''; if(dc) dc.style.display=''; if(box) box.style.height=''; return; }
     /* الحجم بيتثبت لكل شاشة: يصغر لو احتاج، وعمره ما يكبر تاني وانت شغال فيها؛ ولو الشاشة دخلت كلها التمرير بيتقفل خالص (محمد 2026-11-13) */
     const F=window.__fitZ||(window.__fitZ={}), sub=t.querySelector(':scope > .subpage.active'), key=activeTab+'|'+(sub?sub.id:'')+'|'+innerWidth+'x'+innerHeight, prev=F[key]||1, st=m.scrollTop;
     const fits=()=>m.scrollHeight<=m.clientHeight, useDay=!!(dc && box && activeTab==='expenses' && sub && sub.id==='sub-expenses-form');
@@ -15550,7 +15550,17 @@ body.kbrow-on main table tbody tr.kb-row td{background:var(--od-t) !important}
 <style id="dash-v1326">
 /* v1326 «داشبورد» — تاب جديد غامق متحرك (محمد 2026-11-30: «داشبورد زي دي… ديناميكي متحرك وسموزي»). عرض بس: بيقرا الأرقام وما بيكتبش أي حاجة. */
 #tab-dash{--d-bg:#0b1324;--d-pn:#111c33;--d-pn2:#15223d;--d-bd:#243556;--d-tx:#e8eef8;--d-mu:#93a3bf;--d-gr:#22c55e;--d-bl:#3b82f6;--d-am:#f59e0b;--d-rd:#ef4444;--d-pu:#a855f7;--d-cy:#22d3ee;--d-or:#f97316}
-main:has(#tab-dash.active){background:#0b1324}
+main:has(#tab-dash.active),main:has(#tab-home.active.ds-home){background:#0b1324}
+#tab-home.ds-home{--d-bg:#0b1324;--d-pn:#111c33;--d-pn2:#15223d;--d-bd:#243556;--d-tx:#e8eef8;--d-mu:#93a3bf;gap:14px!important}
+#tab-home.ds-home .home-wrap{max-width:none}
+#tab-home.ds-home #home-grid .home-wrap{gap:12px}
+#tab-home.ds-home .home-sec h4{color:#cbd5e1;font-size:17px}
+#tab-home.ds-home .home-sec h4::after{background:#243556}
+#tab-home.ds-home .home-quick button{background:#111c33;border-color:#243556;color:#e8eef8;box-shadow:none}
+#tab-home.ds-home .home-quick button b{color:#e8eef8;font-size:16px}
+#tab-home.ds-home .home-quick button small{color:#93a3bf}
+#tab-home:not(.ds-home) #ds-root,#tab-home:not(.ds-home) #home-after{display:none}
+#tab-home.ds-home #ds-root .ds-title{display:none}
 #tab-dash.active{display:flex}
 #ds-root{color:var(--d-tx);font-family:Cairo,sans-serif;display:flex;flex-direction:column;gap:14px;padding:6px 0 18px}
 #ds-root .ds-title{background:linear-gradient(90deg,#0f1b33,#16264a,#0f1b33);border:1px solid var(--d-bd);border-radius:16px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -15664,12 +15674,18 @@ main:has(#tab-dash.active){background:#0b1324}
   function prevRange(f,t){ if(!f||!t) return null; var n=Math.round((pd(t)-pd(f))/864e5)+1; return [addD(f,-n), addD(f,-1)]; }
   var inR = function(d,f,t){ d=d||''; return (!f||d>=f) && (!t||d<=t); };
 
+  /* v1327: قيمة كل بون بتتحسب مرة واحدة (bonValue كانت بتلف على كل المبيعات لكل بون فالشاشة كانت بتقف والسكرول بيهنّج) */
+  var VC=null;
+  function vcBuild(){ var gs={}; (db.sales||[]).forEach(function(x){ var k=x.groupId||x.id; gs[k]=(gs[k]||0)+(Number(x.total)||0); }); VC={gs:gs, m:new Map()}; }
+  function bv(r){ if(!VC) vcBuild(); var v=VC.m.get(r); if(v!=null) return v;
+    if(r.saleGroupId && VC.gs[r.saleGroupId]) v=VC.gs[r.saleGroupId]; else { try{ var c=Object.assign({},r); delete c.saleGroupId; v=Number(bonValue(c))||0; }catch(x){ v=0; } }
+    VC.m.set(r,v); return v; }
   function ctrCats(){ return (db.expenses||[]).filter(function(c){return c.nameType==='contractors';}).map(function(c){return c.name;}); }
   function calc(f,t){
     var cc=ctrCats(), cl=S.client?nn(S.client):'';
     var bons=(db.dailyLog||[]).filter(function(r){ return inR(r.date,f,t) && (!cl || nn(r.client)===cl) && (!S.pay || (S.pay==='cash' ? !!r.paidCash : !r.paidCash)); });
     var R={ bons:bons, n:bons.length, sales:0, qty:0, sin:0, cash:0, credit:0, coll:0, exp:0 };
-    bons.forEach(function(r){ var v=0; try{ v=Number(bonValue(r))||0; }catch(x){} R.sales+=v; if(r.paidCash) R.cash+=v; else R.credit+=v;
+    bons.forEach(function(r){ var v=0; v=bv(r); R.sales+=v; if(r.paidCash) R.cash+=v; else R.credit+=v;
       try{ R.qty+=bonQtyTotal(r); }catch(x){} try{ R.sin+=Number(bonNetSin(r))||0; }catch(x){} });
     (db.expensesData||[]).forEach(function(x){ if(!inR(x.date,f,t)) return; var p=Number(x.paid)||0;
       if(x.category==='إيراد') R.coll+=p; else if(cc.indexOf(x.category)<0) R.exp+=p; });
@@ -15690,7 +15706,7 @@ main:has(#tab-dash.active){background:#0b1324}
     var root=document.getElementById('ds-root'); if(!root) return null;
     if(root.dataset.built) return root;
     var t=today();
-    var clients={}; (db.dailyLog||[]).forEach(function(r){ if(!r.client) return; var k=nn(r.client); if(!clients[k]) clients[k]={n:r.client,v:0}; try{ clients[k].v+=Number(bonValue(r))||0; }catch(x){} });
+    var clients={}; (db.dailyLog||[]).forEach(function(r){ if(!r.client) return; var k=nn(r.client); if(!clients[k]) clients[k]={n:r.client,v:0}; clients[k].v+=bv(r); });
     var cOpts=Object.keys(clients).map(function(k){return clients[k];}).sort(function(a,b){return b.v-a.v;}).map(function(c){ return '<option value="'+e(c.n)+'">'+e(c.n)+'</option>'; }).join('');
     var K=function(id,ic,c,l){ return '<div class="ds-k ds-in" style="--c:'+c+'"><i class="fa-solid '+ic+'"></i><span class="l">'+l+'</span><b id="dsk-'+id+'">0</b><small id="dsh-'+id+'">&nbsp;</small></div>'; };
     var C=function(id,c,l){ return '<div class="ds-c ds-in" style="--c:'+c+'"><span class="t">'+l+'</span><span class="p eq" id="dsc-'+id+'">—</span><span class="s" id="dss-'+id+'">&nbsp;</span></div>'; };
@@ -15752,7 +15768,7 @@ main:has(#tab-dash.active){background:#0b1324}
   }
 
   window.dsRender = function(){
-    var root=shell(); if(!root) return;
+    VC=null; var root=shell(); if(!root) return; try{ lastSig=sig(); }catch(x){}
     var r=range(), f=r[0], t=r[1];
     var fi=root.querySelector('#ds-from'), ti=root.querySelector('#ds-to');
     if(document.activeElement!==fi) fi.value=f; if(document.activeElement!==ti) ti.value=t;
@@ -15781,7 +15797,7 @@ main:has(#tab-dash.active){background:#0b1324}
     setCmp('exp', R.exp, P&&P.exp, short, true);
 
     /* أكبر العملاء */
-    var cm={}; R.bons.forEach(function(b){ var k=nn(b.client||'—'); var o=cm[k]||(cm[k]={n:b.client||'—',c:0,q:0,v:0}); o.c++; try{ o.q+=bonQtyTotal(b); o.v+=Number(bonValue(b))||0; }catch(x){} });
+    var cm={}; R.bons.forEach(function(b){ var k=nn(b.client||'—'); var o=cm[k]||(cm[k]={n:b.client||'—',c:0,q:0,v:0}); o.c++; o.v+=bv(b); try{ o.q+=bonQtyTotal(b); }catch(x){} });
     var cl=Object.keys(cm).map(function(k){return cm[k];}).sort(function(a,b){return b.v-a.v;});
     var top=cl.slice(0,12), mx=top.length?top[0].v:0;
     document.getElementById('ds-cl-cnt').textContent = cl.length ? (cl.length>12 ? 'أعلى 12 من '+num(cl.length) : num(cl.length)+' عميل') : '';
@@ -15798,7 +15814,7 @@ main:has(#tab-dash.active){background:#0b1324}
     var buckets=[], idx={};
     if(byMonth){ var d=pd(tf.slice(0,7)+'-01'), end=tt.slice(0,7); while(iso(d).slice(0,7)<=end){ var k=iso(d).slice(0,7); idx[k]=buckets.length; buckets.push({k:k,v:0,q:0}); d.setMonth(d.getMonth()+1); } }
     else { for(var i=0;i<Math.max(1,nDays);i++){ var k2=addD(tf,i); idx[k2]=buckets.length; buckets.push({k:k2,v:0,q:0}); } }
-    R.bons.forEach(function(b){ var k=byMonth?String(b.date||'').slice(0,7):b.date; var o=buckets[idx[k]]; if(!o) return; try{ o.v+=Number(bonValue(b))||0; o.q+=bonQtyTotal(b); }catch(x){} });
+    R.bons.forEach(function(b){ var k=byMonth?String(b.date||'').slice(0,7):b.date; var o=buckets[idx[k]]; if(!o) return; o.v+=bv(b); try{ o.q+=bonQtyTotal(b); }catch(x){} });
     var bm=Math.max.apply(null, buckets.map(function(b){return b.v;}).concat([0]));
     document.getElementById('ds-tr-lbl').textContent = byMonth ? 'بالشهر' : (buckets.length+' يوم');
     var tr=document.getElementById('ds-trend');
@@ -15844,12 +15860,25 @@ main:has(#tab-dash.active){background:#0b1324}
     if(S.first){ S.first=false; root.querySelectorAll('.ds-in').forEach(function(p,i){ p.style.animationDelay=(i*55)+'ms'; }); }
   };
 
+  /* v1327: الداشبورد = الشاشة الرئيسية. فوقها اسم الكسارة والبحث والتنبيهات، وتحتها «تسجيل سريع». كروت الرئيسية القديمة اتشالت (الداشبورد مكانها). اللي ملوش صلاحية يشوف الأرقام بيشوف الرئيسية القديمة زي ما هي. */
+  var _hg=window.renderHomeGrid; window.renderHomeGrid=function(){ var r=_hg.apply(this,arguments);
+    try{ var home=document.getElementById('tab-home'), ok=tabPerm('dash')!=='none'; window.__dsHome=ok; home.classList.toggle('ds-home', ok);
+      if(ok){ var g=document.getElementById('home-grid'), aft=document.getElementById('home-after'); g.querySelectorAll('.home-kpis').forEach(function(k){ k.remove(); });
+        aft.innerHTML=''; g.querySelectorAll('.home-sec').forEach(function(q){ aft.appendChild(q); });
+        var rt=document.getElementById('ds-root'); if(rt && !rt.dataset.built) setTimeout(function(){ try{ dsRender(); }catch(x){} },0); }
+    }catch(x){ console.warn(x); } return r; };
   /* فتح التاب: الكروت بتدخل بالتتابع كل مرة */
-  var _sw=window.switchTab; window.switchTab=function(id){ var r=_sw.apply(this,arguments);
-    if(id==='dash' && activeTab==='dash'){ try{ var root=document.getElementById('ds-root'); if(root && root.dataset.built){ root.querySelectorAll('.ds-in').forEach(function(p){ p.style.animation='none'; void p.offsetWidth; p.style.animation=''; }); } dsRender(); }catch(x){ console.warn(x); } }
+  var _sw=window.switchTab; window.switchTab=function(id){ if(id==='dashboard'||id==='dash'){ id='home'; arguments[0]='home'; } /* v1327 محمد: «خليه مكان مؤشر الكسارة… المؤشر ملوش لازمة» + «الداش بورد ده هوا الشاشة الرئيسية» */ var r=_sw.apply(this,arguments);
+    if(id==='home' && activeTab==='home'){ try{ document.getElementById('btn-dash')?.classList.toggle('active', !!window.__dsHome); }catch(x){} }
+    if(id==='home' && activeTab==='home' && window.__dsHome){ try{ var root=document.getElementById('ds-root'); if(root && root.dataset.built){ root.querySelectorAll('.ds-in').forEach(function(p){ p.style.animation='none'; void p.offsetWidth; p.style.animation=''; }); } dsRender(); }catch(x){ console.warn(x); } }
     return r; };
   /* أي بيانات جديدة تتزامن والداشبورد مفتوحة: الأرقام بتتحرك للقيمة الجديدة لوحدها */
-  var _ra=window.renderAll; if(typeof _ra==='function') window.renderAll=function(){ var r=_ra.apply(this,arguments); try{ if(activeTab==='dash') setTimeout(dsRender,60); }catch(x){} return r; };
+  var sig=function(){ var L=db.dailyLog||[], E=db.expensesData||[], a=L[L.length-1]||{}, b=E[E.length-1]||{}; return L.length+'|'+E.length+'|'+(db.sales||[]).length+'|'+(a.id||'')+(a.date||'')+'|'+(b.id||'')+(b.paid||''); };
+  var lastSig='', tmr=0, scAt=0;
+  document.addEventListener('wheel',function(){ scAt=Date.now(); },{passive:true,capture:true});
+  document.addEventListener('scroll',function(){ scAt=Date.now(); },{passive:true,capture:true});
+  var later2=function(){ clearTimeout(tmr); tmr=setTimeout(function(){ if(activeTab!=='home' || !window.__dsHome) return; if(Date.now()-scAt<1500){ later2(); return; } var g=sig(); if(g===lastSig) return; lastSig=g; try{ dsRender(); }catch(x){} }, 800); };
+  var _ra=window.renderAll; if(typeof _ra==='function') window.renderAll=function(){ var r=_ra.apply(this,arguments); try{ if(activeTab==='home' && window.__dsHome) later2(); }catch(x){} return r; };
 })();
 </script>
 </body>
