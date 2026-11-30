@@ -12507,7 +12507,7 @@ async function kxBuild(){
     wb.eachSheet(ws=>{ if(ws.__keepPage) return; ws.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:ws.name==='الرئيسية'?1:0}; });
     /* شكل برنامج: من غير أرقام الصفوف وحروف الأعمدة ومن غير تابات الإكسيل تحت — التنقل بالزراير */
     wb.worksheets.forEach(ws=>{ ws.views=(ws.views&&ws.views.length?ws.views:[{rightToLeft:true,showGridLines:false}]).map(v=>Object.assign({},v,{showRowColHeaders:false})); });
-    wb.views=[{x:0,y:0,width:28800,height:17000,firstSheet:0,activeTab:SH['لوحة الكسارة']?1:0, /* v1321 محمد «الشكل ده يبقى هو الشكل الثابت»: بيفتح على اللوحة */visibility:'visible',showSheetTabs:false}];
+    wb.views=[{x:0,y:0,width:28800,height:17000,firstSheet:0,activeTab:SH['لوحة الكسارة']?1:0, /* v1321 محمد «الشكل ده يبقى هو الشكل الثابت»: بيفتح على اللوحة */visibility:'visible',showSheetTabs:true,tabRatio:900}];
     /* حماية المعادلات (من غير باسورد: مراجعة ← إلغاء حماية الورقة لو احتجت) — خانات التسجيل مفتوحة */
     for(const ws of wb.worksheets){ if(ws.name==='دليل الأكواد') continue;
         await ws.protect('',{selectLockedCells:true,selectUnlockedCells:true,formatColumns:true,formatRows:true,autoFilter:true,sort:false,insertRows:false,deleteRows:false,objects:false}); }
@@ -12628,7 +12628,7 @@ async function kxAddNav(z,wbx,rels,NAVSH){
         ctx=ctx.replace('</Types>',`<Override PartName="/${dp}" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>`);
     }
     z.file('[Content_Types].xml',ctx);
-    z.file('xl/workbook.xml',wbx.replace('<workbookView ','<workbookView showSheetTabs="0" '));
+    z.file('xl/workbook.xml',wbx); /* v1323 محمد: تابات الإكسيل تحت ظاهرة وثابتة */
     return DRW;
 }
 /* الرسوم البيانية (ExcelJS ما بيكتبش رسوم — بتتضاف للملف مباشرة) */
