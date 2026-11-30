@@ -596,7 +596,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1336</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1337</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -16029,7 +16029,7 @@ body.dpt-2 #ds-root .dp-k{border-top:4px solid var(--c)}
   };
   /* v1327: الداشبورد = الشاشة الرئيسية. فوقها اسم الكسارة والبحث والتنبيهات، وتحتها «تسجيل سريع». كروت الرئيسية القديمة اتشالت (الداشبورد مكانها). اللي ملوش صلاحية يشوف الأرقام بيشوف الرئيسية القديمة زي ما هي. */
   var _hg=window.renderHomeGrid; window.renderHomeGrid=function(){ var r=_hg.apply(this,arguments);
-    try{ var home=document.getElementById('tab-home'), ok=tabPerm('dash')!=='none'; window.__dsHome=ok; home.classList.toggle('ds-home', ok);
+    try{ var home=document.getElementById('tab-home'), ok=true; /* v1337 محمد: «عاوزها تفتح ع الداش بورد علطول» — الرئيسية = الداشبورد لأي مستخدم */ window.__dsHome=ok; home.classList.toggle('ds-home', ok);
       if(ok){ var g=document.getElementById('home-grid'), aft=document.getElementById('home-after'); g.querySelectorAll('.home-kpis').forEach(function(k){ k.remove(); });
         aft.innerHTML=''; g.querySelectorAll('.home-sec').forEach(function(q){ q.remove(); });
         /* v1333 محمد «دول واكلين الشاشة»: بانر الاسم/البحث وسطور التنبيهات اتشالوا؛ التنبيهات بقت زراير صغيرة جوه رأس الداشبورد */
