@@ -596,7 +596,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1330</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1331</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -15509,7 +15509,7 @@ body.kbrow-on main table tbody tr.kb-row td{background:var(--od-t) !important}
 /* v1295 محمد 2026-11-29: «عاوز الخط اللي عليه السهم ينزل مع كل ضغطة سهم لأسفل أو لأعلى» — في سجل البونات وكل جداول البرنامج. عرض بس، ولا رقم بيتغير */
 (function(){
   let cur=null, kb=false;
-  const rowOf=t=>(t&&t.closest)?t.closest('main table tbody tr'):null;
+  const rowOf=t=>(t&&t.closest&&!t.closest('#ds-root'))?t.closest('main table tbody tr'):null; /* v1331: جداول الداشبورد برّه — الأسهم فيها بتحرك الشاشة */
   const vis=r=>r&&r.isConnected&&r.offsetParent!==null&&r.getClientRects().length>0;
   function setKb(on){ kb=on; document.body.classList.toggle('kbrow-on',on); }
   function mark(r){ if(cur&&cur!==r) cur.classList.remove('kb-row'); cur=r; if(r) r.classList.add('kb-row'); }
@@ -15879,6 +15879,18 @@ main:has(#tab-dash.active),main:has(#tab-home.active.ds-home){background:#0b1324
   document.addEventListener('scroll',function(){ scAt=Date.now(); },{passive:true,capture:true});
   var later2=function(){ clearTimeout(tmr); tmr=setTimeout(function(){ if(activeTab!=='home' || !window.__dsHome) return; if(Date.now()-scAt<1500){ later2(); return; } var g=sig(); if(g===lastSig) return; lastSig=g; try{ dsRender(); }catch(x){} }, 800); };
   var _ra=window.renderAll; if(typeof _ra==='function') window.renderAll=function(){ var r=_ra.apply(this,arguments); try{ if(activeTab==='home' && window.__dsHome) later2(); }catch(x){} return r; };
+  /* v1331 محمد «أسهم الكيبورد»: بعد اختيار فلتر الخانة بتسيب التركيز (عشان الأسهم ما تغيّرش الفترة)، والأسهم/PageUp/PageDown/Home/End بتحرك الداشبورد طلوع ونزول */
+  document.addEventListener('change',function(ev){ var t=ev.target; if(t && t.tagName==='SELECT' && t.closest && t.closest('#ds-root')) setTimeout(function(){ try{ t.blur(); }catch(x){} },0); },true);
+  document.addEventListener('keydown',function(ev){
+    if(activeTab!=='home' || !window.__dsHome || ev.defaultPrevented || ev.ctrlKey||ev.altKey||ev.metaKey) return;
+    var a=document.activeElement; if(a && (/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable)) return;
+    if(document.querySelector('.fixed:not(.hidden)[id$="-modal"]')) return;
+    var m=document.querySelector('main'); if(!m) return; var pg=m.clientHeight*0.85;
+    var d={ArrowDown:90,ArrowUp:-90,PageDown:pg,PageUp:-pg,' ':ev.shiftKey?-pg:pg}[ev.key];
+    if(ev.key==='Home'){ ev.preventDefault(); m.scrollTo({top:0,behavior:'smooth'}); return; }
+    if(ev.key==='End'){ ev.preventDefault(); m.scrollTo({top:m.scrollHeight,behavior:'smooth'}); return; }
+    if(d==null) return; ev.preventDefault(); m.scrollBy({top:d,behavior:'smooth'});
+  });
 })();
 </script>
 </body>
