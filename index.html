@@ -596,14 +596,14 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1337</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1338</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
     <main class="flex-1 px-6 pt-2 pb-6 overflow-y-auto">
 
         <!-- DASHBOARD -->
-        <div id="tab-home" class="tab-content active flex-col gap-4"><div id="home-grid"></div><div id="ds-root"></div><div id="home-after"></div></div>
+        <div id="tab-home" class="tab-content active flex-col gap-4 ds-home"><div id="home-grid" style="display:none"></div><div id="ds-root"></div><div id="home-after"></div></div>
         <div id="tab-dash" class="tab-content flex-col"></div><!-- v1326 داشبورد متحرك (عرض بس) -->
         <div id="tab-users" class="tab-content flex-col gap-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -4525,64 +4525,10 @@ function renderAll(){
     requestAnimationFrame(()=>{ setTimeout(()=>renderCharts(dashFp), 50); });
 }
 
-function renderHomeGrid(){
-    const g=document.getElementById('home-grid'); if(!g) return;
-    const tile=b=>{
-        const t=b.id.replace('btn-',''); const ic=b.querySelector('i'); const l=b.querySelector('span')?.textContent||'';
-        const badge = (t==='users' && window.__pendingN) ? `<b style="position:absolute;top:8px;left:8px;background:#e11d48;color:#fff;border-radius:999px;min-width:22px;height:22px;font-size:12px;display:flex;align-items:center;justify-content:center;padding:0 6px">${window.__pendingN}</b>` : '';
-        return `<button type="button" class="home-tile" style="position:relative" onclick="switchTab('${t}')">${badge}${ic?ic.outerHTML:''}<span>${esc(l)}</span></button>`;
-    };
-    const groups=[]; let cur={title:'',items:[]}; groups.push(cur);
-    document.querySelectorAll('aside#sidebar p, aside#sidebar .tab-btn').forEach(el=>{
-        if(el.tagName==='P'){ if(!/tracking-wider/.test(el.className)) return; cur={title:el.textContent.trim(),items:[]}; groups.push(cur); return; }
-        if(el.style.display==='none') return;
-        cur.items.push(tile(el));
-    });
-    const logo=document.querySelector('.tab-brand img')?.getAttribute('src')||'';
-    const date=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-    const qsv = document.getElementById('qs-input')?.value || '';
-    g.innerHTML=`<div class="home-wrap"><div class="home-hero"><div style="display:flex;align-items:center;gap:12px">${logo?`<img src="${logo}" alt="">`:''}<div><div class="hh-name">${esc(siteName())}</div><div class="hh-date">${date}</div></div></div>
-        <div style="flex:1 1 260px;max-width:420px;position:relative"><input id="qs-input" type="search" placeholder="🔍 عميل، بون، عربية، مقاول..." value="${esc(qsv)}" oninput="quickSearch()" autocomplete="off" style="width:100%;border-radius:12px;padding:10px 14px;color:#0f172a;font-weight:700;border:none;outline:none"><div id="qs-results" style="position:absolute;top:110%;right:0;left:0;z-index:40"></div></div></div>`
-        + homeAlertsHtml()
-        + homeKpisHtml() + homeQuickHtml() + `</div>`;
-    void groups;
+function renderHomeGrid(){ /* v1338 محمد: الرئيسية القديمة (البانر/الكروت/تسجيل سريع) اتشالت خالص — الرئيسية = الداشبورد بس */
+    const g=document.getElementById('home-grid'); if(g) g.innerHTML='';
 }
 /* الرئيسية زي سنام: كروت أرقام + تسجيل سريع (القائمة الجانبية فيها كل التابات) */
-function homeKpisHtml(){
-    const can=t=>tabPerm(t)!=='none';
-    const m=todayISO().slice(0,7);
-    const bons=(db.dailyLog||[]).filter(r=>(r.date||'').startsWith(m));
-    const salesVal=bons.reduce((a,r)=>{ try{ return a+(Number(bonValue(r))||0); }catch(e){ return a; } },0);
-    const qty=bons.reduce((a,r)=>a+bonQtyTotal(r),0);
-    const ctrCats=(db.expenses||[]).filter(c=>c.nameType==='contractors').map(c=>c.name);
-    const expM=(db.expensesData||[]).filter(x=>(x.date||'').startsWith(m) && x.category!=='إيراد' && !ctrCats.includes(x.category)).reduce((a,x)=>a+(Number(x.paid)||0),0);
-    const collM=(db.expensesData||[]).filter(x=>(x.date||'').startsWith(m) && x.category==='إيراد').reduce((a,x)=>a+(Number(x.paid)||0),0);
-    let sari=0, drawer=0, loans=0; try{ sari=accBalance(SARI_ACC); drawer=accBalance(DRAWER_ACC); loans=sariLoanRows().closing; }catch(e){}
-    /* درج المكتب والسلف كروت لوحدهم في الرئيسية (محمد 2026-11-10) */
-    const K=[
-        ['treasury','fa-money-bill-wave','#16a37b','#e2f5ee','الكاش',fmt(drawer),'في درج المكتب'],
-        ['treasury','fa-building-columns','#0284c7','#e0f2fe','المعلق',fmt(sari),'رصيد المعلق'],
-        ['treasury','fa-sack-dollar','#7c3aed','#f3e8ff','إجمالي الخزنتين',fmt(sari+drawer),'الدرج + المعلق'],
-        ['treasury','fa-hand-holding-dollar','#b45309','#fef3c7','السلف المستحقة',fmt(loans),'سلف عماد ناجي'],
-        ['dailylog','fa-truck','#1f4b73','#e6eff7','مبيعات الشهر ده',fmt(salesVal),nfmt(bons.length)+' بون · '+nfmt(qty)+' م'],
-        ['incomes','fa-hand-holding-dollar','#7457d9','#efebfc','تحصيلات الشهر ده',fmt(collM),'فلوس دخلت الخزينة'],
-        ['expenses','fa-receipt','#e07a36','#fdeee3','مصروفات الشهر ده',fmt(expM),'الشهر ده'],
-    ].filter(k=>can(k[0]));
-    if(!K.length) return '';
-    return `<div class="home-kpis">${K.map(([t,ic,c,bg,l,v,h])=>`<button type="button" class="home-kpi" onclick="switchTab('${t}')"><span class="hk-ic" style="background:${bg};color:${c}"><i class="fa-solid ${ic}"></i></span><span class="hk-l">${esc(l)}</span><b class="hk-v">${v}</b><small class="hk-h">${esc(h)}</small></button>`).join('')}</div>`;
-}
-function homeQuickHtml(){
-    const can=t=>tabPerm(t)!=='none';
-    const Q=[
-        ['dailylog','fa-truck-ramp-box','#2f6fd6','تسجيل بون','بون تحميل جديد'],
-        ['expenses','fa-money-bill-wave','#e8962e','مصروف','سولار، أجور، صيانة…'],
-        ['collections','fa-hand-holding-dollar','#16a37b','تحصيل من عميل','فلوس من عميل'],
-        ['purchases','fa-cart-shopping','#9b59d0','شراء','فاتورة مورد'],
-        ['ledger','fa-file-invoice','#1f4b73','كشف حساب','عميل أو مقاول أو فرد'],
-    ].filter(q=>can(q[0]));
-    if(!Q.length) return '';
-    return `<div class="home-sec"><h4>تسجيل سريع</h4><div class="home-quick">${Q.map(([t,ic,c,l,h])=>`<button type="button" onclick="switchTab('${t}')"><span class="hq-ic" style="background:${c}1a;color:${c}"><i class="fa-solid ${ic}"></i></span><span><b>${esc(l)}</b><small>${esc(h)}</small></span></button>`).join('')}</div></div>`;
-}
 let __fromPop=false;
 /* Phone back button / edge swipe: close whatever is on top (a dialog, the edit banner) first and stay on the same screen; only when nothing is open go back to home. */
 window.addEventListener('popstate',()=>{
@@ -16028,6 +15974,7 @@ body.dpt-2 #ds-root .dp-k{border-top:4px solid var(--c)}
     if(S.first){ S.first=false; root.querySelectorAll('.ds-in').forEach(function(p,i){ p.style.animationDelay=(i*60)+'ms'; }); }
   };
   /* v1327: الداشبورد = الشاشة الرئيسية. فوقها اسم الكسارة والبحث والتنبيهات، وتحتها «تسجيل سريع». كروت الرئيسية القديمة اتشالت (الداشبورد مكانها). اللي ملوش صلاحية يشوف الأرقام بيشوف الرئيسية القديمة زي ما هي. */
+  window.__dsHome=true;
   var _hg=window.renderHomeGrid; window.renderHomeGrid=function(){ var r=_hg.apply(this,arguments);
     try{ var home=document.getElementById('tab-home'), ok=true; /* v1337 محمد: «عاوزها تفتح ع الداش بورد علطول» — الرئيسية = الداشبورد لأي مستخدم */ window.__dsHome=ok; home.classList.toggle('ds-home', ok);
       if(ok){ var g=document.getElementById('home-grid'), aft=document.getElementById('home-after'); g.querySelectorAll('.home-kpis').forEach(function(k){ k.remove(); });
@@ -16037,6 +15984,7 @@ body.dpt-2 #ds-root .dp-k{border-top:4px solid var(--c)}
         dsAlerts(); /* v1330 محمد «مش دول موجودين كدا كدا ع الجنب؟» — «تسجيل سريع» اتشال من الرئيسية */
         var rt=document.getElementById('ds-root'); if(rt && !rt.dataset.built) setTimeout(function(){ try{ dsRender(); }catch(x){} },0); }
     }catch(x){ console.warn(x); } return r; };
+  try{ if(document.getElementById('tab-home').classList.contains('active')) window.renderHomeGrid(); }catch(x){} /* v1338: الداشبورد يظهر من أول لحظة */
   /* فتح التاب: الكروت بتدخل بالتتابع كل مرة */
   /* v1333 محمد «دول يبقوا في كشف الحساب أفضل»: التنبيهات (بونات من غير سعر، عملاء متأخرين…) بقت أول تاب كشف الحساب بدل الرئيسية */
   function lgAlerts(){ try{ var t=document.getElementById('tab-ledger'); if(!t) return; var box=document.getElementById('lg-alerts');
