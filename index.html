@@ -12474,7 +12474,7 @@ async function kxBuild(){
           pie:{cat:`'${nm}'!$${CL(TN)}$${DR}:$${CL(TN)}$${DR+6}`,v:`'${nm}'!$${CL(TQ)}$${DR}:$${CL(TQ)}$${DR+6}`,r1:9,r2:19,c1:15+O,c2:23+O},rowsH:Array.from({length:28},(_,i)=>RAW.getRow(i+1).height||15),colW:Array.from({length:O},(_,i)=>RAW.getColumn(i+1).width)}; }
     /* الرئيسية — v1313 محمد 2026-11-29 اختار «أول شكل»: 6 كروت ملونة + مربعات كبيرة لكل الشيتات في مجموعات (عرض بس)
        v1314 «لتنزل لتحت ليه؟»: كله على شاشة واحدة من غير سكرول (6 مربعات في الصف، صفوف أقصر، زوم 75%) */
-    const h=home, HC=54, TH=44, DK='111C2C', DK2='17263A'; for(let j=1;j<=HC;j++) h.getColumn(j).width=3.5; /* v1320 محمد «عاوز برنامج الاكسيل الشكل ده» = تصميم-4 الغامق: 9 مربعات في الصف */
+    const h=home, HC=54, TH=56, DK='111C2C', DK2='17263A'; for(let j=1;j<=HC;j++) h.getColumn(j).width=3.5; /* v1320 محمد «عاوز برنامج الاكسيل الشكل ده» = تصميم-4 الغامق: 9 مربعات في الصف */
     h.mergeCells(1,1,1,HC); { const c=h.getCell(1,1); c.value={richText:[{text:'كسارة الديار',font:FN({size:26,bold:true,color:A('FFFFFF')})},{text:`\nالشاشة الرئيسية  •  البيانات من البرنامج لحد ${ASOF}`,font:FN({size:12,bold:true,color:A('F5C24B')})}]}; c.fill=fill(DK); c.alignment={horizontal:'right',vertical:'middle',wrapText:true,indent:2}; } h.getRow(1).height=62;
     const mon=rd=>`${rd},">="&${MS},${rd},"<"&EDATE(${MS},1)`;
     h.mergeCells(2,1,2,HC); { const c=h.getCell(2,1); c.value={formula:`HYPERLINK("#'الفحص'!A1",IF(${CHK_N}=0,"✔  فحص الملف: كل حاجة سليمة والميزانية متزنة","✖  فحص الملف: فيه "&${CHK_N}&" ملاحظة — دوس هنا تشوفها"))`}; c.font=FN({bold:true,size:13,color:A('4ADE80')}); c.alignment={horizontal:'right',vertical:'middle',indent:1}; c.fill=fill(DK); }
@@ -12500,6 +12500,7 @@ async function kxBuild(){
         its.forEach(([s,hint],k)=>{ if(k&&k%9===0) rr+=2; const cc=(k%9)*6+1; TILES.push({s,lab:s,col,r:rr,c:cc,top:0,bot:TH,dark:1}); h.getRow(rr).height=TH; h.getRow(rr+1).height=6; });
         rr+=2; });
     h.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1,printArea:`A1:${CL(HC)}${rr}`}; h.__keepPage=1;
+    h.views=[{rightToLeft:true,showGridLines:false,zoomScale:83,zoomScaleNormal:83,state:'frozen',xSplit:HC,ySplit:rr,topLeftCell:CL(HC+1)+(rr+1)}]; /* v1323 محمد «مالي الصفحة وثبتها بحيث مترحوش يمين او شمال» */
     const chartRow=rr;
     /* ترتيب الشيتات */
     const order=['الرئيسية','لوحة الكسارة','البونات','التحصيلات','المصروفات','المشتريات','دفعات الموردين','المستخلصات','صرف المخزون','الإيرادات','التحويلات','الخزن','أرصدة العملاء','كشف عميل','أرصدة الموردين','أصحاب المعدات','كشف صاحب معدة','المخزون','نقلات السولار','الرواتب','قائمة الدخل','المركز المالي','ميزان المراجعة','الفحص','دليل الأكواد'];
@@ -12507,7 +12508,7 @@ async function kxBuild(){
     wb.eachSheet(ws=>{ if(ws.__keepPage) return; ws.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:ws.name==='الرئيسية'?1:0}; });
     /* شكل برنامج: من غير أرقام الصفوف وحروف الأعمدة ومن غير تابات الإكسيل تحت — التنقل بالزراير */
     wb.worksheets.forEach(ws=>{ ws.views=(ws.views&&ws.views.length?ws.views:[{rightToLeft:true,showGridLines:false}]).map(v=>Object.assign({},v,{showRowColHeaders:false})); });
-    wb.views=[{x:0,y:0,width:28800,height:17000,firstSheet:0,activeTab:SH['لوحة الكسارة']?1:0, /* v1321 محمد «الشكل ده يبقى هو الشكل الثابت»: بيفتح على اللوحة */visibility:'visible',showSheetTabs:false}];
+    wb.views=[{x:0,y:0,width:28800,height:17000,firstSheet:0,activeTab:0, /* v1323 بيفتح على الرئيسية الغامقة (محمد «اعملي ده») */visibility:'visible',showSheetTabs:false}];
     /* حماية المعادلات (من غير باسورد: مراجعة ← إلغاء حماية الورقة لو احتجت) — خانات التسجيل مفتوحة */
     for(const ws of wb.worksheets){ if(ws.name==='دليل الأكواد') continue;
         await ws.protect('',{selectLockedCells:true,selectUnlockedCells:true,formatColumns:true,formatRows:true,autoFilter:true,sort:false,insertRows:false,deleteRows:false,objects:false}); }
