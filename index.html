@@ -12467,14 +12467,14 @@ async function kxBuild(){
           const c=ws.getCell(r+1,12); c.value={formula:f}; c.numFmt='#,##0 "جنيه"'; c.font=FN({size:12,bold:true,color:A('33475B')}); c.alignment={horizontal:'right',vertical:'middle',indent:1}; });
       ws.mergeCells(26,12,26,19); { const x=ws.getCell(26,12); x.value='من قيمة البونات في الفترة'; x.font=FN({size:10,color:A('5B6B80')}); x.alignment={horizontal:'center'}; }
       ws.getRow(27).height=4;
-      ws.views=[{rightToLeft:true,showGridLines:false,zoomScale:80,zoomScaleNormal:80,state:"frozen",xSplit:O,ySplit:27,topLeftCell:CL(O+1)+"28"}]; /* v1321 «بملئ الشاشة» + v1322 «نخلي دول ثابتين مش بيتحركوا»: الشريط واللوحة متثبتين */
+      ws.views=[{rightToLeft:true,showGridLines:false,zoomScale:80,zoomScaleNormal:80,state:"frozen",xSplit:DC+O,topLeftCell:CL(DC+O+1)+"1"}]; /* v1325: مثبتة يمين وشمال، من غير قص تحت */ /* v1321 «بملئ الشاشة» + v1322 «نخلي دول ثابتين مش بيتحركوا»: الشريط واللوحة متثبتين */
       ws.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1,printArea:`A1:${CL(DC+O)}27`}; ws.__keepPage=1;
       const fx=c=>`'${nm}'!$${CL(c)}$${DR}:$${CL(c)}$${DR+30}`;
       KX_DASH={sheet:nm,bar:{cat:fx(DL),s:fx(DS),e:fx(DE),r1:9,r2:19,c1:O,c2:14+O},
           pie:{cat:`'${nm}'!$${CL(TN)}$${DR}:$${CL(TN)}$${DR+6}`,v:`'${nm}'!$${CL(TQ)}$${DR}:$${CL(TQ)}$${DR+6}`,r1:9,r2:19,c1:15+O,c2:23+O},rowsH:Array.from({length:28},(_,i)=>RAW.getRow(i+1).height||15),colW:Array.from({length:O},(_,i)=>RAW.getColumn(i+1).width)}; }
     /* الرئيسية — v1313 محمد 2026-11-29 اختار «أول شكل»: 6 كروت ملونة + مربعات كبيرة لكل الشيتات في مجموعات (عرض بس)
        v1314 «لتنزل لتحت ليه؟»: كله على شاشة واحدة من غير سكرول (6 مربعات في الصف، صفوف أقصر، زوم 75%) */
-    const h=home, HC=54, TH=56, DK='111C2C', DK2='17263A'; for(let j=1;j<=HC;j++) h.getColumn(j).width=3.5; /* v1320 محمد «عاوز برنامج الاكسيل الشكل ده» = تصميم-4 الغامق: 9 مربعات في الصف */
+    const h=home, HC=54, TH=68, DK='111C2C', DK2='17263A'; for(let j=1;j<=HC;j++) h.getColumn(j).width=3.5; /* v1320 محمد «عاوز برنامج الاكسيل الشكل ده» = تصميم-4 الغامق: 9 مربعات في الصف */
     h.mergeCells(1,1,1,HC); { const c=h.getCell(1,1); c.value={richText:[{text:'كسارة الديار',font:FN({size:26,bold:true,color:A('FFFFFF')})},{text:`\nالشاشة الرئيسية  •  البيانات من البرنامج لحد ${ASOF}`,font:FN({size:12,bold:true,color:A('F5C24B')})}]}; c.fill=fill(DK); c.alignment={horizontal:'right',vertical:'middle',wrapText:true,indent:2}; } h.getRow(1).height=62;
     const mon=rd=>`${rd},">="&${MS},${rd},"<"&EDATE(${MS},1)`;
     h.mergeCells(2,1,2,HC); { const c=h.getCell(2,1); c.value={formula:`HYPERLINK("#'الفحص'!A1",IF(${CHK_N}=0,"✔  فحص الملف: كل حاجة سليمة والميزانية متزنة","✖  فحص الملف: فيه "&${CHK_N}&" ملاحظة — دوس هنا تشوفها"))`}; c.font=FN({bold:true,size:13,color:A('4ADE80')}); c.alignment={horizontal:'right',vertical:'middle',indent:1}; c.fill=fill(DK); }
@@ -12487,8 +12487,8 @@ async function kxBuild(){
       K.forEach(([l,f,col],i)=>{ const c0=i*9+1; h.mergeCells(4,c0,4,c0+7); h.mergeCells(5,c0,5,c0+7);
           for(let j=c0;j<=c0+7;j++){ h.getCell(4,j).fill=fill(DK2); h.getCell(5,j).fill=fill(DK2); h.getCell(4,j).border={top:{style:'thick',color:A(col)}}; }
           const x=h.getCell(4,c0); x.value=l; x.font=FN({size:12,bold:true,color:A('A9B8CC')}); x.alignment={horizontal:'right',vertical:'bottom',indent:1};
-          const v=h.getCell(5,c0); v.value={formula:f}; v.numFmt='#,##0;[Red]-#,##0'; v.font=FN({size:22,bold:true,color:A('FFFFFF')}); v.alignment={horizontal:'right',vertical:'middle',indent:1}; }); }
-    h.getRow(4).height=20; h.getRow(5).height=34; h.getRow(6).height=8;
+          const v=h.getCell(5,c0); v.value={formula:f}; v.numFmt='#,##0;[Red]-#,##0'; v.font=FN({size:26,bold:true,color:A('FFFFFF')}); v.alignment={horizontal:'right',vertical:'middle',indent:1}; }); }
+    h.getRow(4).height=24; h.getRow(5).height=42; h.getRow(6).height=10; /* v1325 «فاضية ليه»: أطول عشان يملا الشاشة */
     h.views=[{rightToLeft:true,showGridLines:false,zoomScale:75,zoomScaleNormal:75}]; /* شاشة واحدة من غير سكرول */
     const NAV=[['التسجيل','4ADE80',[['البونات','بون جديد'],['التحصيلات','فلوس من عميل'],['المصروفات','مصروف أو سلفة'],['المشتريات','فاتورة شراء'],['دفعات الموردين','دفع لمورد'],['المستخلصات','مستخلص مقاول'],['صرف المخزون','صرف صنف'],['الإيرادات','إيراد تاني'],['التحويلات','بين الخزن']]],
         ['الحسابات والكشوف','60A5FA',[['الخزن','البنك والدرج'],['أرصدة العملاء','لينا وعليهم'],['كشف عميل','عميل واحد'],['أرصدة الموردين','الموردين'],['أصحاب المعدات','أرصدتهم'],['كشف صاحب معدة','واحد بس'],['المخزون','الأرصدة'],['نقلات السولار','السولار'],['الرواتب','الموظفين']]],
@@ -12500,7 +12500,7 @@ async function kxBuild(){
         its.forEach(([s,hint],k)=>{ if(k&&k%9===0) rr+=2; const cc=(k%9)*6+1; TILES.push({s,lab:s,col,r:rr,c:cc,top:0,bot:TH,dark:1}); h.getRow(rr).height=TH; h.getRow(rr+1).height=6; });
         rr+=2; });
     h.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1,printArea:`A1:${CL(HC)}${rr}`}; h.__keepPage=1;
-    h.views=[{rightToLeft:true,showGridLines:false,zoomScale:83,zoomScaleNormal:83,state:'frozen',xSplit:HC,ySplit:rr,topLeftCell:CL(HC+1)+(rr+1)}]; /* v1323 محمد «مالي الصفحة وثبتها بحيث مترحوش يمين او شمال» */
+    h.views=[{rightToLeft:true,showGridLines:false,zoomScale:83,zoomScaleNormal:83,state:'frozen',xSplit:HC,topLeftCell:CL(HC+1)+'1'}]; /* v1325: مثبتة يمين وشمال بس، لو الشاشة أقصر تنزل بالماوس */ /* v1323 محمد «مالي الصفحة وثبتها بحيث مترحوش يمين او شمال» */
     const chartRow=rr;
     /* ترتيب الشيتات */
     const order=['الرئيسية','لوحة الكسارة','البونات','التحصيلات','المصروفات','المشتريات','دفعات الموردين','المستخلصات','صرف المخزون','الإيرادات','التحويلات','الخزن','أرصدة العملاء','كشف عميل','أرصدة الموردين','أصحاب المعدات','كشف صاحب معدة','المخزون','نقلات السولار','الرواتب','قائمة الدخل','المركز المالي','ميزان المراجعة','الفحص','دليل الأكواد'];
@@ -12553,7 +12553,7 @@ function kxTileXml(t,rid,i){ const esc=x=>String(x).replace(/&/g,'&amp;').replac
     const txt=`<xdr:txBody><a:bodyPr wrap="square" lIns="91440" tIns="0" rIns="137160" bIns="0" anchor="ctr" rtlCol="1"/><a:lstStyle/><a:p><a:pPr algn="r" rtl="1"/><a:r><a:rPr lang="en-US" sz="1400">${E}</a:rPr><a:t>${ic}</a:t></a:r><a:r><a:rPr lang="ar-EG" sz="1200" b="1"><a:solidFill><a:srgbClr val="0B1520"/></a:solidFill>${F}</a:rPr><a:t>  ${esc(t.lab)}</a:t></a:r></a:p>${t.hint?`<a:p><a:pPr algn="r" rtl="1"/><a:r><a:rPr lang="ar-EG" sz="1100"><a:solidFill><a:srgbClr val="5B6B80"/></a:solidFill>${F}</a:rPr><a:t>${esc(t.hint)}</a:t></a:r></a:p>`:''}</xdr:txBody>`;
     if(t.gold){ const g=`<xdr:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr" rtlCol="1"/><a:lstStyle/><a:p><a:pPr algn="ctr" rtl="1"/><a:r><a:rPr lang="en-US" sz="1300">${E}</a:rPr><a:t>${ic}</a:t></a:r><a:r><a:rPr lang="ar-EG" sz="1300" b="1"><a:solidFill><a:srgbClr val="F5C24B"/></a:solidFill>${F}</a:rPr><a:t>  ${esc(t.lab)}</a:t></a:r></a:p></xdr:txBody>`;
         return anc(t.bot,sp(2+2*i,'tile'+i,'111C2C','F5C24B',g,0).replace('<a:ln w="9525">','<a:ln w="28575">')); }
-    if(t.dark){ const d=`<xdr:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr" rtlCol="1"/><a:lstStyle/><a:p><a:pPr algn="ctr" rtl="1"/><a:r><a:rPr lang="en-US" sz="1500">${E}</a:rPr><a:t>${ic}</a:t></a:r></a:p><a:p><a:pPr algn="ctr" rtl="1"/><a:r><a:rPr lang="ar-EG" sz="1200" b="1"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill>${F}</a:rPr><a:t>${esc(t.lab)}</a:t></a:r></a:p></xdr:txBody>`;
+    if(t.dark){ const d=`<xdr:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr" rtlCol="1"/><a:lstStyle/><a:p><a:pPr algn="ctr" rtl="1"/><a:r><a:rPr lang="en-US" sz="2000">${E}</a:rPr><a:t>${ic}</a:t></a:r></a:p><a:p><a:pPr algn="ctr" rtl="1"/><a:r><a:rPr lang="ar-EG" sz="1250" b="1"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill>${F}</a:rPr><a:t>${esc(t.lab)}</a:t></a:r></a:p></xdr:txBody>`;
         return anc(t.bot,sp(2+2*i,'tileb'+i,t.col,null,null,0))+anc(t.bot-3,sp(3+2*i,'tile'+i,'17263A','2A3B52',d,0)); }
     return anc(t.bot,sp(2+2*i,'tileb'+i,t.col,null,null,1))+anc(t.bot-3.5,sp(3+2*i,'tile'+i,'FFFFFF','DFE6EE',txt,0)); }
 /* v1313: رسمين «لوحة الكسارة» (المبيعات والمصروفات كل يوم + المبيعات حسب الصنف) — بيتضافوا لنفس رسمة شريط الزراير بتاعة الشيت */
