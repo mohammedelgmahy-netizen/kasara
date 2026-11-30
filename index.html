@@ -12604,7 +12604,7 @@ async function kxAddNav(z,wbx,rels,NAVSH){
     let ctx=await z.file('[Content_Types].xml').async('string'); let k=0;
     const DRW={};
     for(const [name,h1] of Object.entries(NAVSH)){
-        const ROWSD=(KX_DASH&&name===KX_DASH.sheet)?[]:KX_DESIGN==='D'?(()=>{ const g=[[G1.slice(1),'1F7A4D'],[G2a,'1F4B73'],[G2b,'0E7090']].find(([G])=>G.some(([s])=>s===name))||[G2b,'0E7090']; return [[null,g[1],[G1[0],...g[0]]]]; })():ROWS;
+        const ROWSD=(KX_DASH&&name===KX_DASH.sheet)?[]:KX_DESIGN==='D'?[[null,'1F4B73',[['الرئيسية','رجوع']]]]:ROWS; /* v1324 محمد «لما افتح شيت ميظهرش زراير فوق، يبقى فيه زرار رجوع» */
         const sm=wbx.match(new RegExp('<sheet [^>]*name="'+name+'"[^>]*r:id="([^"]+)"')); if(!sm) continue;
         const tm=rels.match(new RegExp('<Relationship [^>]*Id="'+sm[1]+'"[^>]*Target="([^"]+)"'))||rels.match(new RegExp('<Relationship [^>]*Target="([^"]+)"[^>]*Id="'+sm[1]+'"')); if(!tm) continue;
         const sheetPath='xl/'+tm[1].replace(/^\/?xl\//,'').replace(/^\//,''), sheetFile=sheetPath.split('/').pop(), relPath='xl/worksheets/_rels/'+sheetFile+'.rels';
