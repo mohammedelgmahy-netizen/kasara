@@ -596,7 +596,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1328</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1329</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -15549,7 +15549,7 @@ body.kbrow-on main table tbody tr.kb-row td{background:var(--od-t) !important}
 </script>
 <style id="dash-v1326">
 /* v1326 «داشبورد» — تاب جديد غامق متحرك (محمد 2026-11-30: «داشبورد زي دي… ديناميكي متحرك وسموزي»). عرض بس: بيقرا الأرقام وما بيكتبش أي حاجة. */
-#tab-dash{--d-bg:#0b1324;--d-pn:#111c33;--d-pn2:#15223d;--d-bd:#243556;--d-tx:#e8eef8;--d-mu:#93a3bf;--d-gr:#22c55e;--d-bl:#3b82f6;--d-am:#f59e0b;--d-rd:#ef4444;--d-pu:#a855f7;--d-cy:#22d3ee;--d-or:#f97316}
+#tab-dash,#ds-root{--d-bg:#0b1324;--d-pn:#111c33;--d-pn2:#15223d;--d-bd:#243556;--d-tx:#e8eef8;--d-mu:#93a3bf;--d-gr:#22c55e;--d-bl:#3b82f6;--d-am:#f59e0b;--d-rd:#ef4444;--d-pu:#a855f7;--d-cy:#22d3ee;--d-or:#f97316}
 main:has(#tab-dash.active),main:has(#tab-home.active.ds-home){background:#0b1324}
 #tab-home.ds-home{--d-bg:#0b1324;--d-pn:#111c33;--d-pn2:#15223d;--d-bd:#243556;--d-tx:#e8eef8;--d-mu:#93a3bf;gap:14px!important}
 #tab-home.ds-home .home-wrap{max-width:none}
@@ -15586,7 +15586,7 @@ main:has(#tab-dash.active),main:has(#tab-home.active.ds-home){background:#0b1324
 #ds-root .ds-c{background:var(--d-pn);border:1px solid var(--d-bd);border-radius:16px;padding:12px 14px;border-right:4px solid var(--c);display:flex;flex-direction:column;gap:4px}
 #ds-root .ds-c .t{font-size:15px;font-weight:800;color:#cbd5e1}
 #ds-root .ds-c .p{font-size:28px;font-weight:800;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
-#ds-root .ds-c .p.up{color:var(--d-gr)} #ds-root .ds-c .p.dn{color:var(--d-rd)} #ds-root .ds-c .p.eq{color:var(--d-mu)}
+#ds-root .ds-c .p b.ar{font-size:26px;line-height:1;color:inherit!important;font-family:Arial,sans-serif} #ds-root .ds-c .p em.w{font-style:normal;font-size:16px;font-weight:800;opacity:.9} #ds-root .ds-c .p.up{color:var(--d-gr)} #ds-root .ds-c .p.dn{color:var(--d-rd)} #ds-root .ds-c .p.eq{color:var(--d-mu)}
 #ds-root .ds-c .s{font-size:14px;color:var(--d-mu);font-weight:700}
 #ds-root .ds-grid{display:grid;grid-template-columns:1.25fr 1.1fr .95fr;gap:12px;align-items:start}
 #ds-root .ds-col{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -15758,12 +15758,12 @@ main:has(#tab-dash.active),main:has(#tab-home.active.ds-home){background:#0b1324
     var el=document.getElementById('dsc-'+id), s=document.getElementById('dss-'+id); if(!el) return;
     if(prev==null){ el.className='p eq'; el.textContent='—'; s.textContent='مفيش فترة قبلها للمقارنة'; return; }
     var p=pct(cur,prev);
-    if(p==null){ el.className='p up'; el.innerHTML='<i class="fa-solid fa-arrow-trend-up"></i> جديد'; s.textContent='الفترة اللي قبلها: '+fm(prev); return; }
+    if(p==null){ el.className='p up'; el.innerHTML='<b class="ar">▲</b> جديد'; s.textContent='الفترة اللي قبلها: '+fm(prev); return; }
     var good = invert ? p<=0 : p>=0;
     el.className='p '+(Math.abs(p)<0.05?'eq':(good?'up':'dn'));
-    el.innerHTML='<i class="fa-solid '+(p>=0?'fa-arrow-trend-up':'fa-arrow-trend-down')+'"></i> <span dir="ltr"></span>';
-    var sp=el.querySelector('span'); sp.dataset.v=el.dataset.pv||0; el.dataset.pv=p;
-    countTo(sp, p, function(v){ return (v>=0?'+':'−')+dec(Math.abs(v),1)+'٪'; });
+    el.innerHTML='<b class="ar">'+(Math.abs(p)<0.05?'=':(p>0?'▲':'▼'))+'</b><span></span><em class="w">'+(Math.abs(p)<0.05?'زي ما هي':(p>0?'زيادة':'نقص'))+'</em>'; /* v1329 محمد «الأسهم مش مظبوطة»: سهم فوق/تحت صريح + الكلمة، من غير سهم مايل بيتقلب في العربي */
+    var sp=el.querySelector('span'); sp.dataset.v=el.dataset.pv||0; el.dataset.pv=Math.abs(p);
+    countTo(sp, Math.abs(p), function(v){ return dec(v,1)+'٪'; });
     s.textContent='الفترة اللي قبلها: '+fm(prev);
   }
 
