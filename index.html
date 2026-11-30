@@ -12040,9 +12040,9 @@ async function kxBuild(){
         x.alignment={horizontal:o.al||((typeof v==='number'||o.fmt||(typeof v==='string'&&v.startsWith('=')))?'center':'right'),vertical:'middle'}; return x; };
     const NAVSH={}; /* الشيتات اللي فيها شريط الزراير: الاسم ← ارتفاع السطر الأول بالنقط */
     const topbar=(ws,title,sub,ncol)=>{ const e=Math.max(ncol-2,2); const lines=sub?Math.max(1,Math.ceil(sub.length/Math.max(60,e*13))):0; const h1=58+14*lines; ws.getRow(1).height=h1; ws.mergeCells(1,1,1,Math.max(ncol,16));
-        const c=ws.getCell(1,1); c.value={richText:[{text:'كسارة الديار',font:FN({size:24,bold:true,color:A('FFFFFF')})},{text:'\n'+title,font:FN({size:13,bold:true,color:A('F5C24B')})},...(sub?[{text:'\n'+sub,font:FN({size:10,color:A('D6E2F0')})}]:[])]}; c.fill=fill(OD); c.alignment={horizontal:'center',vertical:'middle',wrapText:true};
+        const c=ws.getCell(1,1); c.value={richText:[{text:'كسارة الديار',font:FN({size:24,bold:true,color:A('FFFFFF')})},{text:'\n'+title,font:FN({size:13,bold:true,color:A('F5C24B')})},...(sub?[{text:'\n'+sub,font:FN({size:10,color:A('D6E2F0')})}]:[])]}; c.fill=fill(KX_NAVBG); c.alignment={horizontal:'center',vertical:'middle',wrapText:true};
         NAVSH[ws.name]=h1; ws.getRow(2).height=Math.round(KX_ROWS*0.75); for(let j=1;j<=Math.max(ncol,16);j++){ const q=ws.getCell(2,j); q.fill=fill(KX_NAVBG); if(KX_LAY.line) q.border={bottom:{style:'thin',color:A(KX_LAY.line)}}; }
-        for(let j=e+1;j<=Math.max(ncol,16);j++) ws.getCell(1,j).fill=fill(OD);
+        for(let j=e+1;j<=Math.max(ncol,16);j++) ws.getCell(1,j).fill=fill(KX_NAVBG);
     };
     const header=(ws,row,cols,widths,auto=new Set())=>{ cols.forEach((h,i)=>{ const j=i+1, c=ws.getCell(row,j); c.value=h; if(/^أرصدة (و|وجرد)/.test(h)&&typeof ADJ_NOTE!=='undefined') c.note=ADJ_NOTE; c.font=FN({bold:true,color:A('FFFFFF')}); c.fill=fill(auto.has(j)?OD2:OD); c.alignment={horizontal:'center',vertical:'middle',wrapText:true}; c.border=BR; ws.getColumn(j).width=widths[i]; }); ws.getRow(row).height=32; };
     /* دليل الأكواد (مصدر القوايم المنسدلة) */
@@ -12519,15 +12519,16 @@ async function kxBuild(){
 /* شكل زراير التنقل في الإكسيل */
 const KX_DESIGN='D', KX_SIDE_O=7, KX_SIDE_ST=()=>({1:{bg:'FFFFFF',fg:'1F2D3D',cur:'1F4B73',curFg:'FFFFFF',cap:'8A99AD',line:'DFE6EE'},2:{bg:'1F4B73',fg:'FFFFFF',cur:'E07A36',curFg:'FFFFFF',cap:'A9C1DA'},3:{bg:'FFFFFF',fg:'1F2D3D',cur:'E07A36',curFg:'FFFFFF',cap:'1F4B73',item:'F1F5F9',line:'DFE6EE'},4:{bg:'0F2A44',fg:'E8EEF5',cur:'F5C24B',curFg:'0F2A44',cap:'F5C24B'}})[(typeof window!=='undefined'&&window.__kxSideV)||2]; /* محمد اختار التاني (كحلي) */ let KX_DASH=null; /* v1313: شريط واحد فوق كل شيت (الرئيسية + مجموعة الشيت بس) */
 const KX_ICON={'الرئيسية':'🏠','لوحة الكسارة':'📊','البونات':'🧾','التحصيلات':'💰','المصروفات':'💸','المشتريات':'🛒','دفعات الموردين':'🤝','المستخلصات':'📑','صرف المخزون':'📤','الإيرادات':'📈','التحويلات':'🔁','الخزن':'🏦','أرصدة العملاء':'👥','كشف عميل':'📋','أرصدة الموردين':'🏭','أصحاب المعدات':'🚜','كشف صاحب معدة':'📋','المخزون':'📦','نقلات السولار':'⛽','الرواتب':'👷','قائمة الدخل':'📊','المركز المالي':'⚖️','ميزان المراجعة':'🧮','الفحص':'✅','دليل الأكواد':'📒'};
-const KX_LAY={A:{bg:'FFFFFF',BW:96,BH:34,GAP:5,lab:0},B:{bg:'EEF1F5',BW:96,BH:28,GAP:5,lab:112},C:{bg:'FFFFFF',BW:96,BH:28,GAP:3,lab:0,line:'D5DDE6'},D:{bg:'FFFFFF',BW:100,BH:30,GAP:5,lab:0,line:'DFE6EE'}}[KX_DESIGN];
+const KX_LAY={A:{bg:'FFFFFF',BW:96,BH:34,GAP:5,lab:0},B:{bg:'EEF1F5',BW:96,BH:28,GAP:5,lab:112},C:{bg:'FFFFFF',BW:96,BH:28,GAP:3,lab:0,line:'D5DDE6'},D:{bg:'111C2C',BW:100,BH:30,GAP:5,lab:0}}[KX_DESIGN];
 const KX_NAVBG=KX_LAY.bg;
 const KX_ROWS=(()=>{ const n=KX_DESIGN==='D'?3:KX_LAY.lab?3:2; /* v1321: كل الشيتات في 3 صفوف ثابتة فوق */ return KX_LAY.GAP+n*(KX_LAY.BH+KX_LAY.GAP)+2; })(); /* ارتفاع شريط الزراير بالبكسل */
 const KX_LIGHT={'1F7A4D':'2FA36A','1F4B73':'3474AD','0E7090':'1E93B8'};
 function KX_NAV(col,cur,home){ /*STYLE*/
     if(KX_DESIGN==='D'){
-        if(cur) return {bg:'FFFFFF',fg:col,ln:col,lnw:28575,adj:22000,icon:1,sz:1100,bar:col};
-        if(home) return {grad:['2A5A86','1F4B73'],fg:'FFFFFF',adj:22000,icon:1,sz:1100,shadow:18000};
-        return {bg:'F4F7FA',fg:'33475B',ln:'D5DEE8',adj:22000,icon:1,sz:1100}; }
+        const BR={'1F7A4D':'4ADE80','1F4B73':'60A5FA','0E7090':'22D3EE'}[col]||col; /* v1324 غامق زي الرئيسية */
+        if(cur) return {bg:'111C2C',fg:'F5C24B',ln:'F5C24B',lnw:28575,adj:22000,icon:1,sz:1100};
+        if(home) return {bg:'17263A',fg:'F5C24B',ln:'F5C24B',adj:22000,icon:1,sz:1100};
+        return {bg:'17263A',fg:'FFFFFF',ln:'2A3B52',adj:22000,icon:1,sz:1100,bar:BR}; }
     if(KX_DESIGN==='A'){
         if(cur) return {grad:['FFD166','F2A30F'],fg:'1B1B1B',shadow:30000,adj:20000,icon:1,sz:900};
         if(home) return {grad:['2A4D72','0B2E4F'],fg:'FFFFFF',shadow:22000,adj:20000,icon:1,sz:900};
