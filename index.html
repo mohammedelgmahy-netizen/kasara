@@ -596,7 +596,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1338</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1339</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -13760,7 +13760,9 @@ function bonsTableHtml(rows, withNet, compact, pg){
         <tbody>${body || `<tr><td colspan="${7+SZ.length}" style="text-align:center">مفيش بونات</td></tr>`}</tbody>
         ${rows.length && !(pg && pg.foot===false)?`<tfoot><tr><td colspan="6">الإجمالي (${(pg&&pg.all||rows).length} بون)</td>${SZ.map(s=>{ const lastC=(compact?s===SZ[SZ.length-1]:s.key==='tabaqa'), tot=nfmt(DL_SIZES.reduce((a,x)=>a+(sums[x.key]||0),0));
             /* v1308 محمد «عاوز الكمية بس»: في صورة الواتساب الإجمالي = الكمية مرة واحدة (من غير شريط ولا صافي سن) */
-            if(noW && lastC) return `<td>${SZ.length>1?nfmt(sums[s.key])+'<div style="border-top:1px solid #333;margin-top:3px;padding-top:3px">إجمالي الكمية <b>'+tot+'</b></div>':`<b>${tot}</b>`}</td>`;
+            /* v1339 محمد «فين صافي السن»: صافي السن رجع سطر تحت إجمالي الكمية في صورة الواتساب (من غير عمود الشغل تبع) */
+            const netLn='<div style="border-top:1px solid #333;margin-top:3px;padding-top:3px;color:#78350f">صافي السن <b>'+nfmt(Math.round(net*100)/100)+'</b></div>';
+            if(noW && lastC) return `<td>${SZ.length>1?nfmt(sums[s.key])+'<div style="border-top:1px solid #333;margin-top:3px;padding-top:3px">إجمالي الكمية <b>'+tot+'</b></div>':`<b>${tot}</b>`}${netLn}</td>`;
             return `<td>${nfmt(sums[s.key])}${lastC?`<div style="border-top:1px solid #333;margin-top:3px;padding-top:3px;font-size:11px">إجمالي الكمية (سن + طبقة)<br><b style="font-size:13px">${tot}</b></div>`:''}</td>`; }).join('')}${noW?'':`<td>${withNet?nfmt(net):`<div style="font-size:11px">صافي السن</div><b style="font-size:13px">${nfmt(net)}</b>`}</td>`}</tr></tfoot>`:''}</table>`;
 }
 async function htmlToFiles(sections){
