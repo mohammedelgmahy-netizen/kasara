@@ -596,7 +596,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1342</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1343</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -9219,7 +9219,7 @@ function deleteSalaryEntry(id){
 }
 /* صافي شهر واحد لموظف */
 /* محمد 2026-12-03 (كارت «أيوة، ضيفه مستحق»): داوود وأحمد سعد ما قبضوش مرتب شهر 11 — مرتبهم يدخل مصروف أجور في قائمة الدخل ويظهر مستحق ليهم في المركز المالي، من غير أي حركة ولا تأثير على الخزنة.
-   المستحق = المرتب − خصم الغياب − اللي اتصرف له راتب عن الشهر (لحد التاريخ) − سلفه اللي اتنقلت للأجور بالإجمالي (أحمد سعد 7,000، v1341) عشان ما تتحسبش مرتين */
+   المستحق = المرتب − خصم الغياب − اللي اتصرف له راتب عن الشهر (لحد التاريخ) (الـ7,000 بتوع أحمد سعد في v1341 = باقي مرتب شهر 10، مش بتتخصم من 11) */
 const SAL_ACCR=[{re:/^\s*داو{1,2}د/, m:'2026-11'},{re:/^\s*[أاإ]حمد\s+سعد/, m:'2026-11'}];
 function salAccrRows(upTo){ const out=[]; try{
     const E=db.expensesData||[];
@@ -9228,8 +9228,7 @@ function salAccrRows(upTo){ const out=[]; try{
         if(upTo && date>upTo) return;
         const {ded}=payMonth(n,a.m);
         const paid=E.filter(x=>x && x.name===n.name && x.category===SAL_CAT && x.salaryMonth===a.m && (!upTo || (x.date||'')<=upTo)).reduce((s,x)=>s+(Number(x.paid)||0),0);
-        const moved=E.filter(x=>x && x.movedName===n.name && (x.date||'').startsWith(a.m)).reduce((s,x)=>s+(Number(x.total)||0),0);
-        const v=Math.round(salaryOf(n,a.m)-ded-paid-moved);
+        const v=Math.round(salaryOf(n,a.m)-ded-paid); /* محمد 2026-12-03: الـ7,000 بتوع أحمد سعد كانت باقي مرتب شهر 10 — مرتب 11 مستحق كامل */
         if(v>0) out.push({name:n.name, m:a.m, date, v});
     }); }catch(e){ console.warn(e); } return out; }
 function payMonth(n, m){
