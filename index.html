@@ -596,7 +596,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1341</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1342</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -6375,6 +6375,11 @@ function computePL(projectFilter, dateFrom, dateTo){
         if(!catGroups[gk]) catGroups[gk] = { plType, plBucket, total:0 };
         catGroups[gk].total += x.total;
     });
+    /* مرتبات شهر 11 اللي لسه ما اتصرفتش (داوود وأحمد سعد) بتدخل سطر الأجور — محمد 2026-12-03 */
+    if(projectFilter==='ALL'||!projectFilter){ salAccrRows(dateTo||'').filter(r=>!dateFrom||r.date>=dateFrom).forEach(r=>{
+        const gk=(db.expenses||[]).some(c=>c.name==='مصروف أجور ومرتبات')?'مصروف أجور ومرتبات':SAL_CAT; const gDef=(db.expenses||[]).find(c=>c.name===gk);
+        if(!catGroups[gk]) catGroups[gk]={ plType:gDef?gDef.plType:'operating', plBucket:gDef?gDef.plBucket:'other_operating', total:0 };
+        catGroups[gk].total += r.v; }); }
 
     // أ. الإيرادات — مبيعات البونات + فواتير البيع (عن طريق البونات المربوطة) + أي إيراد مسجل بمبلغ
     plBonsRevenue(projectFilter, dateFrom, dateTo); const SP = plBonsSplit.last;
@@ -7413,7 +7418,7 @@ function balanceSheetData(D){
     if(Math.round(ctrOwe)) L.push({name:'مستحقات أصحاب المعدات', v:ctrOwe});
     if(Math.round(adv)) L.push({name:'دفعات مقدمة من العملاء', v:adv});
     // مصروفات مستحقة لسه ماتدفعتش (قيمة المصروف − المدفوع منه) — زي عمولة جلب العملاء
-    try{ let acc=0, accM=0; (db.expensesData||[]).filter(x=>le(x.date) && !x.tipDeposit).forEach(x=>{ const c=(db.expenses||[]).find(e=>e.name===x.category); if(!c || c.nameType==='contractors' || c.plType==='revenue' || x.category==='إيراد') return; const rem=(Number(x.total)||0)-(Number(x.paid)||0); if(x.category===COM_CAT) accM+=rem; else acc+=rem; }); if(Math.round(accM)) L.push({name:'بدل إدارة وتشغيل مستحق — عماد ناجي', v:accM}); try{ const _mOn=mechAccrualOn(), _mp=_mOn?mechPerson():null; const vSal=(db.names||[]).filter(x=>x.openDate && le(x.openDate) && x!==_mp && x!==emadPerson()).reduce((a,x)=>a+(nameOpenTotal(x)-(Number(x.openPaid)||0)),0); try{ const _e=emadPerson(); if(_e){ const ev=emadCommIn('', D||'')-((_e.openDate && le(_e.openDate))?(Number(_e.openPaid)||0):0)-emadPaidAfter(D||''); if(Math.round(ev)) L.push({name:'بدل إدارة عماد ناجي المستحق', v:ev}); } }catch(e){} if(Math.round(vSal)) L.push({name:'مرتبات مستحقة للموظفين (رصيد سابق)', v:vSal}); if(_mOn){ const ml=mechLiability(D); if(Math.round(ml)>0) L.push({name:'مستحق لمجدي عبد الغني (ميكانيكي الكسارة)', v:ml}); else if(Math.round(ml)<0) A.push({g:'مستحقات أخرى', name:'مدفوع مقدم لمجدي عبد الغني (ميكانيكي الكسارة)', v:-ml}); } }catch(e){} if(Math.round(acc)>0) L.push({name:'مصروفات مستحقة (لم تُدفع)', v:acc}); else if(Math.round(acc)<0) A.push({g:'مستحقات أخرى', name:'مصروفات مدفوعة مقدماً', v:-acc}); }catch(e){}
+    try{ let acc=0, accM=0; (db.expensesData||[]).filter(x=>le(x.date) && !x.tipDeposit).forEach(x=>{ const c=(db.expenses||[]).find(e=>e.name===x.category); if(!c || c.nameType==='contractors' || c.plType==='revenue' || x.category==='إيراد') return; const rem=(Number(x.total)||0)-(Number(x.paid)||0); if(x.category===COM_CAT) accM+=rem; else acc+=rem; }); if(Math.round(accM)) L.push({name:'بدل إدارة وتشغيل مستحق — عماد ناجي', v:accM}); try{ const _mOn=mechAccrualOn(), _mp=_mOn?mechPerson():null; const vSal=(db.names||[]).filter(x=>x.openDate && le(x.openDate) && x!==_mp && x!==emadPerson()).reduce((a,x)=>a+(nameOpenTotal(x)-(Number(x.openPaid)||0)),0); try{ const _e=emadPerson(); if(_e){ const ev=emadCommIn('', D||'')-((_e.openDate && le(_e.openDate))?(Number(_e.openPaid)||0):0)-emadPaidAfter(D||''); if(Math.round(ev)) L.push({name:'بدل إدارة عماد ناجي المستحق', v:ev}); } }catch(e){} if(Math.round(vSal)) L.push({name:'مرتبات مستحقة للموظفين (رصيد سابق)', v:vSal}); salAccrRows(D||'').forEach(r=>L.push({name:'مرتب '+r.name+' المستحق (شهر '+Number(r.m.slice(5))+' — لم يُصرف)', v:r.v})); if(_mOn){ const ml=mechLiability(D); if(Math.round(ml)>0) L.push({name:'مستحق لمجدي عبد الغني (ميكانيكي الكسارة)', v:ml}); else if(Math.round(ml)<0) A.push({g:'مستحقات أخرى', name:'مدفوع مقدم لمجدي عبد الغني (ميكانيكي الكسارة)', v:-ml}); } }catch(e){} if(Math.round(acc)>0) L.push({name:'مصروفات مستحقة (لم تُدفع)', v:acc}); else if(Math.round(acc)<0) A.push({g:'مستحقات أخرى', name:'مصروفات مدفوعة مقدماً', v:-acc}); }catch(e){}
     const __capE=[]; // سلف شريك اتعتبرت رأس مال (مش دين على الكسارة)
     try{ const s0=db.sariSettings||{}; const bals={'عماد ناجي':Number(s0.loanOpening)||0}; (db.ownerLoans||[]).filter(l=>le(l.date)).forEach(l=>{ const w=loanLender(l); bals[w]=(bals[w]||0)+(l.type==='in'?1:-1)*(Number(l.amount)||0); }); const capL=db.capitalLenders||[]; Object.entries(bals).forEach(([w,v])=>{ if(!Math.round(v)) return; if(capL.includes(w)) __capE.push({name:'رأس مال '+w+' (باقي حصته في شراء الكسارة)', v}); else L.push({name:'سلف '+w, v}); }); }catch(e){}
     // حقوق الملكية
@@ -9213,6 +9218,20 @@ function deleteSalaryEntry(id){
     scheduleSave(); renderAll(); renderPayrollTab();
 }
 /* صافي شهر واحد لموظف */
+/* محمد 2026-12-03 (كارت «أيوة، ضيفه مستحق»): داوود وأحمد سعد ما قبضوش مرتب شهر 11 — مرتبهم يدخل مصروف أجور في قائمة الدخل ويظهر مستحق ليهم في المركز المالي، من غير أي حركة ولا تأثير على الخزنة.
+   المستحق = المرتب − خصم الغياب − اللي اتصرف له راتب عن الشهر (لحد التاريخ) − سلفه اللي اتنقلت للأجور بالإجمالي (أحمد سعد 7,000، v1341) عشان ما تتحسبش مرتين */
+const SAL_ACCR=[{re:/^\s*داو{1,2}د/, m:'2026-11'},{re:/^\s*[أاإ]حمد\s+سعد/, m:'2026-11'}];
+function salAccrRows(upTo){ const out=[]; try{
+    const E=db.expensesData||[];
+    SAL_ACCR.forEach(a=>{ const n=payrollPeople().find(x=>a.re.test(x.name||'')); if(!n) return;
+        const [y,mo]=a.m.split('-').map(Number), date=a.m+'-'+String(new Date(y,mo,0).getDate()).padStart(2,'0');
+        if(upTo && date>upTo) return;
+        const {ded}=payMonth(n,a.m);
+        const paid=E.filter(x=>x && x.name===n.name && x.category===SAL_CAT && x.salaryMonth===a.m && (!upTo || (x.date||'')<=upTo)).reduce((s,x)=>s+(Number(x.paid)||0),0);
+        const moved=E.filter(x=>x && x.movedName===n.name && (x.date||'').startsWith(a.m)).reduce((s,x)=>s+(Number(x.total)||0),0);
+        const v=Math.round(salaryOf(n,a.m)-ded-paid-moved);
+        if(v>0) out.push({name:n.name, m:a.m, date, v});
+    }); }catch(e){ console.warn(e); } return out; }
 function payMonth(n, m){
     const att = db.attendance||{}; let a=0,h=0;
     Object.keys(att).forEach(d=>{ if(d.startsWith(m)){ const v=att[d][n.name]; if(v==='a') a++; else if(v==='h') h++; } });
