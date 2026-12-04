@@ -1152,7 +1152,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <div class="p-4 border-b flex flex-wrap justify-between items-center gap-2" style="background:#e6eff7;border-color:#c9dbeb">
                     <h3 id="pm-title" class="font-bold text-slate-900" style="font-size:1.5rem">مرتبات الشهر</h3>
                     <div class="flex gap-2 items-center pl-no-print-hide">
-                        <button type="button" onclick="shareCard('pm-card',document.getElementById('pm-title').textContent)" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold" style="font-size:1rem"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
+                        <button type="button" onclick="pmShareWA()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold" style="font-size:1rem"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
                         <button onclick="printSection('pm-card')" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg font-bold" style="font-size:1rem">🖨️ طباعة</button>
                     </div>
                 </div>
@@ -4449,6 +4449,18 @@ function pmMechRows(m){ /* شهور مجدي (24 يوم) اللي بتخلص ف�
             else { st=car; end=car+r.due-r.paid; car=end; }
             if(r.to.slice(0,7)===m) out.push({from:r.from,to:r.to,open:r.to>=today,cr:st,sal:r.due,due:st+r.due,took:r.paid,net:end}); });
         return out; }catch(e){ console.warn(e); return []; } }
+/* v1348 محمد «والمرتبات ؟»: واتساب صفحة مرتبات كل شهر = صورة (htmlToFiles) بخط كبير */
+function pmShareWA(){
+    pmRender(); const P=window.__pmData; if(!P||!P.rows.length){ alert('مفيش مرتبات في الشهر ده'); return; }
+    const B='border:1px solid #94a3b8;padding:9px 10px;font-size:19px;font-weight:700;white-space:nowrap;', H=B+'background:#1e293b;color:#fff;font-weight:800;', HL='background:#fff7ed;';
+    const DS='<span style="color:#94a3b8">—</span>', n=v=>v?nfmt(v):DS, lh=v=>v?`<span style="color:${v<0?'#be123c':'#047857'}">${nfmt(Math.abs(v))} ${v<0?'عليه':'ليه'}</span>`:DS;
+    const body=P.rows.map(r=>`<tr><td style="${B}">${esc(r.name)}${r.sub?`<div style="font-size:13px;color:#475569;font-weight:600">${r.sub}</div>`:''}</td><td style="${B}">${lh(r.o.cr)}</td><td style="${B}">${n(r.o.sal)}</td><td style="${B}color:#be123c">${n(r.o.ded)}</td><td style="${B}">${n(r.o.due)}</td><td style="${B}color:#be123c">${n(r.o.took)}</td><td style="${B}${HL}font-weight:800">${lh(r.o.net)}</td></tr>`).join('');
+    const T=P.T, tot=`<tr style="background:#f1f5f9"><td style="${B}font-weight:800">الإجمالي</td><td style="${B}">${nfmt(T.cr)}</td><td style="${B}">${nfmt(T.sal)}</td><td style="${B}">${nfmt(T.ded)}</td><td style="${B}">${nfmt(T.due)}</td><td style="${B}">${nfmt(T.took)}</td><td style="${B}${HL}font-weight:800">${nfmt(T.net)}</td></tr>`;
+    const title='مرتبات شهر '+pmMonthName(P.m);
+    const html=`<div class="rep-sec">${repHeadTxt(title,'')}<div style="font-size:26px;font-weight:800;text-align:center;margin:8px 0 10px">${title}</div>
+        <table style="width:100%;border-collapse:collapse;direction:rtl;text-align:right"><tr><th style="${H}">الموظف</th><th style="${H}">مرحّل من اللي فات</th><th style="${H}">مرتب الشهر</th><th style="${H}">خصم الغياب</th><th style="${H}">المستحق</th><th style="${H}">المسحوب</th><th style="${H}background:#9a3412">المرحّل للشهر الجاي</th></tr>${body}${tot}</table></div>`;
+    shareImagesModal(title, htmlToFiles([['مرتبات-'+P.m, html]]));
+}
 function pmRender(){
     const tb=document.getElementById('tbody-pm'), box=document.getElementById('pm-months'); if(!tb||!box) return;
     const cur=todayISO().slice(0,7); if(!__pmMonth) __pmMonth=cur;
@@ -4462,7 +4474,8 @@ function pmRender(){
     const T={cr:0,sal:0,ded:0,due:0,took:0,net:0};
     const f=(v,neg)=>v?`<span${neg?' class="text-rose-700"':''}>${nfmt(v)}</span>`:'<span class="text-slate-400">—</span>';
     const lh=v=>v?`<span class="${v<0?'text-rose-700':'text-emerald-700'}">${nfmt(Math.abs(v))} ${v<0?'عليه':'ليه'}</span>`:'<span class="text-slate-400">—</span>';
-    const row=(name,sub,o)=>{ T.cr+=o.cr; T.sal+=o.sal; T.ded+=o.ded; T.due+=o.due; T.took+=o.took; T.net+=o.net;
+    const D=[]; window.__pmData={m, rows:D, T};
+    const row=(name,sub,o)=>{ D.push({name,sub,o}); T.cr+=o.cr; T.sal+=o.sal; T.ded+=o.ded; T.due+=o.due; T.took+=o.took; T.net+=o.net;
         return `<tr style="border-bottom:1px solid #e2e8f0"><td class="p-3 font-bold">${esc(name)}${sub?`<div class="text-slate-500" style="font-size:.85rem">${sub}</div>`:''}</td><td class="p-3 font-bold">${lh(o.cr)}</td><td class="p-3 font-bold">${f(o.sal)}</td><td class="p-3 font-bold">${f(o.ded,1)}</td><td class="p-3 font-bold">${f(o.due)}</td><td class="p-3 font-bold">${f(o.took,1)}</td><td class="p-3 font-extrabold" style="background:#fff7ed">${lh(o.net)}</td></tr>`; };
     const rows=[];
     staff.forEach(n=>{ const st=payStartMonth(n); const sal=salaryOf(n,m); if(!sal && !st) return; if(st && st>m && !(n.openDate && n.openDate.slice(0,7)<=m)) return;
