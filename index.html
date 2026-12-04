@@ -8924,14 +8924,16 @@ function fuelLotsHtml(D){
     D.lots.forEach(l=>{
         h+=`<div style="border:2px solid #1F4B73;border-radius:8px;margin-bottom:12px;overflow:hidden;break-inside:avoid">
         <div style="background:#1F4B73;color:#fff;padding:7px 10px;font-weight:800;font-size:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><span>${esc(fuelLotTitle(l))}</span><span>${dmy(l.date)} — ${nfmt(l.qty)} ${u}</span></div>
-        <table style="width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed"><colgroup><col style="width:22%"><col style="width:40%"><col style="width:16%"><col style="width:22%"></colgroup><thead><tr><th style="${T};background:#e8eef5">تاريخ الصرف</th><th style="${T};background:#e8eef5">اتصرف لـ</th><th style="${T};background:#e8eef5">الكمية</th><th style="${T};background:#e8eef5">الرصيد</th></tr></thead><tbody>`;
-        if(l.carry) h+=`<tr style="background:#fffbeb;font-weight:800"><td style="${T}" colspan="3">المخزون المتبقي</td><td style="${T};text-align:center">${nfmt(l.carry)}</td></tr><tr style="background:#ecfdf3;font-weight:800"><td style="${T}" colspan="2">${esc(l.src==='رصيد الجرد'?'رصيد الجرد':'المخزون الجديد')}</td><td style="${T};text-align:center;color:#047857">+ ${nfmt(l.qty)}</td><td style="${T};text-align:center;font-weight:900">${nfmt(l.start)}</td></tr>`;
-        if(!l.uses.length) h+=`<tr><td style="${T};text-align:center;color:#64748b" colspan="4">لسه ما اتصرفش منها حاجة</td></tr>`;
-        l.uses.forEach(x=>{ h+=`<tr><td style="${T};text-align:center">${dmy(x.date)}</td><td style="${T};font-weight:700">${esc(x.to)}</td><td style="${T};text-align:center;color:#b42318">${nfmt(x.qty)}</td><td style="${T};text-align:center;font-weight:800">${nfmt(x.rem)}</td></tr>`; });
-        h+=`<tr style="background:#f3f6fa;font-weight:900"><td style="${T}" colspan="2">اتصرف ${nfmt(l.used)} ${u}</td><td style="${T};text-align:center" colspan="2">الباقي ${nfmt(l.rem)} ${u}</td></tr></tbody></table></div>`; });
-    if(D.over.length){ h+=`<div style="border:2px solid #b42318;border-radius:8px;margin-bottom:12px;overflow:hidden"><div style="background:#b42318;color:#fff;padding:7px 10px;font-weight:800">صرف أكتر من النقلات المسجلة (${nfmt(D.over.reduce((a,o)=>a+o.qty,0))} ${u})</div><table style="width:100%;border-collapse:collapse;font-size:15px"><tbody>`;
+        <table style="width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed"><colgroup><col style="width:18%"><col style="width:34%"><col style="width:16%"><col style="width:16%"><col style="width:16%"></colgroup><thead><tr><th style="${T};background:#e8eef5">التاريخ</th><th style="${T};background:#e8eef5">البيان</th><th style="${T};background:#e8eef5">الوارد</th><th style="${T};background:#e8eef5">المنصرف</th><th style="${T};background:#e8eef5">الرصيد</th></tr></thead><tbody>`;
+        /* v1364 محمد 2026-12-04: «عاوز ألفاظ محاسبية» — رصيد أول المدة / إضافات (وارد النقلة) / منصرف / رصيد آخر المدة */
+        if(l.carry) h+=`<tr style="background:#fffbeb;font-weight:800"><td style="${T}"></td><td style="${T}">رصيد أول المدة</td><td style="${T}"></td><td style="${T}"></td><td style="${T};text-align:center">${nfmt(l.carry)}</td></tr>`;
+        h+=`<tr style="background:#ecfdf3;font-weight:800"><td style="${T};text-align:center">${dmy(l.date)}</td><td style="${T}">${esc(l.src==='رصيد الجرد'?'رصيد الجرد':'إضافات (وارد النقلة)')}</td><td style="${T};text-align:center;color:#047857">${nfmt(l.qty)}</td><td style="${T}"></td><td style="${T};text-align:center;font-weight:900">${nfmt(l.start)}</td></tr>`;
+        if(!l.uses.length) h+=`<tr><td style="${T};text-align:center;color:#64748b" colspan="5">مفيش منصرف</td></tr>`;
+        l.uses.forEach(x=>{ h+=`<tr><td style="${T};text-align:center">${dmy(x.date)}</td><td style="${T};font-weight:700">منصرف — ${esc(x.to)}</td><td style="${T}"></td><td style="${T};text-align:center;color:#b42318">${nfmt(x.qty)}</td><td style="${T};text-align:center;font-weight:800">${nfmt(x.rem)}</td></tr>`; });
+        h+=`<tr style="background:#f3f6fa;font-weight:900"><td style="${T}" colspan="2">رصيد آخر المدة</td><td style="${T};text-align:center">${nfmt(l.qty)}</td><td style="${T};text-align:center">${nfmt(l.used)}</td><td style="${T};text-align:center">${nfmt(l.rem)} ${u}</td></tr></tbody></table></div>`; });
+    if(D.over.length){ h+=`<div style="border:2px solid #b42318;border-radius:8px;margin-bottom:12px;overflow:hidden"><div style="background:#b42318;color:#fff;padding:7px 10px;font-weight:800">منصرف بدون رصيد (${nfmt(D.over.reduce((a,o)=>a+o.qty,0))} ${u})</div><table style="width:100%;border-collapse:collapse;font-size:15px"><tbody>`;
         D.over.forEach(x=>{ h+=`<tr><td style="${T};text-align:center">${dmy(x.date)}</td><td style="${T};font-weight:700">${esc(x.to)}</td><td style="${T};text-align:center;color:#b42318">${nfmt(x.qty)}</td></tr>`; }); h+='</tbody></table></div>'; }
-    h+=`<div style="font-weight:900;font-size:17px;text-align:center;padding:8px;border:2px solid #047857;border-radius:8px;color:#047857">الموجود في المخزن دلوقتي: ${nfmt(D.totalRem)} ${u}</div>`;
+    h+=`<div style="font-weight:900;font-size:17px;text-align:center;padding:8px;border:2px solid #047857;border-radius:8px;color:#047857">رصيد المخزن الحالي: ${nfmt(D.totalRem)} ${u}</div>`;
     return h;
 }
 /* محمد 2026-11-24: هو بيختار النقلات اللي يبعتها (علامة جنب كل نقلة) + اختصارات الكل/آخر نقلة/آخر نقلتين — العرض والطباعة والواتساب والإكسيل بالمختار بس */
@@ -8946,20 +8948,20 @@ function renderFuelLots(){ const box=document.getElementById('fl-print-area'); i
 function printFuelLots(){ renderFuelLots(); const st=document.createElement('style'); st.id='fl-print-st'; st.textContent='@media print{#fl-print-area,#fl-print-area table,#fl-print-area td,#fl-print-area th,#fl-print-area div,#fl-print-area span{font-size:14pt !important}}'; document.head.appendChild(st); try{ printSection('fl-print-area'); } finally{ setTimeout(()=>st.remove(),1500); } }
 function fuelLotsText(){ const D=fuelLotsCur(), u=D.unit; let t=`*كشف نقلات ${D.item} والصرف منها*\n`;
     D.lots.forEach(l=>{ t+=`\n*${fuelLotTitle(l)}* — ${dmy(l.date)} — ${nfmt(l.qty)} ${u}\n`;
-        if(l.carry) t+=`المخزون المتبقي ${nfmt(l.carry)} + المخزون الجديد ${nfmt(l.qty)} = ${nfmt(l.start)}\n`;
-        l.uses.forEach(x=>{ t+=`• ${dmy(x.date)} ${x.to}: ${nfmt(x.qty)} ← الباقي ${nfmt(x.rem)}\n`; });
-        t+= `الباقي: ${nfmt(l.rem)} ${u}\n`; });
-    if(D.over.length) t+=`\nصرف أكتر من النقلات المسجلة: ${nfmt(D.over.reduce((a,o)=>a+o.qty,0))} ${u}\n`;
-    return t+`\n*الموجود في المخزن دلوقتي: ${nfmt(D.totalRem)} ${u}*`; }
+        if(l.carry) t+=`رصيد أول المدة ${nfmt(l.carry)}\n`; t+=`إضافات (وارد النقلة) ${nfmt(l.qty)} ← الرصيد ${nfmt(l.start)}\n`;
+        l.uses.forEach(x=>{ t+=`• ${dmy(x.date)} منصرف — ${x.to}: ${nfmt(x.qty)} ← الرصيد ${nfmt(x.rem)}\n`; });
+        t+= `رصيد آخر المدة: ${nfmt(l.rem)} ${u}\n`; });
+    if(D.over.length) t+=`\nمنصرف بدون رصيد: ${nfmt(D.over.reduce((a,o)=>a+o.qty,0))} ${u}\n`;
+    return t+`\n*رصيد المخزن الحالي: ${nfmt(D.totalRem)} ${u}*`; }
 function fuelLotsRows(D){ /* سطور الإكسيل: نفس الشكل في الزرار وفي ملف الإكسيل الكامل */
-    const R=[]; D.lots.forEach(l=>{ if(l.carry) R.push({t:'use', v:['المخزون المتبقي', '', '', '', '', l.carry]}); R.push({t:'lot', v:[fuelLotTitle(l), l.date, '', l.qty, '', l.start]});
-        l.uses.forEach(x=>R.push({t:'use', v:['', x.date, x.to, '', x.qty, x.rem]}));
-        R.push({t:'sum', v:['الباقي', '', '', l.qty, l.used, l.rem]}); });
-    D.over.forEach(x=>R.push({t:'over', v:['صرف أكتر من النقلات', x.date, x.to, '', x.qty, '']}));
-    R.push({t:'tot', v:['الموجود في المخزن دلوقتي', '', '', '', '', D.totalRem]}); return R; }
+    const R=[]; D.lots.forEach(l=>{ if(l.carry) R.push({t:'use', v:['رصيد أول المدة', '', '', '', '', l.carry]}); R.push({t:'lot', v:[fuelLotTitle(l), l.date, l.src==='رصيد الجرد'?'رصيد الجرد':'إضافات (وارد النقلة)', l.qty, '', l.start]});
+        l.uses.forEach(x=>R.push({t:'use', v:['', x.date, 'منصرف — '+x.to, '', x.qty, x.rem]}));
+        R.push({t:'sum', v:['رصيد آخر المدة', '', '', l.qty, l.used, l.rem]}); });
+    D.over.forEach(x=>R.push({t:'over', v:['منصرف بدون رصيد', x.date, x.to, '', x.qty, '']}));
+    R.push({t:'tot', v:['رصيد المخزن الحالي', '', '', '', '', D.totalRem]}); return R; }
 async function exportFuelLotsExcel(){
     const D=fuelLotsCur();
-    try{ await kxLibs(); }catch(e){ /* من غير نت: ملف بسيط */ const data=[['النقلة','التاريخ','اتصرف لـ','كمية النقلة','الكمية المصروفة','الباقي من النقلة'], ...fuelLotsRows(D).map(r=>r.v.map((v,i)=>i===1&&v?dmy(v):v))]; const ws=XLSX.utils.aoa_to_sheet(data); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'نقلات'); XLSX.writeFile(wb, `نقلات-${D.item}-${todayISO()}.xlsx`); return; }
+    try{ await kxLibs(); }catch(e){ /* من غير نت: ملف بسيط */ const data=[['النقلة','التاريخ','البيان','الوارد','المنصرف','الرصيد'], ...fuelLotsRows(D).map(r=>r.v.map((v,i)=>i===1&&v?dmy(v):v))]; const ws=XLSX.utils.aoa_to_sheet(data); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'نقلات'); XLSX.writeFile(wb, `نقلات-${D.item}-${todayISO()}.xlsx`); return; }
     const wb=new ExcelJS.Workbook(); fuelLotsSheet(wb, D, 'نقلات '+D.item);
     const buf=await wb.xlsx.writeBuffer(); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); a.download=`كشف-نقلات-${D.item}-${todayISO()}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
 }
@@ -8967,7 +8969,7 @@ function fuelLotsSheet(wb, D, name, opt){ /* بيتنادى من زرار الإ
     const A=c=>({argb:'FF'+c}), fill=c=>({type:'pattern',pattern:'solid',fgColor:A(c)}), thin={style:'thin',color:A('94A3B8')}, BR={top:thin,left:thin,bottom:thin,right:thin};
     const FN=(o={})=>Object.assign({name:'Arial',size:14},o), NUMF='#,##0.##';
     const ws=(opt&&opt.ws)||wb.addWorksheet(name,{views:[{rightToLeft:true,showGridLines:false}],properties:{tabColor:A('6941C6')}});
-    const r0=(opt&&opt.row)||1, cols=['النقلة','التاريخ','اتصرف لـ','كمية النقلة','الكمية المصروفة','الباقي من النقلة'], W=[34,14,30,14,16,16];
+    const r0=(opt&&opt.row)||1, cols=['النقلة','التاريخ','البيان','الوارد','المنصرف','الرصيد'], W=[34,14,30,14,16,16];
     if(!(opt&&opt.row)){ ws.mergeCells(r0,1,r0,6); const c=ws.getCell(r0,1); c.value=`كسارة الديار — كشف نقلات ${D.item} والصرف منها (${dmy(todayISO())})`; c.font=FN({bold:true,size:16,color:A('FFFFFF')}); c.fill=fill('1F4B73'); c.alignment={horizontal:'center',vertical:'middle'}; ws.getRow(r0).height=30; }
     const hr=(opt&&opt.row)?r0:r0+2; cols.forEach((h,i)=>{ const c=ws.getCell(hr,i+1); c.value=h; c.font=FN({bold:true,color:A('FFFFFF')}); c.fill=fill('1F4B73'); c.border=BR; c.alignment={horizontal:'center',vertical:'middle',wrapText:true}; ws.getColumn(i+1).width=W[i]; });
     let r=hr+1; const D8=s=>{ if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s)) return s||null; const [y,m,d]=s.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)); };
