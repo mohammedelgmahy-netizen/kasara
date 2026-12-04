@@ -2145,7 +2145,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                         <button type="button" onclick="shareCard('acct-clients-card','حسابات العملاء')" class="bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold px-3 py-1.5 text-xs"><i class="fa-brands fa-whatsapp"></i> واتساب حسابات العملاء</button>
                         <select id="acct-clients-status" onchange="renderAccounts()" class="bg-white border border-cyan-200 rounded px-2 py-1 text-xs font-bold"><option value="ALL">عليهم وليهم</option><option value="ON">عليهم فلوس</option><option value="FOR">ليهم (مقدم)</option></select></div>
                     </div>
-                    <div class="overflow-x-auto"><table id="acct-clients-tbl" class="w-full text-sm text-right"><thead class="bg-slate-100 sticky top-0"><tr><th class="p-3">اسم العميل</th><th class="p-3">عدد البونات الجديدة</th><th class="p-3">الرصيد المرحل</th><th class="p-3">المدفوع</th><th class="p-3">المتبقي</th></tr></thead><tbody id="tbody-acct-clients"></tbody></table></div>
+                    <div class="overflow-x-auto"><table id="acct-clients-tbl" class="w-full text-sm text-right"><thead class="bg-slate-100 sticky top-0"><tr><th class="p-3">اسم العميل</th><th class="p-3">عدد البونات الجديدة</th><th class="p-3">سعر الكمية الجديدة</th><th class="p-3">الرصيد المرحل</th><th class="p-3">المدفوع</th><th class="p-3">المتبقي</th></tr></thead><tbody id="tbody-acct-clients"></tbody></table></div>
                 </div>
                 <div id="acct-persons-old" style="display:none" class="pl-no-print-hide bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="p-4 bg-indigo-50 border-b border-indigo-100">
@@ -7843,19 +7843,20 @@ function renderAccountsOverview(){
     const rowHtml = (type, name, a, b, c, cls) => `<tr class="border-b border-slate-50 hover:bg-slate-50 cursor-pointer" data-n="${esc(name)}" onclick="openAcct('${type}', this.dataset.n)">
         <td class="p-3 font-bold text-slate-800">${esc(name)}</td><td class="p-3">${fmt(a)}</td><td class="p-3">${fmt(b)}</td><td class="p-3 ${cls}">${fmt(c)}</td></tr>`;
     const st = document.getElementById('acct-clients-status')?.value || 'ALL';
-    /* v1304 محمد 2026-11-29: «اسم العميل، عدد البونات الجديدة، الرصيد المرحل، المدفوع، المتبقي» — عرض بس، ولا رقم في الحسابات بيتغير.
+    /* v1356 محمد 2026-12-04: خانة «سعر الكمية الجديدة» = قيمة البونات بعد آخر كشف (عرض بس). v1304 محمد 2026-11-29: «اسم العميل، عدد البونات الجديدة، الرصيد المرحل، المدفوع، المتبقي» — عرض بس، ولا رقم في الحسابات بيتغير.
        الجديد = بعد آخر كشف محفوظ (أو بعد 11/11 أرصدة البداية). المرحل = رصيده لحد يوم الكشف ده، المدفوع = اللي اتحصّل بعده، المتبقي = الرصيد الحالي زي ما هو (المرحل + الجديد − المدفوع). */
     const clients = acctNames('client').filter(n=>textMatch([n], term)).map(n=>{ const R=getClientAccountRowsAll(n), t=acctTotals(R), cut=csClosedTo(n)>CS_BASE_CLOSE?csClosedTo(n):CS_BASE_CLOSE, aft=r=>!r.openAdj && (r.date||'')>cut;
-        const nb=clientBons(n).filter(b=>(b.date||'')>cut).length, newAmt=R.filter(aft).reduce((a,r)=>a+(r.debit||0)-(r.cashBon?(r.credit||0):0),0), cr=R.filter(r=>aft(r) && r.credit>0 && !r.cashBon).sort((x,y)=>(x.date||'').localeCompare(y.date||'')), paid=cr.reduce((a,r)=>a+r.credit,0);
+        const nbL=clientBons(n).filter(b=>(b.date||'')>cut), nb=nbL.length, newAmt=R.filter(aft).reduce((a,r)=>a+(r.debit||0)-(r.cashBon?(r.credit||0):0),0), cr=R.filter(r=>aft(r) && r.credit>0 && !r.cashBon).sort((x,y)=>(x.date||'').localeCompare(y.date||'')), paid=cr.reduce((a,r)=>a+r.credit,0);
         return {n, t, b:clientBons(n).length, cut, nb, newAmt, cr, paid, carry:t.balance-newAmt+paid}; }).filter(r=>r.t.debit||r.t.credit||r.b)
         .filter(r=> (st==='ALL' && Math.abs(r.t.balance)>0.5) || (st==='ON' && r.t.balance>0.5) || (st==='FOR' && r.t.balance<-0.5) || (st==='ZERO' && Math.abs(r.t.balance)<=0.5));
     cEl.innerHTML = clients.map(r=>`<tr class="border-b border-slate-50 hover:bg-slate-50 cursor-pointer" data-n="${esc(r.n)}" onclick="openAcct('client', this.dataset.n)">
         <td class="p-3 font-bold text-slate-800">${esc(r.n)}</td>
-        <td class="p-3"><div class="font-extrabold text-slate-900" style="font-size:1.15em">${r.nb} بون</div>${r.newAmt>0.5?`<div style="white-space:nowrap">${fmt(r.newAmt)}</div>`:''}<div class="text-[11px] text-slate-500" style="white-space:nowrap">بعد ${dmy(r.cut)}</div></td>
+        <td class="p-3"><div class="font-extrabold text-slate-900" style="font-size:1.15em">${r.nb} بون</div><div class="text-[11px] text-slate-500" style="white-space:nowrap">بعد ${dmy(r.cut)}</div></td>
+        <td class="p-3"><div class="font-extrabold text-slate-900" style="white-space:nowrap">${fmt(Math.max(0,Math.round(r.newAmt*100)/100))}</div></td>
         <td class="p-3">${balHtml(Math.round(r.carry*100)/100)}</td>
         <td class="p-3">${r.cr.length ? r.cr.map(c=>`<div style="white-space:nowrap">${fmt(c.credit)} <span class="text-[11px] text-slate-500">${dmy(c.date)}</span></div>`).join('')+(r.cr.length>1?`<div class="font-bold border-t border-slate-200 mt-1 pt-1">${fmt(r.paid)}</div>`:'') : fmt(0)}</td>
         <td class="p-3">${balHtml(r.t.balance)}</td></tr>`).join('')
-        || '<tr><td colspan="5" class="p-4 text-center text-slate-400">لا توجد بيانات</td></tr>';
+        || '<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد بيانات</td></tr>';
     const persons = acctNames('person').filter(n=>textMatch([n], term)).map(n=>({n, t:acctTotals(getPersonAccountRows(n))})).filter(r=>r.t.debit||r.t.credit);
     pEl.innerHTML = persons.map(r=>rowHtml('person', r.n, r.t.debit, r.t.credit, r.t.balance, 'font-bold text-violet-700')).join('')
         || '<tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد بيانات</td></tr>';
