@@ -596,7 +596,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1350</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1351</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -1152,16 +1152,19 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <div class="p-4 border-b flex flex-wrap justify-between items-center gap-2" style="background:#e6eff7;border-color:#c9dbeb">
                     <h3 id="pm-title" class="font-bold text-slate-900" style="font-size:1.5rem">مرتبات الشهر</h3>
                     <div class="flex gap-2 items-center pl-no-print-hide">
-                        <button type="button" onclick="pmShareWA()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold" style="font-size:1rem"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
+                        <button type="button" onclick="pmShareWA()" class="wa-auto bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold" style="font-size:1rem"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
                         <button onclick="printSection('pm-card')" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg font-bold" style="font-size:1rem">🖨️ طباعة</button>
+                        <button type="button" onclick="pmSave()" class="text-white px-4 py-2 rounded-lg font-bold" style="font-size:1rem;background:#d97706">💾 حفظ الشهر</button>
                     </div>
                 </div>
                 <div id="pm-months" class="flex flex-wrap gap-2 items-center p-4 pl-no-print-hide"></div>
+                <div id="pm-saved-banner" class="pl-no-print-hide"></div>
                 <div class="overflow-x-auto"><table class="w-full text-right" style="font-size:1.25rem;border-collapse:collapse;min-width:820px">
                     <thead style="background:#1e293b;color:#fff"><tr><th class="p-3 whitespace-nowrap">الموظف</th><th class="p-3 whitespace-nowrap">مرحّل من اللي فات</th><th class="p-3 whitespace-nowrap">مرتب الشهر</th><th class="p-3 whitespace-nowrap">خصم الغياب</th><th class="p-3 whitespace-nowrap">المستحق</th><th class="p-3 whitespace-nowrap">المسحوب</th><th class="p-3 whitespace-nowrap" style="background:#9a3412">المرحّل للشهر الجاي</th></tr></thead>
                     <tbody id="tbody-pm"></tbody></table></div>
                 <div class="px-4 py-3 text-slate-600 font-bold" style="font-size:1rem;line-height:1.9">المستحق = المرحّل من اللي فات + مرتب الشهر − خصم الغياب • المرحّل للشهر الجاي = المستحق − المسحوب، وبيظهر أول عمود في الشهر اللي بعده</div>
             </div>
+            <div id="pm-saved-list"></div>
             </div><!-- /sub-payroll-pm -->
         </div>
 
@@ -4450,6 +4453,25 @@ function pmMechRows(m){ /* شهور مجدي (24 يوم) اللي بتخلص ف�
             if(r.to.slice(0,7)===m) out.push({from:r.from,to:r.to,open:r.to>=today,cr:st,sal:r.due,due:st+r.due,took:r.paid,net:end}); });
         return out; }catch(e){ console.warn(e); return []; } }
 /* v1348 محمد «والمرتبات ؟»: واتساب صفحة مرتبات كل شهر = صورة (htmlToFiles) بخط كبير */
+/* v1351 محمد 2026-12-04 «والمرتبات كذالك»: «💾 حفظ الشهر» بيحفظ لقطة ثابتة من مرتبات الشهر (كل الموظفين وأرقامهم وقت الحفظ) في db.payStmts.
+   لقطة بس: ما بتغيرش أي رصيد ولا سلفة ولا حركة. لو الشهر متحفظ قبل كده بيسأل يحدّثه. */
+function pmViewRec(){ const id=window.__pmView; return id ? (db.payStmts||[]).find(x=>String(x.id)===String(id))||null : null; }
+function pmSave(){ try{ if(typeof isRO==='function' && isRO()) return; window.__pmView=null; pmRender(); const P=window.__pmData; if(!P||!P.rows.length){ alert('مفيش مرتبات في الشهر ده'); return; }
+    if(!db.payStmts) db.payStmts=[]; const old=db.payStmts.find(x=>x.m===P.m);
+    if(old && !confirm(`شهر ${pmMonthName(P.m)} متحفظ قبل كده (يوم ${dmy(old.date)}).\nتحدّثه بالأرقام دلوقتي؟`)) return;
+    const rec={id:old?old.id:String(newId()), m:P.m, date:todayISO(), rows:JSON.parse(JSON.stringify(P.rows)), T:Object.assign({},P.T)};
+    if(old){ const o=Object.assign({},old); Object.assign(old,rec); logAudit('update','حفظ مرتبات شهر',pmMonthName(P.m),o,rec); }
+    else { db.payStmts.push(rec); logAudit('create','حفظ مرتبات شهر',pmMonthName(P.m),null,rec); }
+    scheduleSave(); window.__pmView=rec.id; pmRender(); try{ toast&&toast('✅ اتحفظ الشهر'); }catch(e){}
+  }catch(e){ console.warn('pmSave',e); alert('الحفظ ما نجحش'); } }
+function pmOpen(id){ window.__pmView=id; const x=pmViewRec(); if(x) __pmMonth=x.m; pmRender(); const m=document.querySelector('main'); if(m) m.scrollTop=0; }
+function pmDel(id){ if(typeof isRO==='function' && isRO()) return; const x=(db.payStmts||[]).find(r=>String(r.id)===String(id)); if(!x || !confirm(`تحذف مرتبات شهر ${pmMonthName(x.m)} المحفوظة؟`)) return;
+    db.payStmts=db.payStmts.filter(r=>String(r.id)!==String(id)); logAudit('delete','حفظ مرتبات شهر',pmMonthName(x.m),x,null); if(String(window.__pmView)===String(id)) window.__pmView=null; scheduleSave(); pmRender(); }
+function pmSavedList(){ const el=document.getElementById('pm-saved-list'); if(!el) return; const A=(db.payStmts||[]).slice().sort((a,b)=>b.m.localeCompare(a.m)); if(!A.length){ el.innerHTML=''; return; }
+    const B='padding:10px 12px;border-bottom:1px solid #e2e8f0;font-weight:700;white-space:nowrap';
+    el.innerHTML=`<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mt-4"><div class="p-4 font-extrabold" style="font-size:1.3rem;background:#e6eff7">📁 الشهور المحفوظة</div><div class="overflow-x-auto"><table class="w-full text-right" style="font-size:1.15rem;border-collapse:collapse"><thead style="background:#1e293b;color:#fff"><tr><th class="p-3">الشهر</th><th class="p-3">المستحق</th><th class="p-3">المسحوب</th><th class="p-3">المرحّل</th><th class="p-3">اتحفظ يوم</th><th class="p-3"></th></tr></thead><tbody>`+
+      A.map(x=>{ const T=x.T||{}; return `<tr${String(x.id)===String(window.__pmView)?' style="background:#fffbeb"':''}><td style="${B}">${pmMonthName(x.m)}</td><td style="${B}">${nfmt(T.due||0)}</td><td style="${B};color:#be123c">${nfmt(T.took||0)}</td><td style="${B};color:#047857;font-weight:800">${nfmt(T.net||0)}</td><td style="${B}">${dmy(x.date)}</td>
+        <td style="${B}"><button type="button" onclick="pmOpen('${x.id}')" style="background:#1f4b73;color:#fff;border-radius:8px;padding:5px 14px;font-size:1rem;font-weight:800">فتح</button> <button type="button" onclick="pmDel('${x.id}')" style="background:#fee2e2;color:#b91c1c;border-radius:8px;padding:5px 10px;font-size:1rem;font-weight:800">🗑</button></td></tr>`; }).join('')+`</tbody></table></div></div>`; }
 function pmShareWA(){
     pmRender(); const P=window.__pmData; if(!P||!P.rows.length){ alert('مفيش مرتبات في الشهر ده'); return; }
     const B='border:1px solid #94a3b8;padding:9px 10px;font-size:19px;font-weight:700;white-space:nowrap;', H=B+'background:#1e293b;color:#fff;font-weight:800;', HL='background:#fff7ed;';
@@ -4459,7 +4481,7 @@ function pmShareWA(){
     const title='مرتبات شهر '+pmMonthName(P.m);
     const html=`<div class="rep-sec">${repHeadTxt(title,'')}<div style="font-size:26px;font-weight:800;text-align:center;margin:8px 0 10px">${title}</div>
         <table style="width:100%;border-collapse:collapse;direction:rtl;text-align:right"><tr><th style="${H}">الموظف</th><th style="${H}">مرحّل من اللي فات</th><th style="${H}">مرتب الشهر</th><th style="${H}">خصم الغياب</th><th style="${H}">المستحق</th><th style="${H}">المسحوب</th><th style="${H}background:#9a3412">المرحّل للشهر الجاي</th></tr>${body}${tot}</table></div>`;
-    shareImagesModal(title, htmlToFiles([['مرتبات-'+P.m, html]]));
+    shareImagesModal(title+(P.saved?' (محفوظ)':''), htmlToFiles([['مرتبات-'+P.m+(P.saved?'-محفوظ':''), html]]));
 }
 function pmRender(){
     const tb=document.getElementById('tbody-pm'), box=document.getElementById('pm-months'); if(!tb||!box) return;
@@ -4468,13 +4490,13 @@ function pmRender(){
     let first=cur; staff.forEach(n=>{ const st=payStartMonth(n); if(st && st<first) first=st; });
     const ms=[]; for(let x=first; x<=cur && ms.length<36; x=nextMonth(x)) ms.push(x);
     const show=ms.slice(-6); if(show.indexOf(__pmMonth)<0) show.unshift(__pmMonth);
-    box.innerHTML='<b class="text-slate-600" style="font-size:1.15rem">الشهر:</b>'+show.map(x=>`<button type="button" onclick="__pmMonth='${x}';pmRender()" style="font-size:1.2rem;padding:6px 20px;border-radius:12px;font-weight:800;border:2px solid ${x===__pmMonth?'#1f4b73':'#cbd5e1'};background:${x===__pmMonth?'#1f4b73':'#fff'};color:${x===__pmMonth?'#fff':'#334155'}">${pmMonthName(x).replace(/ \d+$/,'')}</button>`).join('')
-        +`<input type="month" value="${__pmMonth}" onchange="if(this.value){__pmMonth=this.value;pmRender()}" class="bg-white border border-slate-300 rounded-lg px-2 py-1" style="font-size:1rem">`;
+    box.innerHTML='<b class="text-slate-600" style="font-size:1.15rem">الشهر:</b>'+show.map(x=>`<button type="button" onclick="__pmMonth='${x}';window.__pmView=null;pmRender()" style="font-size:1.2rem;padding:6px 20px;border-radius:12px;font-weight:800;border:2px solid ${x===__pmMonth?'#1f4b73':'#cbd5e1'};background:${x===__pmMonth?'#1f4b73':'#fff'};color:${x===__pmMonth?'#fff':'#334155'}">${pmMonthName(x).replace(/ \d+$/,'')}</button>`).join('')
+        +`<input type="month" value="${__pmMonth}" onchange="if(this.value){__pmMonth=this.value;window.__pmView=null;pmRender()}" class="bg-white border border-slate-300 rounded-lg px-2 py-1" style="font-size:1rem">`;
     const m=__pmMonth; document.getElementById('pm-title').textContent='مرتبات شهر '+pmMonthName(m);
-    const T={cr:0,sal:0,ded:0,due:0,took:0,net:0};
+    let T={cr:0,sal:0,ded:0,due:0,took:0,net:0};
     const f=(v,neg)=>v?`<span${neg?' class="text-rose-700"':''}>${nfmt(v)}</span>`:'<span class="text-slate-400">—</span>';
     const lh=v=>v?`<span class="${v<0?'text-rose-700':'text-emerald-700'}">${nfmt(Math.abs(v))} ${v<0?'عليه':'ليه'}</span>`:'<span class="text-slate-400">—</span>';
-    const D=[]; window.__pmData={m, rows:D, T};
+    let D=[]; window.__pmData={m, rows:D, T};
     const row=(name,sub,o)=>{ D.push({name,sub,o}); T.cr+=o.cr; T.sal+=o.sal; T.ded+=o.ded; T.due+=o.due; T.took+=o.took; T.net+=o.net;
         return `<tr style="border-bottom:1px solid #e2e8f0"><td class="p-3 font-bold">${esc(name)}${sub?`<div class="text-slate-500" style="font-size:.85rem">${sub}</div>`:''}</td><td class="p-3 font-bold">${lh(o.cr)}</td><td class="p-3 font-bold">${f(o.sal)}</td><td class="p-3 font-bold">${f(o.ded,1)}</td><td class="p-3 font-bold">${f(o.due)}</td><td class="p-3 font-bold">${f(o.took,1)}</td><td class="p-3 font-extrabold" style="background:#fff7ed">${lh(o.net)}</td></tr>`; };
     const rows=[];
@@ -4482,6 +4504,13 @@ function pmRender(){
         const {ded,adv,paid}=payMonth(n,m), cr=payCarry(n,m), due=cr+sal-ded, took=adv+paid;
         rows.push(row(n.name, Number(n.perMeter)>0?`${nfmt(monthNetSin(m))} م صافي سن × ${nfmt(n.perMeter)} ج`:'', {cr,sal,ded,due,took,net:due-took})); });
     pmMechRows(m).forEach(r=>rows.push(row(MECH_PERSON, `شهره 24 يوم: ${dmy(r.from)} – ${dmy(r.to)}${r.open?' (لسه ما اتقفلش)':''}`, {cr:r.cr,sal:r.sal,ded:0,due:r.due,took:r.took,net:r.net})));
+    /* v1351: لو فاتح شهر محفوظ — الجدول بيتعرض من اللقطة المحفوظة زي ما هي */
+    const V=pmViewRec(), bn=document.getElementById('pm-saved-banner');
+    if(V){ D=[]; T={cr:0,sal:0,ded:0,due:0,took:0,net:0}; window.__pmData={m:V.m, rows:D, T, saved:V}; rows.length=0; (V.rows||[]).forEach(r=>rows.push(row(r.name, r.sub, r.o)));
+        document.getElementById('pm-title').textContent='مرتبات شهر '+pmMonthName(V.m)+' (محفوظ)';
+        if(bn) bn.innerHTML=`<div style="background:#fffbeb;border:2px solid #d97706;border-radius:12px;padding:10px 16px;margin:0 16px 12px;font-size:1.15rem;font-weight:800;display:flex;flex-wrap:wrap;gap:10px;align-items:center">📁 ده الشهر المحفوظ يوم ${dmy(V.date)} (الأرقام زي ما كانت وقت الحفظ)<button type="button" onclick="window.__pmView=null;pmRender()" style="margin-inline-start:auto;background:#1f4b73;color:#fff;border-radius:8px;padding:6px 14px;font-size:1rem">↩ رجوع للحساب الحالي</button></div>`; }
+    else if(bn) bn.innerHTML='';
+    try{ pmSavedList(); }catch(e){ console.warn(e); }
     tb.innerHTML = rows.length ? rows.join('') + `<tr style="background:#f1f5f9;border-top:2px solid #1e293b" class="font-extrabold"><td class="p-3">الإجمالي</td><td class="p-3">${nfmt(T.cr)}</td><td class="p-3">${nfmt(T.sal)}</td><td class="p-3">${nfmt(T.ded)}</td><td class="p-3">${nfmt(T.due)}</td><td class="p-3">${nfmt(T.took)}</td><td class="p-3" style="background:#fff7ed">${nfmt(T.net)}</td></tr>`
         : '<tr><td colspan="7" class="p-4 text-center text-slate-400">مفيش مرتبات في الشهر ده</td></tr>';
 }
