@@ -596,7 +596,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1353</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1354</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -15629,14 +15629,14 @@ function supBalPrint(){ printHtml(mechPgCss()+supBalHtml(supBalData(),true)); }
 /* v1345 محمد 2026-12-04 «عاوز صفحة لمجدي عبد الغني: المتبقي له، المستحق له هذا الشهر، المسحوب خلال الشهر» + «شهره 24 يوم».
    عرض بس: الشهر = فترة 24 يوم (mechPeriodOf)، المرحّل لحد 22/11 = MECH_REMAIN الثابت، المسحوب = دفعات بند «ميكانيكي الكسارة» باسمه في الفترة.
    المتبقي له = المرحّل من قبل الشهر + مستحق الشهر − المسحوب فيه. ولا رقم في البيانات بيتغير، والثوابت زي ما هي. */
-function mechPgMonths(){ const pe=mechPeriodEnd(), t=todayISO(); return mechMonthRows(MECH_PERSON).filter(r=>r.from>pe && r.from<=t); }
-function mechPgData(from){ const R=mechPgMonths(); if(!R.length) return null; let car=MECH_REMAIN, cur=null;
-    for(const r of R){ if(r.from===from){ cur=r; break; } car+=r.due-r.paid; }
-    if(!cur){ cur=R[R.length-1]; car=MECH_REMAIN; R.slice(0,-1).forEach(r=>{ car+=r.due-r.paid; }); }
+/* v1351 محمد 2026-12-04 «فين الشهر السابق؟»: الشهر اللي بيخلص 22/11 بقى في القايمة. المتبقي آخره = 222,690 الثابت (MECH_REMAIN)، والمرحّل قبله محسوب بالعكس عشان الحسبة تقفل — عرض بس */
+function mechPgMonths(){ const pe=mechPeriodEnd(), t=todayISO(); return mechMonthRows(MECH_PERSON).filter(r=>(r.from>pe || r.to===pe) && r.from<=t); }
+function mechPgData(from){ const R=mechPgMonths(); if(!R.length) return null; const pe=mechPeriodEnd(); let car=MECH_REMAIN, cur=R.find(r=>r.from===from)||R[R.length-1];
+    if(cur.to<=pe) car=MECH_REMAIN-cur.due+cur.paid; else for(const r of R){ if(r.to<=pe) continue; if(r.from===cur.from) break; car+=r.due-r.paid; }
     const C=mechCat(), pays=(db.expensesData||[]).filter(x=>x && C && x.category===C.name && x.name===MECH_PERSON && Number(x.paid) && (x.date||'')>=cur.from && (x.date||'')<=cur.to).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
     return {R, cur, car, pays, rem:car+cur.due-cur.paid}; }
 function mechPgHtml(D, forImg){ const r=D.cur, first=r.from===D.R[0].from, v=x=>nfmt(Math.abs(x))+(x<0?' (عليه)':'');
-    const carLbl=first?`مرحّل من الشهر اللي فات (لحد ${dmy(mechPeriodEnd()).slice(0,5)})`:'مرحّل من الشهر اللي فات';
+    const carLbl=r.from===addDays(mechPeriodEnd(),1)?`مرحّل من الشهر اللي فات (لحد ${dmy(mechPeriodEnd()).slice(0,5)})`:'مرحّل من الشهر اللي فات';
     let h=`<div class="mech-pg">`;
     if(forImg) h+=`<div style="background:#1f4b73;color:#fff;padding:12px 18px;border-radius:10px;font-size:26px;font-weight:900;margin-bottom:14px">🔧 مجدي عبد الغني — ميكانيكي الكسارة<div style="font-size:18px;font-weight:700;opacity:.9">الشهر من ${dmy(r.from)} لـ ${dmy(r.to)}</div></div>`;
     h+=`<div class="mp-cards">
