@@ -8909,7 +8909,11 @@ function fuelLotsData(item, from, to){
         while(need>1e-9){ while(k<lots.length && lots[k].rem<=1e-9) k++;
             if(k>=lots.length){ over.push(Object.assign({}, o, {qty:need})); break; }
             const l=lots[k], take=Math.min(need, l.rem); l.rem=Math.round((l.rem-take)*1000)/1000; need=Math.round((need-take)*1000)/1000;
-            l.uses.push({date:o.date, to:o.to, notes:o.notes||'', qty:take, rem:l.rem, split:take<o.qty}); } });
+            const u={date:o.date, to:o.to, notes:o.notes||'', qty:take, rem:l.rem, split:take<o.qty, all:o.qty, src:o}; (o.parts=o.parts||[]).push({l, qty:take}); l.uses.push(u); } });
+    /* v1359 محمد 2026-12-04 («ازاي حفارات عماد 1900 وانا مسجله 2000»): الصرفة اللي اتقسمت على نقلتين يتكتب جنبها الصرفة كلها والباقي راح على أنهي نقلة */
+    lots.forEach(l=>l.uses.forEach(u=>{ if(!u.split) return; const oth=(u.src.parts||[]).filter(p=>p.l!==l).map(p=>nfmt(p.qty)+' من '+(p.l.src==='رصيد الجرد'?'رصيد الجرد':'نقلة '+p.l.no));
+        const ov=over.filter(x=>x.id===u.src.id && x.date===u.src.date && x.to===u.src.to).map(x=>nfmt(x.qty)+' زيادة عن النقلات');
+        u.note='الصرفة كلها '+nfmt(u.all)+(oth.concat(ov).length?' — '+oth.concat(ov).join(' و'):''); delete u.src; }));
     lots.forEach(l=>{ l.used=l.qty-l.rem; });
     const shown=lots.filter(l=>(!from || l.date>=from) && (!to || l.date<=to));
     const unit=((db.supplies||[]).find(s=>s.name===item)||{}).unit||'لتر';
@@ -8926,7 +8930,7 @@ function fuelLotsHtml(D){
         <div style="background:#1F4B73;color:#fff;padding:7px 10px;font-weight:800;font-size:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><span>${esc(fuelLotTitle(l))}</span><span>${dmy(l.date)} — ${nfmt(l.qty)} ${u}</span></div>
         <table style="width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed"><colgroup><col style="width:22%"><col style="width:40%"><col style="width:16%"><col style="width:22%"></colgroup><thead><tr><th style="${T};background:#e8eef5">تاريخ الصرف</th><th style="${T};background:#e8eef5">اتصرف لـ</th><th style="${T};background:#e8eef5">الكمية</th><th style="${T};background:#e8eef5">الباقي من النقلة</th></tr></thead><tbody>`;
         if(!l.uses.length) h+=`<tr><td style="${T};text-align:center;color:#64748b" colspan="4">لسه ما اتصرفش منها حاجة</td></tr>`;
-        l.uses.forEach(x=>{ h+=`<tr><td style="${T};text-align:center">${dmy(x.date)}</td><td style="${T};font-weight:700">${esc(x.to)}${x.split?' <span style="font-size:12px;color:#64748b">(جزء من الصرفة)</span>':''}</td><td style="${T};text-align:center;color:#b42318">${nfmt(x.qty)}</td><td style="${T};text-align:center;font-weight:800">${nfmt(x.rem)}</td></tr>`; });
+        l.uses.forEach(x=>{ h+=`<tr><td style="${T};text-align:center">${dmy(x.date)}</td><td style="${T};font-weight:700">${esc(x.to)}${x.split?' <span style="font-size:12px;color:#64748b">('+esc(x.note||'جزء من الصرفة')+')</span>':''}</td><td style="${T};text-align:center;color:#b42318">${nfmt(x.qty)}</td><td style="${T};text-align:center;font-weight:800">${nfmt(x.rem)}</td></tr>`; });
         h+=`<tr style="background:#f3f6fa;font-weight:900"><td style="${T}" colspan="2">اتصرف منها ${nfmt(l.used)} ${u}</td><td style="${T};text-align:center" colspan="2">${l.rem>0?'الباقي '+nfmt(l.rem)+' '+u:'النقلة خلصت'}</td></tr></tbody></table></div>`; });
     if(D.over.length){ h+=`<div style="border:2px solid #b42318;border-radius:8px;margin-bottom:12px;overflow:hidden"><div style="background:#b42318;color:#fff;padding:7px 10px;font-weight:800">صرف أكتر من النقلات المسجلة (${nfmt(D.over.reduce((a,o)=>a+o.qty,0))} ${u})</div><table style="width:100%;border-collapse:collapse;font-size:15px"><tbody>`;
         D.over.forEach(x=>{ h+=`<tr><td style="${T};text-align:center">${dmy(x.date)}</td><td style="${T};font-weight:700">${esc(x.to)}</td><td style="${T};text-align:center;color:#b42318">${nfmt(x.qty)}</td></tr>`; }); h+='</tbody></table></div>'; }
@@ -8945,7 +8949,7 @@ function renderFuelLots(){ const box=document.getElementById('fl-print-area'); i
 function printFuelLots(){ renderFuelLots(); const st=document.createElement('style'); st.id='fl-print-st'; st.textContent='@media print{#fl-print-area,#fl-print-area table,#fl-print-area td,#fl-print-area th,#fl-print-area div,#fl-print-area span{font-size:14pt !important}}'; document.head.appendChild(st); try{ printSection('fl-print-area'); } finally{ setTimeout(()=>st.remove(),1500); } }
 function fuelLotsText(){ const D=fuelLotsCur(), u=D.unit; let t=`*كشف نقلات ${D.item} والصرف منها*\n`;
     D.lots.forEach(l=>{ t+=`\n*${fuelLotTitle(l)}* — ${dmy(l.date)} — ${nfmt(l.qty)} ${u}\n`;
-        l.uses.forEach(x=>{ t+=`• ${dmy(x.date)} ${x.to}: ${nfmt(x.qty)} ← الباقي ${nfmt(x.rem)}\n`; });
+        l.uses.forEach(x=>{ t+=`• ${dmy(x.date)} ${x.to}: ${nfmt(x.qty)}${x.split?' ('+(x.note||'جزء من الصرفة')+')':''} ← الباقي ${nfmt(x.rem)}\n`; });
         t+= l.rem>0 ? `الباقي من النقلة: ${nfmt(l.rem)} ${u}\n` : `النقلة خلصت\n`; });
     if(D.over.length) t+=`\nصرف أكتر من النقلات المسجلة: ${nfmt(D.over.reduce((a,o)=>a+o.qty,0))} ${u}\n`;
     return t+`\n*الموجود في المخزن دلوقتي: ${nfmt(D.totalRem)} ${u}*`; }
