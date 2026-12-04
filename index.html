@@ -596,7 +596,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1351</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1352</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -1147,7 +1147,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                     <tbody id="tbody-wd"></tbody></table></div>
             </div>
             </div><!-- /sub-payroll-wd -->
-            <div id="sub-payroll-pm" class="subpage"><!-- محمد 2026-12-04: مرتبات كل شهر لوحده (المستحق، المسحوب، المرحّل) — عرض بس، مبنية على payMonth/payCarry ومجدي على شهره 24 يوم -->
+            <div id="sub-payroll-pm" class="subpage"><!-- محمد 2026-12-04: مرتبات كل شهر لوحده (المستحق، المسحوب، المرحّل) — عرض بس، مبنية على payMonth/payCarry (مجدي مش هنا — v1352) -->
             <div id="pm-card" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-4 border-b flex flex-wrap justify-between items-center gap-2" style="background:#e6eff7;border-color:#c9dbeb">
                     <h3 id="pm-title" class="font-bold text-slate-900" style="font-size:1.5rem">مرتبات الشهر</h3>
@@ -4455,6 +4455,7 @@ function pmMechRows(m){ /* شهور مجدي (24 يوم) اللي بتخلص ف�
 /* v1348 محمد «والمرتبات ؟»: واتساب صفحة مرتبات كل شهر = صورة (htmlToFiles) بخط كبير */
 /* v1351 محمد 2026-12-04 «والمرتبات كذالك»: «💾 حفظ الشهر» بيحفظ لقطة ثابتة من مرتبات الشهر (كل الموظفين وأرقامهم وقت الحفظ) في db.payStmts.
    لقطة بس: ما بتغيرش أي رصيد ولا سلفة ولا حركة. لو الشهر متحفظ قبل كده بيسأل يحدّثه. */
+function pmIsMech(nm){ return /^مجدي [عغ]بد الغني$/.test(String(nm||'').trim()); }
 function pmViewRec(){ const id=window.__pmView; return id ? (db.payStmts||[]).find(x=>String(x.id)===String(id))||null : null; }
 function pmSave(){ try{ if(typeof isRO==='function' && isRO()) return; window.__pmView=null; pmRender(); const P=window.__pmData; if(!P||!P.rows.length){ alert('مفيش مرتبات في الشهر ده'); return; }
     if(!db.payStmts) db.payStmts=[]; const old=db.payStmts.find(x=>x.m===P.m);
@@ -4470,7 +4471,7 @@ function pmDel(id){ if(typeof isRO==='function' && isRO()) return; const x=(db.p
 function pmSavedList(){ const el=document.getElementById('pm-saved-list'); if(!el) return; const A=(db.payStmts||[]).slice().sort((a,b)=>b.m.localeCompare(a.m)); if(!A.length){ el.innerHTML=''; return; }
     const B='padding:10px 12px;border-bottom:1px solid #e2e8f0;font-weight:700;white-space:nowrap';
     el.innerHTML=`<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mt-4"><div class="p-4 font-extrabold" style="font-size:1.3rem;background:#e6eff7">📁 الشهور المحفوظة</div><div class="overflow-x-auto"><table class="w-full text-right" style="font-size:1.15rem;border-collapse:collapse"><thead style="background:#1e293b;color:#fff"><tr><th class="p-3">الشهر</th><th class="p-3">المستحق</th><th class="p-3">المسحوب</th><th class="p-3">المرحّل</th><th class="p-3">اتحفظ يوم</th><th class="p-3"></th></tr></thead><tbody>`+
-      A.map(x=>{ const T=x.T||{}; return `<tr${String(x.id)===String(window.__pmView)?' style="background:#fffbeb"':''}><td style="${B}">${pmMonthName(x.m)}</td><td style="${B}">${nfmt(T.due||0)}</td><td style="${B};color:#be123c">${nfmt(T.took||0)}</td><td style="${B};color:#047857;font-weight:800">${nfmt(T.net||0)}</td><td style="${B}">${dmy(x.date)}</td>
+      A.map(x=>{ const T={due:0,took:0,net:0}; (x.rows||[]).filter(r=>!pmIsMech(r.name)).forEach(r=>{ T.due+=r.o.due||0; T.took+=r.o.took||0; T.net+=r.o.net||0; }); return `<tr${String(x.id)===String(window.__pmView)?' style="background:#fffbeb"':''}><td style="${B}">${pmMonthName(x.m)}</td><td style="${B}">${nfmt(T.due||0)}</td><td style="${B};color:#be123c">${nfmt(T.took||0)}</td><td style="${B};color:#047857;font-weight:800">${nfmt(T.net||0)}</td><td style="${B}">${dmy(x.date)}</td>
         <td style="${B}"><button type="button" onclick="pmOpen('${x.id}')" style="background:#1f4b73;color:#fff;border-radius:8px;padding:5px 14px;font-size:1rem;font-weight:800">فتح</button> <button type="button" onclick="pmDel('${x.id}')" style="background:#fee2e2;color:#b91c1c;border-radius:8px;padding:5px 10px;font-size:1rem;font-weight:800">🗑</button></td></tr>`; }).join('')+`</tbody></table></div></div>`; }
 function pmShareWA(){
     pmRender(); const P=window.__pmData; if(!P||!P.rows.length){ alert('مفيش مرتبات في الشهر ده'); return; }
@@ -4486,7 +4487,7 @@ function pmShareWA(){
 function pmRender(){
     const tb=document.getElementById('tbody-pm'), box=document.getElementById('pm-months'); if(!tb||!box) return;
     const cur=todayISO().slice(0,7); if(!__pmMonth) __pmMonth=cur;
-    const staff=payrollPeople().filter(n=>!isCommPerson(n) && !(mechPerson() && n.name===mechPerson().name) && !isMechPayee(n.name));
+    const staff=payrollPeople().filter(n=>!isCommPerson(n) && !pmIsMech(n.name) && !(mechPerson() && n.name===mechPerson().name) && !isMechPayee(n.name));
     let first=cur; staff.forEach(n=>{ const st=payStartMonth(n); if(st && st<first) first=st; });
     const ms=[]; for(let x=first; x<=cur && ms.length<36; x=nextMonth(x)) ms.push(x);
     const show=ms.slice(-6); if(show.indexOf(__pmMonth)<0) show.unshift(__pmMonth);
@@ -4503,10 +4504,10 @@ function pmRender(){
     staff.forEach(n=>{ const st=payStartMonth(n); const sal=salaryOf(n,m); if(!sal && !st) return; if(st && st>m && !(n.openDate && n.openDate.slice(0,7)<=m)) return;
         const {ded,adv,paid}=payMonth(n,m), cr=payCarry(n,m), due=cr+sal-ded, took=adv+paid;
         rows.push(row(n.name, Number(n.perMeter)>0?`${nfmt(monthNetSin(m))} م صافي سن × ${nfmt(n.perMeter)} ج`:'', {cr,sal,ded,due,took,net:due-took})); });
-    pmMechRows(m).forEach(r=>rows.push(row(MECH_PERSON, `شهره 24 يوم: ${dmy(r.from)} – ${dmy(r.to)}${r.open?' (لسه ما اتقفلش)':''}`, {cr:r.cr,sal:r.sal,ded:0,due:r.due,took:r.took,net:r.net})));
+    /* v1352 محمد «ليه انت سايبه في المرتبات؟ … ده تكرار»: مجدي عبد الغني مش في المرتبات — كشفه في كشف الحساب وبنده «ميكانيكي الكسارة» */
     /* v1351: لو فاتح شهر محفوظ — الجدول بيتعرض من اللقطة المحفوظة زي ما هي */
     const V=pmViewRec(), bn=document.getElementById('pm-saved-banner');
-    if(V){ D=[]; T={cr:0,sal:0,ded:0,due:0,took:0,net:0}; window.__pmData={m:V.m, rows:D, T, saved:V}; rows.length=0; (V.rows||[]).forEach(r=>rows.push(row(r.name, r.sub, r.o)));
+    if(V){ D=[]; T={cr:0,sal:0,ded:0,due:0,took:0,net:0}; window.__pmData={m:V.m, rows:D, T, saved:V}; rows.length=0; (V.rows||[]).filter(r=>!pmIsMech(r.name)).forEach(r=>rows.push(row(r.name, r.sub, r.o)));
         document.getElementById('pm-title').textContent='مرتبات شهر '+pmMonthName(V.m)+' (محفوظ)';
         if(bn) bn.innerHTML=`<div style="background:#fffbeb;border:2px solid #d97706;border-radius:12px;padding:10px 16px;margin:0 16px 12px;font-size:1.15rem;font-weight:800;display:flex;flex-wrap:wrap;gap:10px;align-items:center">📁 ده الشهر المحفوظ يوم ${dmy(V.date)} (الأرقام زي ما كانت وقت الحفظ)<button type="button" onclick="window.__pmView=null;pmRender()" style="margin-inline-start:auto;background:#1f4b73;color:#fff;border-radius:8px;padding:6px 14px;font-size:1rem">↩ رجوع للحساب الحالي</button></div>`; }
     else if(bn) bn.innerHTML='';
