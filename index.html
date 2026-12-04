@@ -596,7 +596,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1349</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1350</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -15625,12 +15625,34 @@ function mechPgRender(){ try{ const box=document.getElementById('mech-pg'); if(!
     const sel=window.__mechPgFrom && R.some(r=>r.from===window.__mechPgFrom) ? window.__mechPgFrom : R[R.length-1].from;
     const D=mechPgData(sel); window.__mechPgFrom=D.cur.from;
     const opts=R.slice().reverse().map(r=>`<option value="${r.from}"${r.from===D.cur.from?' selected':''}>${dmy(r.from)} – ${dmy(r.to)}${r.to>=todayISO()?' (الحالي)':''}</option>`).join('');
-    box.innerHTML=`<div class="mp-bar">الشهر: <select onchange="window.__mechPgFrom=this.value;mechPgRender()">${opts}</select><span style="font-size:17px;color:#64748b">(الشهر ${mechDays()} يوم — ${nfmt(mechMonthly())})</span>
-      <div class="mp-btns"><button type="button" style="background:#16a34a" onclick="mechPgShare()"><i class="fa-brands fa-whatsapp"></i> واتساب</button><button type="button" style="background:#1f4b73" onclick="mechPgPrint()">🖨 طباعة</button></div></div>`+mechPgHtml(D,false);
+    box.innerHTML=`<div class="mp-bar">الشهر: <select onchange="window.__mechPgFrom=this.value;window.__mechPgView=null;mechPgRender()">${opts}</select><span style="font-size:17px;color:#64748b">(الشهر ${mechDays()} يوم — ${nfmt(mechMonthly())})</span>
+      <div class="mp-btns"><button type="button" style="background:#16a34a" onclick="mechPgShare()"><i class="fa-brands fa-whatsapp"></i> واتساب</button><button type="button" style="background:#1f4b73" onclick="mechPgPrint()">🖨 طباعة</button><button type="button" style="background:#d97706" onclick="mechPgSave()">💾 حفظ الشهر</button></div></div>`+(window.__mechPgView?mechPgSavedView():mechPgHtml(D,false))+mechPgSavedList();
   }catch(e){ console.warn('mechPg', e); } }
 function mechPgCss(){ return '<style>'+(document.getElementById('mech-pg-css')?.textContent||'')+'</style>'; }
-function mechPgShare(){ const D=mechPgData(window.__mechPgFrom); if(!D) return; shareImagesModal('حساب مجدي عبد الغني', htmlToFiles([['مجدي-عبد-الغني-'+D.cur.from, mechPgCss()+mechPgHtml(D,true)]])); }
-function mechPgPrint(){ const D=mechPgData(window.__mechPgFrom); if(!D) return; printHtml(mechPgCss()+mechPgHtml(D,true)); }
+function mechPgShare(){ const V=mechPgViewRec(); if(V){ shareImagesModal('حساب مجدي عبد الغني (محفوظ)', htmlToFiles([['مجدي-عبد-الغني-محفوظ-'+V.from, mechPgCss()+V.htmlImg]])); return; } const D=mechPgData(window.__mechPgFrom); if(!D) return; shareImagesModal('حساب مجدي عبد الغني', htmlToFiles([['مجدي-عبد-الغني-'+D.cur.from, mechPgCss()+mechPgHtml(D,true)]])); }
+/* v1350 محمد 2026-12-04 «هعرف احفظ كل شهر؟»: زرار «💾 حفظ الشهر» بيحفظ صورة ثابتة من كشف الشهر (الأرقام والدفعات وقت الحفظ) في db.mechStmts.
+   لقطة بس: ما بتغيرش أي رصيد ولا حركة ولا ثوابت مجدي. لو الشهر متحفظ قبل كده بيسأل يحدّثه. */
+function mechPgViewRec(){ const id=window.__mechPgView; return id ? (db.mechStmts||[]).find(x=>String(x.id)===String(id))||null : null; }
+function mechPgSave(){ try{ if(typeof isRO==='function' && isRO()) return; const D=mechPgData(window.__mechPgFrom); if(!D) return; const r=D.cur;
+    if(!db.mechStmts) db.mechStmts=[]; const old=db.mechStmts.find(x=>x.from===r.from);
+    if(old && !confirm(`شهر ${dmy(r.from)} – ${dmy(r.to)} متحفظ قبل كده (يوم ${dmy(old.date)}).\nتحدّثه بالأرقام دلوقتي؟`)) return;
+    const rec={id:old?old.id:String(newId()), from:r.from, to:r.to, date:todayISO(), car:Math.round(D.car), due:Math.round(r.due), paid:Math.round(r.paid), rem:Math.round(D.rem), n:D.pays.length,
+        html:mechPgHtml(D,false).replace(/>\s+</g,'><'), htmlImg:mechPgHtml(D,true).replace(/>\s+</g,'><')};
+    if(old){ const o=Object.assign({},old); Object.assign(old,rec); logAudit('update','حفظ شهر مجدي عبد الغني',`${dmy(r.from)}→${dmy(r.to)}`,o,rec); }
+    else { db.mechStmts.push(rec); logAudit('create','حفظ شهر مجدي عبد الغني',`${dmy(r.from)}→${dmy(r.to)}`,null,rec); }
+    scheduleSave(); window.__mechPgView=rec.id; mechPgRender(); try{ toast&&toast('✅ اتحفظ الشهر'); }catch(e){}
+  }catch(e){ console.warn('mechPgSave',e); alert('الحفظ ما نجحش'); } }
+function mechPgOpen(id){ window.__mechPgView=id; const x=mechPgViewRec(); if(x) window.__mechPgFrom=x.from; mechPgRender(); const m=document.querySelector('main'); if(m) m.scrollTop=0; }
+function mechPgLive(){ window.__mechPgView=null; mechPgRender(); }
+function mechPgDel(id){ if(typeof isRO==='function' && isRO()) return; const x=(db.mechStmts||[]).find(r=>String(r.id)===String(id)); if(!x || !confirm(`تحذف الشهر المحفوظ ${dmy(x.from)} – ${dmy(x.to)}؟`)) return;
+    db.mechStmts=db.mechStmts.filter(r=>String(r.id)!==String(id)); logAudit('delete','حفظ شهر مجدي عبد الغني',`${dmy(x.from)}→${dmy(x.to)}`,x,null); if(String(window.__mechPgView)===String(id)) window.__mechPgView=null; scheduleSave(); mechPgRender(); }
+function mechPgSavedView(){ const x=mechPgViewRec(); if(!x) return '';
+    return `<div style="background:#fffbeb;border:2px solid #d97706;border-radius:12px;padding:10px 16px;margin-bottom:14px;font-size:19px;font-weight:800;display:flex;flex-wrap:wrap;gap:10px;align-items:center">📁 ده الشهر المحفوظ يوم ${dmy(x.date)} (الأرقام زي ما كانت وقت الحفظ)<button type="button" onclick="mechPgLive()" style="margin-inline-start:auto;background:#1f4b73;color:#fff;border-radius:8px;padding:6px 14px;font-size:17px">↩ رجوع للحساب الحالي</button></div>`+x.html; }
+function mechPgSavedList(){ const A=(db.mechStmts||[]).slice().sort((a,b)=>b.from.localeCompare(a.from)); if(!A.length) return '';
+    return `<div class="mech-pg" style="margin-top:18px"><h4>📁 الشهور المحفوظة</h4><table class="mp-t"><tr><th>الشهر</th><th>المستحق</th><th>المسحوب</th><th>المتبقي له</th><th>اتحفظ يوم</th><th></th></tr>`+
+      A.map(x=>`<tr${String(x.id)===String(window.__mechPgView)?' style="background:#fffbeb"':''}><td>${dmy(x.from)} – ${dmy(x.to)}</td><td>${nfmt(x.due)}</td><td style="color:#be123c">${nfmt(x.paid)}</td><td style="color:#047857;font-weight:800">${nfmt(Math.abs(x.rem))}${x.rem<0?' (عليه)':''}</td><td>${dmy(x.date)}</td>
+        <td style="white-space:nowrap"><button type="button" onclick="mechPgOpen('${x.id}')" style="background:#1f4b73;color:#fff;border-radius:8px;padding:5px 12px;font-size:16px;font-weight:800">فتح</button> <button type="button" onclick="mechPgDel('${x.id}')" style="background:#fee2e2;color:#b91c1c;border-radius:8px;padding:5px 10px;font-size:16px;font-weight:800">🗑</button></td></tr>`).join('')+`</table></div>`; }
+function mechPgPrint(){ const V=mechPgViewRec(); if(V){ printHtml(mechPgCss()+V.htmlImg); return; } const D=mechPgData(window.__mechPgFrom); if(!D) return; printHtml(mechPgCss()+mechPgHtml(D,true)); }
 </script>
 <style id="kbrow-css">/* v1295 محمد 2026-11-29: الصف المظلل بينزل/يطلع بأسهم الكيبورد — عرض بس */
 body.kbrow-on main table tbody tr:hover:not(.kb-row) td{background:transparent !important}
