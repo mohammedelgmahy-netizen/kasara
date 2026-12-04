@@ -596,7 +596,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1346</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1347</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -1303,6 +1303,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <button type="button" id="subnav-purchases-form" class="subnav-btn active" onclick="switchSub('purchases','form')">🛒 فواتير الشراء</button>
                 <button type="button" id="subnav-purchases-log" class="subnav-btn" onclick="switchSub('purchases','log')">💳 مدفوعات وكشف الموردين</button>
                 <button type="button" id="subnav-purchases-ret" class="subnav-btn" onclick="switchSub('purchases','ret')">↩️ مرتجعات مشتريات</button>
+                <button type="button" id="subnav-purchases-sbal" class="subnav-btn" onclick="switchSub('purchases','sbal');supBalRender()">🏭 أرصدة الموردين</button>
             </div>
             <div id="sub-purchases-form" class="subpage active">
             <div class="bg-white p-5 rounded-xl border border-emerald-200 shadow-sm">
@@ -1442,6 +1443,8 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 </div>
             </div>
             </div><!-- /sub-purchases-ret -->
+            <!-- v1347 محمد 2026-12-04: أرصدة الموردين جوه تاب الموردين (عرض بس — نفس حساب كشف الموردين allSuppliersStmtData) -->
+            <div id="sub-purchases-sbal" class="subpage"><div id="supbal-pg" class="mech-pg"></div></div>
 
 
 
@@ -15542,6 +15545,26 @@ function lgOpen(k){ try{ const t=document.getElementById('tab-ledger'); if(!t) r
     if(typeof oSS==='function') window.switchSub=switchSub=function(tab,which){ const r=oSS.apply(this,arguments); if(tab==='ledger'){ const t=document.getElementById('tab-ledger'); if(t){ t.classList.remove('lg-home','lg-saved'); const it=LG_ITEMS.find(x=>x[0]===which), ttl=document.getElementById('lg-back-ttl'); if(ttl&&it) ttl.textContent=it[1]+' '+it[2]; } } return r; };
     if(typeof oST==='function') window.switchTab=switchTab=function(tabId){ const r=oST.apply(this,arguments); if(tabId==='ledger'){ const t=document.getElementById('tab-ledger'), ttl=document.getElementById('lg-back-ttl'); if(t) t.classList.remove('lg-home','lg-saved'); const a=t&&t.querySelector(':scope > .subpage.active'), it=a&&LG_ITEMS.find(x=>'sub-ledger-'+x[0]===a.id); if(ttl&&it) ttl.textContent=it[1]+' '+it[2]; } return r; };
 })();
+</script>
+<script>
+/* v1347 محمد 2026-12-04 «عاوز أرصدة الموردين في تاب الموردين». عرض بس: الرصيد = closing من allSuppliersStmtData('','') (نفس كشف الموردين والإكسيل).
+   ولا حساب ولا حركة لمورد بتتغير. */
+function supBalData(){ const {rows}=allSuppliersStmtData('',''); const R=rows.map(r=>({name:r.name,bal:Math.round(r.closing)})).filter(r=>r.bal).sort((a,b)=>b.bal-a.bal);
+    const pos=R.filter(r=>r.bal>0).reduce((t,r)=>t+r.bal,0), neg=R.filter(r=>r.bal<0).reduce((t,r)=>t+r.bal,0); return {R,pos,neg,net:pos+neg}; }
+function supBalHtml(D, forImg){ let h='<div class="mech-pg">';
+    if(forImg) h+=`<div style="background:#1f4b73;color:#fff;padding:12px 18px;border-radius:10px;font-size:26px;font-weight:900;margin-bottom:14px">🏭 ${siteName()} — أرصدة الموردين<div style="font-size:18px;font-weight:700;opacity:.9">لحد ${dmy(todayISO())}</div></div>`;
+    h+=`<div class="mp-cards"><div class="mp-c" style="--k:#be123c"><div class="l">إجمالي الباقي ليهم (علينا)</div><div class="v">${nfmt(D.pos)}</div><div class="n">${D.R.filter(r=>r.bal>0).length} مورد</div></div>
+      <div class="mp-c" style="--k:#047857"><div class="l">إجمالي اللي لينا عندهم</div><div class="v">${nfmt(Math.abs(D.neg))}</div><div class="n">${D.R.filter(r=>r.bal<0).length} مورد</div></div>
+      <div class="mp-c" style="--k:#1f4b73"><div class="l">الصافي</div><div class="v">${nfmt(Math.abs(D.net))}</div><div class="n">${D.net>=0?'علينا للموردين':'لينا عند الموردين'}</div></div></div>
+      <table class="mp-t"><tr><th style="width:60px">م</th><th>اسم المورد</th><th>الرصيد</th></tr>`;
+    if(!D.R.length) h+='<tr><td colspan="3" style="color:#64748b">مفيش أرصدة</td></tr>';
+    D.R.forEach((r,i)=>{ h+=`<tr><td>${i+1}</td><td style="text-align:right">${escapeHtmlSafe(r.name)}</td><td style="color:${r.bal<0?'#047857':'#0f172a'}">${nfmt(Math.abs(r.bal))}${r.bal<0?' (لينا عنده)':''}</td></tr>`; });
+    h+=`<tr class="t"><td colspan="2">الصافي</td><td>${nfmt(Math.abs(D.net))}</td></tr></table></div>`; return h; }
+function supBalRender(){ try{ const box=document.getElementById('supbal-pg'); if(!box) return; const D=supBalData();
+    box.innerHTML=`<div class="mp-bar">🏭 أرصدة الموردين لحد النهارده<div class="mp-btns"><button type="button" style="background:#16a34a" onclick="supBalShare()"><i class="fa-brands fa-whatsapp"></i> واتساب</button><button type="button" style="background:#1f4b73" onclick="supBalPrint()">🖨 طباعة</button></div></div>`+supBalHtml(D,false);
+  }catch(e){ console.warn('supBal', e); } }
+function supBalShare(){ shareImagesModal('أرصدة الموردين', htmlToFiles([['أرصدة-الموردين-'+todayISO(), mechPgCss()+supBalHtml(supBalData(),true)]])); }
+function supBalPrint(){ printHtml(mechPgCss()+supBalHtml(supBalData(),true)); }
 </script>
 <style id="mech-pg-css">/* v1345 صفحة مجدي — خط كبير */
 .mech-pg{direction:rtl}
