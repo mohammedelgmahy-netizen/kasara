@@ -596,7 +596,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1344</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1345</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -2037,6 +2037,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <button type="button" id="subnav-ledger-log" class="subnav-btn" onclick="switchSub('ledger','log')">👥 أرصدة العملاء</button>
                 <button type="button" id="subnav-ledger-ppl" class="subnav-btn" onclick="switchSub('ledger','ppl');acctMode('person');renderAccounts()">👷 حسابات الأفراد</button>
                 <button type="button" id="subnav-ledger-bal" class="subnav-btn" onclick="switchSub('ledger','bal')">📋 كشف الأرصدة (لينا وعلينا)</button>
+                <button type="button" id="subnav-ledger-mech" class="subnav-btn" style="display:none" onclick="switchSub('ledger','mech');mechPgRender()">🔧 مجدي عبد الغني</button>
                 <button type="button" id="subnav-ledger-ctb" class="subnav-btn" onclick="switchSub('ledger','ctb')">🚜 أصحاب المعدات (ليهم وعليهم)</button>
                 <button type="button" id="subnav-ledger-cx" class="subnav-btn" style="display:none" onclick="switchSub('ledger','cx')">🧾 مستخلص عميل</button>
             </div>
@@ -2044,6 +2045,8 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             <div id="lg-hub" class="lg-hub"></div>
             <div id="lg-back" class="lg-back"><button type="button" onclick="lgHome()">→ رجوع للكشوفات</button><span id="lg-back-ttl"></span></div>
             <div id="sub-ledger-ctb" class="subpage"><div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3"><div id="ctb-tools" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px"></div><div id="ctb-body" style="overflow-x:auto"></div></div></div>
+            <!-- v1345 محمد 2026-12-04: صفحة مجدي عبد الغني — المتبقي له + المستحق هذا الشهر + المسحوب خلال الشهر (عرض بس) -->
+            <div id="sub-ledger-mech" class="subpage"><div id="mech-pg" class="mech-pg"></div></div>
             <div id="sub-ledger-bal" class="subpage"><div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3"><div id="bals-tools" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px"></div><div id="bals-body" style="overflow-x:auto"></div></div></div>
             <div id="sub-ledger-cx" class="subpage">
             <div class="bg-white rounded-xl border border-emerald-200 shadow-sm overflow-hidden">
@@ -15473,7 +15476,7 @@ function trvMark(){ const on='px-4 py-2 rounded-lg text-sm font-bold bg-rose-600
 </style>
 <script>
 /* v1294 محمد 2026-11-28: تاب كشف الحساب بيفتح على أزرار كبيرة، وكل زرار بيفتح كشفه لوحده + زرار «الكشوفات المحفوظة». بيستعمل نفس أزرار الشريط القديم (اتخفى) — عرض بس، ولا رقم بيتغير */
-const LG_ITEMS=[['form','📄','كشف حساب العملاء','#4f46e5','كشف عميل بالفترة'],['log','👥','أرصدة العملاء','#0891b2','رصيد كل عميل'],['ppl','👷','حسابات الأفراد','#7c3aed','كشف كل فرد'],['bal','📋','كشف الأرصدة','#059669','لينا وعلينا'],['ctb','🚜','أصحاب المعدات','#d97706','ليهم وعليهم'],['saved','📁','الكشوفات المحفوظة','#475569','كشوفات العملاء المحفوظة']];
+const LG_ITEMS=[['form','📄','كشف حساب العملاء','#4f46e5','كشف عميل بالفترة'],['log','👥','أرصدة العملاء','#0891b2','رصيد كل عميل'],['ppl','👷','حسابات الأفراد','#7c3aed','كشف كل فرد'],['bal','📋','كشف الأرصدة','#059669','لينا وعلينا'],['ctb','🚜','أصحاب المعدات','#d97706','ليهم وعليهم'],['saved','📁','الكشوفات المحفوظة','#475569','كشوفات العملاء المحفوظة'],['mech','🔧','مجدي عبد الغني','#1f4b73','المتبقي والمستحق والمسحوب']];
 function lgHubHtml(){ return LG_ITEMS.map(([k,ic,nm,c,cn])=>`<button type="button" class="lg-tile" style="--c:${c}" onclick="lgOpen('${k}')"><span class="ic">${ic}</span><span class="tx"><span class="nm">${nm}</span><span class="cn">${cn}</span></span></button>`).join(''); }
 function lgHome(){ try{ const t=document.getElementById('tab-ledger'), h=document.getElementById('lg-hub'); if(!t||!h) return; h.innerHTML=lgHubHtml(); t.classList.remove('lg-saved'); t.classList.add('lg-home'); const m=document.querySelector('main'); if(m){ m.style.overflowY=''; m.scrollTop=0; } try{ deskFix(); }catch(e){} }catch(e){ console.warn(e); } }
 function lgOpen(k){ try{ const t=document.getElementById('tab-ledger'); if(!t) return; const it=LG_ITEMS.find(x=>x[0]===k)||LG_ITEMS[0];
@@ -15487,6 +15490,59 @@ function lgOpen(k){ try{ const t=document.getElementById('tab-ledger'); if(!t) r
     if(typeof oSS==='function') window.switchSub=switchSub=function(tab,which){ const r=oSS.apply(this,arguments); if(tab==='ledger'){ const t=document.getElementById('tab-ledger'); if(t){ t.classList.remove('lg-home','lg-saved'); const it=LG_ITEMS.find(x=>x[0]===which), ttl=document.getElementById('lg-back-ttl'); if(ttl&&it) ttl.textContent=it[1]+' '+it[2]; } } return r; };
     if(typeof oST==='function') window.switchTab=switchTab=function(tabId){ const r=oST.apply(this,arguments); if(tabId==='ledger'){ const t=document.getElementById('tab-ledger'), ttl=document.getElementById('lg-back-ttl'); if(t) t.classList.remove('lg-home','lg-saved'); const a=t&&t.querySelector(':scope > .subpage.active'), it=a&&LG_ITEMS.find(x=>'sub-ledger-'+x[0]===a.id); if(ttl&&it) ttl.textContent=it[1]+' '+it[2]; } return r; };
 })();
+</script>
+<style id="mech-pg-css">/* v1345 صفحة مجدي — خط كبير */
+.mech-pg{direction:rtl}
+.mech-pg .mp-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:#fff;border:1px solid #d6dee8;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:20px;font-weight:700}
+.mech-pg .mp-bar select{border:2px solid #1f4b73;border-radius:8px;padding:6px 12px;font-size:19px;font-weight:800;color:#1f4b73;background:#e6eff7}
+.mech-pg .mp-btns{margin-inline-start:auto;display:flex;gap:10px}.mech-pg .mp-btns button{padding:8px 18px;border-radius:8px;font-size:18px;font-weight:800;color:#fff}
+.mech-pg .mp-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.mech-pg .mp-c{background:#fff;border-radius:14px;border:1px solid #d6dee8;padding:16px 20px;border-top:8px solid var(--k)}
+.mech-pg .mp-c .l{font-size:22px;font-weight:800;color:#334155}.mech-pg .mp-c .v{font-size:44px;font-weight:900;color:var(--k);line-height:1.3}.mech-pg .mp-c .n{font-size:16px;color:#64748b;font-weight:600}
+.mech-pg .mp-eq{background:#fff;border:2px dashed #1f4b73;border-radius:12px;padding:12px 18px;font-size:21px;font-weight:800;margin-bottom:16px;text-align:center}.mech-pg .mp-eq b{color:#047857;font-size:25px}
+.mech-pg h4{font-size:22px;font-weight:800;margin:0 0 10px;color:#1f4b73}
+.mech-pg table.mp-t{width:100%;border-collapse:collapse;background:#fff;border:1px solid #d6dee8}
+.mech-pg table.mp-t th{background:#1f4b73;color:#fff;font-size:20px;padding:10px}.mech-pg table.mp-t td{font-size:21px;padding:10px;text-align:center;border-bottom:1px solid #e2e8f0;font-weight:600}
+.mech-pg table.mp-t tr.t td{background:#fef2f2;font-weight:900;color:#be123c}
+@media (max-width:900px){.mech-pg .mp-cards{grid-template-columns:1fr}.mech-pg .mp-c .v{font-size:36px}.mech-pg .mp-eq{font-size:17px}.mech-pg table.mp-t td,.mech-pg table.mp-t th{font-size:16px;padding:7px}}
+</style>
+<script>
+/* v1345 محمد 2026-12-04 «عاوز صفحة لمجدي عبد الغني: المتبقي له، المستحق له هذا الشهر، المسحوب خلال الشهر» + «شهره 24 يوم».
+   عرض بس: الشهر = فترة 24 يوم (mechPeriodOf)، المرحّل لحد 22/11 = MECH_REMAIN الثابت، المسحوب = دفعات بند «ميكانيكي الكسارة» باسمه في الفترة.
+   المتبقي له = المرحّل من قبل الشهر + مستحق الشهر − المسحوب فيه. ولا رقم في البيانات بيتغير، والثوابت زي ما هي. */
+function mechPgMonths(){ const pe=mechPeriodEnd(), t=todayISO(); return mechMonthRows(MECH_PERSON).filter(r=>r.from>pe && r.from<=t); }
+function mechPgData(from){ const R=mechPgMonths(); if(!R.length) return null; let car=MECH_REMAIN, cur=null;
+    for(const r of R){ if(r.from===from){ cur=r; break; } car+=r.due-r.paid; }
+    if(!cur){ cur=R[R.length-1]; car=MECH_REMAIN; R.slice(0,-1).forEach(r=>{ car+=r.due-r.paid; }); }
+    const C=mechCat(), pays=(db.expensesData||[]).filter(x=>x && C && x.category===C.name && x.name===MECH_PERSON && Number(x.paid) && (x.date||'')>=cur.from && (x.date||'')<=cur.to).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    return {R, cur, car, pays, rem:car+cur.due-cur.paid}; }
+function mechPgHtml(D, forImg){ const r=D.cur, first=r.from===D.R[0].from, v=x=>nfmt(Math.abs(x))+(x<0?' (عليه)':'');
+    const carLbl=first?`مرحّل من الشهر اللي فات (لحد ${dmy(mechPeriodEnd()).slice(0,5)})`:'مرحّل من الشهر اللي فات';
+    let h=`<div class="mech-pg">`;
+    if(forImg) h+=`<div style="background:#1f4b73;color:#fff;padding:12px 18px;border-radius:10px;font-size:26px;font-weight:900;margin-bottom:14px">🔧 مجدي عبد الغني — ميكانيكي الكسارة<div style="font-size:18px;font-weight:700;opacity:.9">الشهر من ${dmy(r.from)} لـ ${dmy(r.to)}</div></div>`;
+    h+=`<div class="mp-cards">
+      <div class="mp-c" style="--k:#047857"><div class="l">المتبقي له</div><div class="v">${v(D.rem)}</div><div class="n">المرحّل من قبل الشهر + مستحق الشهر − المسحوب</div></div>
+      <div class="mp-c" style="--k:#1f4b73"><div class="l">المستحق له هذا الشهر</div><div class="v">${nfmt(r.due)}</div><div class="n">من ${dmy(r.from).slice(0,5)} لـ ${dmy(r.to).slice(0,5)} (${mechDays()} يوم)</div></div>
+      <div class="mp-c" style="--k:#be123c"><div class="l">المسحوب خلال الشهر</div><div class="v">${nfmt(r.paid)}</div><div class="n">${D.pays.length} ${D.pays.length===1?'دفعة':'دفعات'}</div></div></div>
+      <div class="mp-eq">${carLbl} ${v(D.car)} + مستحق الشهر ${nfmt(r.due)} − المسحوب ${nfmt(r.paid)} = <b>${v(D.rem)}</b></div>
+      <h4>المسحوب خلال الشهر</h4>
+      <table class="mp-t"><tr><th>التاريخ</th><th>المبلغ</th><th>من خزنة</th><th>البيان</th></tr>`;
+    if(!D.pays.length) h+=`<tr><td colspan="4" style="color:#64748b">مفيش مسحوب في الشهر ده لحد دلوقتي</td></tr>`;
+    D.pays.forEach(x=>{ h+=`<tr><td>${dmy(x.date)}</td><td>${nfmt(x.paid)}</td><td>${escapeHtmlSafe(x.noCash?'—':(x.account||''))}</td><td>${escapeHtmlSafe(x.desc||x.notes||'')}</td></tr>`; });
+    h+=`<tr class="t"><td>الإجمالي</td><td>${nfmt(r.paid)}</td><td colspan="2"></td></tr></table></div>`;
+    return h; }
+function escapeHtmlSafe(t){ return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function mechPgRender(){ try{ const box=document.getElementById('mech-pg'); if(!box) return;
+    const R=mechPgMonths(); if(!mechCat()||!R.length){ box.innerHTML='<div class="mp-bar">مفيش بند «ميكانيكي الكسارة» لسه</div>'; return; }
+    const sel=window.__mechPgFrom && R.some(r=>r.from===window.__mechPgFrom) ? window.__mechPgFrom : R[R.length-1].from;
+    const D=mechPgData(sel); window.__mechPgFrom=D.cur.from;
+    const opts=R.slice().reverse().map(r=>`<option value="${r.from}"${r.from===D.cur.from?' selected':''}>${dmy(r.from)} – ${dmy(r.to)}${r.to>=todayISO()?' (الحالي)':''}</option>`).join('');
+    box.innerHTML=`<div class="mp-bar">الشهر: <select onchange="window.__mechPgFrom=this.value;mechPgRender()">${opts}</select><span style="font-size:17px;color:#64748b">(الشهر ${mechDays()} يوم — ${nfmt(mechMonthly())})</span>
+      <div class="mp-btns"><button type="button" style="background:#16a34a" onclick="mechPgShare()"><i class="fa-brands fa-whatsapp"></i> واتساب</button><button type="button" style="background:#1f4b73" onclick="mechPgPrint()">🖨 طباعة</button></div></div>`+mechPgHtml(D,false);
+  }catch(e){ console.warn('mechPg', e); } }
+function mechPgCss(){ return '<style>'+(document.getElementById('mech-pg-css')?.textContent||'')+'</style>'; }
+function mechPgShare(){ const D=mechPgData(window.__mechPgFrom); if(!D) return; shareImagesModal('حساب مجدي عبد الغني', htmlToFiles([['مجدي-عبد-الغني-'+D.cur.from, mechPgCss()+mechPgHtml(D,true)]])); }
+function mechPgPrint(){ const D=mechPgData(window.__mechPgFrom); if(!D) return; printHtml(mechPgCss()+mechPgHtml(D,true)); }
 </script>
 <style id="kbrow-css">/* v1295 محمد 2026-11-29: الصف المظلل بينزل/يطلع بأسهم الكيبورد — عرض بس */
 body.kbrow-on main table tbody tr:hover:not(.kb-row) td{background:transparent !important}
