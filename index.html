@@ -1459,7 +1459,8 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <button type="button" id="subnav-inventory-form" class="subnav-btn active" onclick="switchSub('inventory','form')">📤 صرف من المخزن</button>
                 <button type="button" id="subnav-inventory-log" class="subnav-btn" onclick="switchSub('inventory','log')">📊 الأرصدة والكشوف</button>
                 <button type="button" id="subnav-inventory-mv" class="subnav-btn" onclick="switchSub('inventory','mv')">📒 كشف حركة صنف (وارد وصادر)</button>
-                <!-- تاب «نقلات السولار» اتشال بأمر محمد 2026-11-27 (موجودة في كشف حركة صنف) — البيانات زي ما هي -->
+                <!-- v1357 محمد 2026-12-04: «نقلات السولار» رجعت (كانت اتشالت 2026-11-27) — عرض بس -->
+                <button type="button" id="subnav-inventory-fl" class="subnav-btn" onclick="switchSub('inventory','fl')">⛽ نقلات السولار</button>
                 <button type="button" id="subnav-inventory-eq" class="subnav-btn" onclick="switchSub('inventory','eq')">🚜 كشف حساب المعدات</button>
             </div>
             <div id="sub-inventory-eq" class="subpage"><div id="sub-ledger-eq-in" class="flex flex-col gap-4"></div></div>
@@ -15532,7 +15533,7 @@ function dfxSplit(){ try{ const desk=dfxDesk();
         if(desk){ if(c.parentNode!==sp) sp.appendChild(c); b.style.display=''; }
         else { if(c.parentNode===sp) c.__home.parentNode.insertBefore(c,c.__home); b.style.display='none'; if(sp.classList.contains('active')) switchSub(o.tab,o.from); }
     }); }catch(e){} }
-{ const _s=switchSub; switchSub=function(tab,which){ const o=DFX_SPLIT.find(x=>x.tab===tab && x.key===which); if(o && !dfxDesk()) which=o.from; if(tab==='inventory' && which==='fl') which='mv'; return _s.call(this,tab,which); };
+{ const _s=switchSub; switchSub=function(tab,which){ const o=DFX_SPLIT.find(x=>x.tab===tab && x.key===which); if(o && !dfxDesk()) which=o.from; /* v1357: نقلات السولار رجعت (محمد 2026-12-04) */ return _s.call(this,tab,which); };
   window.addEventListener('load',()=>{ dfxSplit(); setTimeout(()=>{ try{ fitPage(); }catch(e){} },60); });
   window.addEventListener('resize',()=>setTimeout(dfxSplit,30)); }
 </script>
