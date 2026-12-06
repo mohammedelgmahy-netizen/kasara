@@ -6605,9 +6605,19 @@ function computePL(projectFilter, dateFrom, dateTo){
     { const g2={}; (db.incomes||[]).filter(x=>matchDate(x) && plIncNew(x)).forEach(x=>{ const k=(x.notes||'').trim()||x.type||'إيراد'; g2[k]=(g2[k]||0)+(Number(x.amount)||0); });
       Object.entries(g2).forEach(([k,v])=>{ if(v) otherLines.push({ num:num(), label:(v>0?'(+) ':'')+k, value:-v, keepInc:true }); }); }
     /* محمد 2026-11-26 «حط الفرق ايرادات اخري» + «سيب ايراد السلفه زي ما هو»: سطر «إيرادات أخرى» = الفرق بين (اللي لينا − اللي علينا) وصافي الربح → الربح = حقوق الملكية والمركز المالي متزن. محسوب كل مرة (كل الفترات بس)، والحركات نفسها ما اتلمستش */
+    /* v1371 محمد 2026-12-06 «سجل زي الكراريس، وإضافة عليه الحاجات اللي أنا سجلتها من بعد يوم 11» + «الفرق ده هيبقى من سلف الحاج ناجي» + «خلي الوطنية والجوية بالرقم الصحيح»:
+       بند الجوية والوطنية = الكراريس 4,218,558.5 (وطنية 1,274,200 + جوية 2,944,358.5 لحد 3/11) بدل السطر المجمع 3,529,550 وسطر قصاد السلف 3,283,085، + كل اللي اتسجل عليه من 11/11.
+       الفرق اللي بيقفل المركز المالي بقى بيروح على سطر «سلفة الحاج ناجي» بدل البند. عرض بس — الحركات نفسها ما اتلمستش */
+    const NAT_C='رسوم وتراخيص المحجر جوية ووطنية', NAT_KR=4218558.5, NAT_SKIP=new Set(['1795000000300055','1795800000001126-n']);
+    let natKr=false;
+    if((!projectFilter || projectFilter==='ALL') && !dateFrom && (!dateTo || dateTo>='2026-11-11')){ try{
+        const later=(db.expensesData||[]).filter(x=>x && x.category===NAT_C && (x.date||'')>='2026-11-11' && !NAT_SKIP.has(String(x.id)) && matchDate(x)).reduce((a,x)=>a+(Number(x.total)||Number(x.paid)||0),0);
+        let nl=operatingLines.find(l=>l.label===NAT_C); if(!nl){ nl={ num:num(), label:NAT_C, value:0 }; operatingLines.push(nl); }
+        const d=(NAT_KR+later)-nl.value; nl.value+=d; operatingTotal+=d; netOperatingProfit-=d; natKr=true; }catch(e){} }
     if((!projectFilter || projectFilter==='ALL') && !dateFrom && !window.__plPlug){ try{ window.__plPlug=true; const S=balanceSheetData(dateTo||''); const gap=Math.round((S.tA-(S.tL+S.tE))*100)/100; if(Math.round(gap)){ /* محمد 2026-11-26 18:11 «شيل الايرادات الاخري ال انت حطيتها وشيل قصادها في الجوية والوطنية… شيلهم»: الفرق بيتخصم من بند الجوية والوطنية بدل سطر إيرادات أخرى — الربح = لينا − علينا. عرض بس */
-        const nl=operatingLines.find(l=>l.label==='رسوم وتراخيص المحجر جوية ووطنية');
-        if(nl){ nl.value-=gap; operatingTotal-=gap; netOperatingProfit+=gap; } else otherLines.push({ num:num(), label:'(+) إيرادات أخرى', value:-gap, keepInc:true }); } }catch(e){} finally{ window.__plPlug=false; } }
+        const nagi=natKr && otherLines.find(l=>/سلف[ةه]? الحاج ناج[يى]/.test(l.label||''));
+        if(nagi){ nagi.value-=gap; } else { const nl=operatingLines.find(l=>l.label==='رسوم وتراخيص المحجر جوية ووطنية');
+        if(nl){ nl.value-=gap; operatingTotal-=gap; netOperatingProfit+=gap; } else otherLines.push({ num:num(), label:'(+) إيرادات أخرى', value:-gap, keepInc:true }); } } }catch(e){} finally{ window.__plPlug=false; } }
     const otherTotal = otherLines.reduce((s,l)=>s+l.value,0);
 
     // ز. الربح قبل الضريبة
