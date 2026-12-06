@@ -6620,7 +6620,7 @@ function computePL(projectFilter, dateFrom, dateTo){
     if(natKr){ const nagi=otherLines.find(l=>/سلف[ةه]? الحاج ناج[يى]/.test(l.label||'')); if(nagi) nagi.value-=1020904; else otherLines.push({ num:num(), label:'(+) سلفة الحاج ناجي', value:-1020904, keepInc:true }); }
     if((!projectFilter || projectFilter==='ALL') && !dateFrom && !window.__plPlug){ try{ window.__plPlug=true; const S=balanceSheetData(dateTo||''); const gap=Math.round((S.tA-(S.tL+S.tE))*100)/100; if(Math.round(gap)){ /* محمد 2026-11-26 18:11 «شيل الايرادات الاخري ال انت حطيتها وشيل قصادها في الجوية والوطنية… شيلهم»: الفرق بيتخصم من بند الجوية والوطنية بدل سطر إيرادات أخرى — الربح = لينا − علينا. عرض بس */
         const nagi=natKr;
-        if(nagi){ otherLines.push({ num:num(), label:(gap>0?'(+) ':'')+'عجز وزيادة', value:-gap, keepInc:true }); } else { const nl=operatingLines.find(l=>l.label==='رسوم وتراخيص المحجر جوية ووطنية');
+        if(nagi){ otherLines.push({ num:num(), label:(gap>0?'(+) ':'')+'فروق تسوية' /* v1376 محمد «الاسم الأدق محاسبياً» */, value:-gap, keepInc:true }); } else { const nl=operatingLines.find(l=>l.label==='رسوم وتراخيص المحجر جوية ووطنية');
         if(nl){ nl.value-=gap; operatingTotal-=gap; netOperatingProfit+=gap; } else otherLines.push({ num:num(), label:'(+) إيرادات أخرى', value:-gap, keepInc:true }); } } }catch(e){} finally{ window.__plPlug=false; } }
     const otherTotal = otherLines.reduce((s,l)=>s+l.value,0);
 
