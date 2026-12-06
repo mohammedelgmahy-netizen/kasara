@@ -6617,7 +6617,7 @@ function computePL(projectFilter, dateFrom, dateTo){
     /* v1373 محمد بعد المراجعة «سلف الحاج ناجي 1,020,904» (بدل 1,165,954). v1372 محمد 2026-12-06 «شفت رقم السلف اللي انا بعتهولك ده؟ حطه» (1,165,954): سلف الحاج ناجي اللي ما اتسجلتش بتتضاف على سطر السلفة بالرقم ده بالظبط، بدل ما الفرق يتقفل أوتوماتيك. الباقي (79,079) مستني محمد يقول يتحط فين. عرض بس */
     /* v1374 محمد «رجع سلف الحاج ناجي زي ما كانت»: الرقم الثابت (1,020,904) اتشال — رجع زي v1371: فرق المركز المالي بيروح على سطر السلفة أوتوماتيك */
     /* v1375 محمد «حطها بند عجز وزيادة»: سلف الحاج ناجي = 1,020,904 (رقمه بعد المراجعة) على سطر السلفة، والفرق اللي بيقفل المركز المالي بقى سطر لوحده «عجز وزيادة». عرض بس */
-    if(natKr){ const nagi=otherLines.find(l=>/سلف[ةه]? الحاج ناج[يى]/.test(l.label||'')); if(nagi) nagi.value-=1020904; else otherLines.push({ num:num(), label:'(+) سلفة الحاج ناجي', value:-1020904, keepInc:true }); }
+    if(natKr){ const nagi=otherLines.find(l=>/سلف[ةه]? الحاج ناج[يى]/.test(l.label||'')); const ex=nagiExtra(); if(nagi){ nagi.value-=ex; nagi.nagiEdit=true; } else otherLines.push({ num:num(), label:'(+) سلفة الحاج ناجي', value:-ex, keepInc:true, nagiEdit:true }); }
     if((!projectFilter || projectFilter==='ALL') && !dateFrom && !window.__plPlug){ try{ window.__plPlug=true; const S=balanceSheetData(dateTo||''); const gap=Math.round((S.tA-(S.tL+S.tE))*100)/100; if(Math.round(gap)){ /* محمد 2026-11-26 18:11 «شيل الايرادات الاخري ال انت حطيتها وشيل قصادها في الجوية والوطنية… شيلهم»: الفرق بيتخصم من بند الجوية والوطنية بدل سطر إيرادات أخرى — الربح = لينا − علينا. عرض بس */
         const nagi=natKr;
         if(nagi){ otherLines.push({ num:num(), label:(gap>0?'(+) ':'')+'فروق تسوية' /* v1376 محمد «الاسم الأدق محاسبياً» */, value:-gap, keepInc:true }); } else { const nl=operatingLines.find(l=>l.label==='رسوم وتراخيص المحجر جوية ووطنية');
@@ -6703,6 +6703,11 @@ function deleteTaxRow(idx){
     renderPL();
 }
 
+/* v1377 محمد «اعدلها بنفسي»: سلف الحاج ناجي اللي اتضافت بعد مراجعته (أول مرة 1,020,904) — رقم في db.nagiExtra بيتعدل من زرار جنب السطر في قائمة الدخل. «فروق تسوية» بتتحرك لوحدها والميزانية متزنة */
+function nagiExtra(){ const v=db && db.nagiExtra; return (v===undefined || v===null || v==='') ? 1020904 : (Number(v)||0); }
+function editNagiExtra(){ const cur=nagiExtra(); const t=prompt('سلف الحاج ناجي اللي اتضافت (الرقم الحالي '+cur.toLocaleString('en-US')+')\nاكتب الرقم الجديد (صفر = مفيش):', String(cur)); if(t===null) return;
+    const v=Number(String(t).replace(/[,\s٬]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))); if(!isFinite(v) || v<0){ alert('الرقم مش مظبوط'); return; }
+    db.nagiExtra=v; try{ logAudit('update','سلف الحاج ناجي (قائمة الدخل)', cur+' → '+v, {nagiExtra:cur}, {nagiExtra:v}); }catch(e){} scheduleSave(); try{ renderPL(); }catch(e){} try{ renderAll(); }catch(e){} }
 function renderPL(){
     try{ const sg=document.getElementById('pl-sig'); if(sg && !sg.innerHTML) sg.innerHTML=SIG_ACC; }catch(e){}
     return renderPLInner();
@@ -6746,7 +6751,7 @@ function renderPLInner(){
         /* محمد 2026-11-13: سطر «إيرادات أخرى» ما يظهرش في قائمة الدخل (عرض بس — الربح والمركز المالي زي ما هم) */
         /* عرض: الإيراد يظهر موجب بعلامة (+) والمصروف بعلامة (−)، والصافي = إيرادات − مصروفات (محمد 2026-11-13) */
         /* محمد 2026-11-26 «احذفهم بس»: سطور إيرادات أخرى ما تظهرش في قائمة الدخل (عرض بس) — صافي الربح والمركز المالي زي ما هم */
-        html += r.otherLines.filter(l=>!plHideOtherInc(l)).map(l=>itemRow(l.num, l.value<0 ? l.label : '(−) '+l.label, Math.abs(l.value))).join('');
+        html += r.otherLines.filter(l=>!plHideOtherInc(l)).map(l=>{ let h=itemRow(l.num, l.value<0 ? l.label : '(−) '+l.label, Math.abs(l.value)); if(l.nagiEdit) h=h.replace('</td><td class="px-3 py-1.5 text-left', ` <button type="button" onclick="editNagiExtra()" class="no-print" style="margin-right:8px;font-size:14px;font-weight:700;background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;border-radius:8px;padding:2px 10px">✏️ تعديل السلفة (${fmt(nagiExtra())})</button></td><td class="px-3 py-1.5 text-left`); return h; }).join('');
         html += totalRow('صافي الإيرادات والمصروفات الأخرى', -r.otherTotal, 'bg-purple-50 text-purple-800');
     }
 
