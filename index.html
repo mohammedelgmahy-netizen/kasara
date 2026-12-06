@@ -1351,7 +1351,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                         <select id="pay-supplier" required onchange="showPaymentSupplierBalance()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></select>
                     </div>
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">خصم (اختياري)</label><input id="pay-discount" type="number" step="any" min="0" placeholder="0" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
-                    <div><label class="block text-xs font-bold text-slate-600 mb-1">المبلغ المدفوع</label><input id="pay-amount" type="number" step="any" placeholder="سيبه فاضي لو خصم بس" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
+                    <div><label class="block text-xs font-bold text-slate-600 mb-1">المبلغ المدفوع</label><input id="pay-amount" type="number" step="any" required class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                     <div class="hidden"><label class="block text-xs font-bold text-slate-600 mb-1">المشروع (اختياري)</label><select id="pay-project" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></select></div>
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label><input id="pay-date" type="date" required class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">الحساب</label><select id="pay-account" onchange="const s=document.getElementById('pay-src'); if(s){ s.value=this.value===SARI_ACC?'sari':'cash'; delete s.dataset.touched; }" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></select></div>
@@ -4048,6 +4048,8 @@ window.onload = async function(){
     { const t=setInterval(async()=>{ if(db && db.imports && db.imports.wages1126){ clearInterval(t); return; } try{ await addWages1126Once(); }catch(e){} }, 15000); }
     try{ await addQuarry1126Once(); }catch(e){ console.warn('quarry1126', e); }
     try{ await addNatFee1126Once(); }catch(e){ console.warn('natfee1126', e); }
+    try{ await addAbuDahabDisc1206Once(); }catch(e){ console.warn('abudahab1206', e); }
+    { const t=setInterval(async()=>{ if(db && db.imports && db.imports.abudahab1206){ clearInterval(t); return; } try{ await addAbuDahabDisc1206Once(); }catch(e){} }, 15000); }
     { const t=setInterval(async()=>{ if(db && db.imports && db.imports.natfee1126){ clearInterval(t); return; } try{ await addNatFee1126Once(); }catch(e){} }, 15000); }
     { const t=setInterval(async()=>{ if(db && db.imports && db.imports.quarry1126){ clearInterval(t); return; } try{ await addQuarry1126Once(); }catch(e){} }, 15000); }
     try{ await addGhafra1125bOnce(); }catch(e){ console.warn('ghafra1125b', e); }
@@ -4220,6 +4222,23 @@ async function addWages1126Once(){
     scheduleSave(); try{ renderAll(); }catch(e){}
 }
 /* محمد 2026-11-26 «بند وطنية يخصم مبلغ بنفس القيمة يوم 11/11»: مصروف «رسوم وتراخيص المحجر جوية ووطنية» 3,283,085 يوم 11/11 من المعلق قصاد إيراد سلف الحاج ناجي — المعلق والربح زي ما كانوا قبل الإيراد. ولا حركة موجودة بتتمسح أو تتعدل */
+/* v1369 محمد 2026-12-06 «اعمل انت الخصم ده من عندك»: خصم مكتسب من أبو الدهب (كود 3010) = رصيده الحالي → رصيده صفر.
+   نفس شكل الخصم القديم (فاتورة بالسالب item «خصم» discount:true): بينزل رصيد المورد والمشتريات بس — مفيش أي حركة في المعلق ولا الدرج. مرة واحدة بس (id ثابت) + نسخة احتياطية قبلها */
+async function addAbuDahabDisc1206Once(){
+    if(!db || (db.imports&&db.imports.abudahab1206)) return;
+    if(!Array.isArray(db.procurements) || !(db.dailyLog||[]).length || !(db.suppliers||[]).length) return;
+    const ID='1795800000001206-d'; if(db.procurements.some(x=>x && String(x.id)===ID)){ if(!db.imports) db.imports={}; db.imports.abudahab1206=true; return; }
+    const sup=(db.suppliers||[]).find(x=>Number(x.code)===3010 && /الدهب/.test(x.name||'')) || (()=>{ const L=(db.suppliers||[]).filter(x=>/الدهب/.test(x.name||'')); return L.length===1?L[0]:null; })();
+    if(!sup) return;
+    const bal=Math.round(supBalAt(sup.name, todayISO())*100)/100;
+    if(!(bal>0) || bal>200000) return; /* أمان: لو الرقم غريب ما يتسجلش */
+    try{ if(SUPABASE_URL && __cloudOK) sbFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=key`, {method:'POST', headers:sbHeaders({'Prefer':'resolution=ignore-duplicates,return=minimal'}), body: JSON.stringify({key:'kasara-manual::'+STORAGE_KEY+'::2026-12-06-before-abudahab-disc', value:JSON.stringify(db), updated_at:new Date().toISOString()})}).catch(()=>{}); }catch(e){}
+    const pr={id:ID, _at:new Date().toISOString(), _by:'المدير', supplier:sup.name, item:'خصم', qty:1, unit:'', price:-bal, project:null, date:'2026-12-06', notes:'خصم مكتسب لتصفير الرصيد (بأمر محمد)', discount:true};
+    db.procurements.push(pr); logAudit('create','خصم مورد (بأمر محمد)', `${sup.name} - ${fmt(bal)}`, null, Object.assign({},pr));
+    if(!db.imports) db.imports={}; db.imports.abudahab1206=true; db.imports.abudahab1206amt=bal;
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }catch(e){}
+    scheduleSave(); try{ renderAll(); }catch(e){}
+}
 async function addNatFee1126Once(){
     if(!db || (db.imports&&db.imports.natfee1126)) return;
     if(!Array.isArray(db.expensesData) || !(db.dailyLog||[]).length) return;
@@ -6526,9 +6545,7 @@ function computePL(projectFilter, dateFrom, dateTo){
     if(openStock) directLines.push({ num:num(), label:'مخزون أول المدة', value:Math.round(openStock*100)/100 });
     { const retCost=db.procurements.filter(p=>p.ret && match(p)).reduce((s,p)=>s+(p.qty*p.price),0); /* مرتجع مشتريات سطر لوحده (بالسالب) — نفس المجموع */
       const waterProc=db.procurements.filter(p=>_isWater(p.supplier) && match(p)).reduce((s,p)=>s+(p.ret?-1:1)*(p.qty*p.price),0);
-      const discCost=db.procurements.filter(p=>p.discount && match(p) && !_isWater(p.supplier)).reduce((s,p)=>s+(p.qty*p.price),0); /* v1368 خصم مكتسب من الموردين سطر لوحده — نفس المجموع (محمد 2026-12-06) */
-      directLines.push({ num:num(), label:'مشتريات سولار وأصناف', value:materialsCost-retCost-waterProc-discCost });
-      if(discCost) directLines.push({ num:num(), label:'ناقص: خصم مكتسب من الموردين', value:discCost });
+      directLines.push({ num:num(), label:'مشتريات سولار وأصناف', value:materialsCost-retCost-waterProc });
       if(retCost) directLines.push({ num:num(), label:'ناقص: مرتجع مشتريات', value:retCost }); }
     /* الفواتير القديمة من الرصيد الافتتاحي بتتحسب مشتريات في قائمة الدخل (محمد 2026-11-10: «اعتبرها مشتريات جديدة») */
     { const oldInv=(db.suppliers||[]).filter(x=>x.openDate && matchDate({date:x.openDate}) && !_isWater(x.name)).reduce((a,x)=>a+(Number(x.openTotal)||0),0);
@@ -9577,7 +9594,7 @@ function renderSupplierStmt(){
     if(name==='__ALL__'){ if(tblWrap) tblWrap.style.display='none'; renderAllSuppliersStmt(from, to); return; }
     if(tblWrap) tblWrap.style.display='';
     const ev = []; const {ob:sOB, od:sOD} = supOpen(name); const after = d => !sOD || (d||'')>=sOD;
-    (db.procurements||[]).filter(p=>p.supplier===name && after(p.date)).forEach(p=>{ if(p.discount){ ev.push({date:p.date, id:p.id, desc:'خصم مكتسب'+(p.notes?' — '+p.notes:''), debit:0, credit:Math.round(-(Number(p.qty)||0)*(Number(p.price)||0)), disc:true}); return; } if(p.ret){ ev.push({date:p.date, id:p.id, desc:`مرتجع: ${p.item}${p.invoiceNumber?' — '+p.invoiceNumber:''}${p.notes?' — '+p.notes:''}`, qty:-(Number(p.qty)||0), unit:p.unit, price:p.price, debit:0, credit:Math.round(-(Number(p.qty)||0)*(Number(p.price)||0)), ret:true}); return; } ev.push({date:p.date, id:p.id, desc:`${p.item}${p.invoiceNumber?' — '+p.invoiceNumber:''}${p.notes?' — '+p.notes:''}`, qty:p.qty, unit:p.unit, price:p.price, debit:Math.round((Number(p.qty)||0)*(Number(p.price)||0)), credit:0, item:p.item}); });
+    (db.procurements||[]).filter(p=>p.supplier===name && after(p.date)).forEach(p=>{ if(p.ret){ ev.push({date:p.date, id:p.id, desc:`مرتجع: ${p.item}${p.invoiceNumber?' — '+p.invoiceNumber:''}${p.notes?' — '+p.notes:''}`, qty:-(Number(p.qty)||0), unit:p.unit, price:p.price, debit:0, credit:Math.round(-(Number(p.qty)||0)*(Number(p.price)||0)), ret:true}); return; } ev.push({date:p.date, id:p.id, desc:`${p.item}${p.invoiceNumber?' — '+p.invoiceNumber:''}${p.notes?' — '+p.notes:''}`, qty:p.qty, unit:p.unit, price:p.price, debit:Math.round((Number(p.qty)||0)*(Number(p.price)||0)), credit:0, item:p.item}); });
     (db.payments||[]).filter(p=>p.supplier===name && after(p.date)).forEach(p=>{ if(p.retRefund){ const rr=(db.procurements||[]).find(x=>x.ret && x.groupId===p.procGroupId); ev.push({date:p.date, id:(rr?rr.id:p.id)+0.6, desc:p.notes||'فلوس مرتجع', debit:Math.round(-(Number(p.amount)||0)), credit:0, refund:true}); return; } ev.push({date:p.date, id:p.id+0.5, desc:p.notes||'دفعة', debit:0, credit:Math.round(Number(p.amount)||0)}); });
     ev.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.id-b.id));
     const _ss=(db.suppliers||[]).find(x=>x.name===name)||{}, sOT=Number(_ss.openTotal)||0, sOP=Number(_ss.openPaid)||0;
@@ -9586,12 +9603,11 @@ function renderSupplierStmt(){
     let bal = 0, opening = 0; const rows = [];
     ev.forEach(e=>{ bal += e.debit - e.credit; if(from && (e.date||'')<from){ opening = bal; return; } if(to && (e.date||'')>to) return; rows.push({...e, bal}); });
     const tD = rows.reduce((s,r)=>s+r.debit,0), tC = rows.reduce((s,r)=>s+r.credit,0), closing = opening + tD - tC;
-    const tDisc = rows.filter(r=>r.disc).reduce((s,r)=>s+r.credit,0), tRet = rows.filter(r=>r.ret).reduce((s,r)=>s+r.credit,0), tRef = rows.filter(r=>r.refund).reduce((s,r)=>s+r.debit,0); /* مرتجع مشتريات (محمد 2026-11-20): كارت لوحده لو فيه مرتجع — نفس الباقي */
+    const tRet = rows.filter(r=>r.ret).reduce((s,r)=>s+r.credit,0), tRef = rows.filter(r=>r.refund).reduce((s,r)=>s+r.debit,0); /* مرتجع مشتريات (محمد 2026-11-20): كارت لوحده لو فيه مرتجع — نفس الباقي */
     g('ss-summary').innerHTML = `<div class="bg-slate-50 rounded p-2"><div class="text-[11px] font-bold text-slate-600">رصيد أول المدة</div><div class="font-bold">${fmt(opening)}</div></div>
         <div class="bg-amber-50 rounded p-2"><div class="text-[11px] font-bold text-amber-700">مشتريات</div><div class="font-bold">${fmt(tD-tRef)}</div></div>${tRet?`
         <div class="bg-rose-50 rounded p-2"><div class="text-[11px] font-bold text-rose-700">مرتجع</div><div class="font-bold">${fmt(tRet)}</div></div>`:''}
-        <div class="bg-emerald-50 rounded p-2"><div class="text-[11px] font-bold text-emerald-700">مدفوع</div><div class="font-bold">${fmt(tC-tRet-tDisc)}</div></div>${tDisc?`
-        <div class="bg-violet-50 rounded p-2"><div class="text-[11px] font-bold text-violet-700">خصم مكتسب</div><div class="font-bold">${fmt(tDisc)}</div></div>`:''}${tRef?`
+        <div class="bg-emerald-50 rounded p-2"><div class="text-[11px] font-bold text-emerald-700">مدفوع</div><div class="font-bold">${fmt(tC-tRet)}</div></div>${tRef?`
         <div class="bg-sky-50 rounded p-2"><div class="text-[11px] font-bold text-sky-700">فلوس مرتجع رجعت لنا</div><div class="font-bold">${fmt(tRef)}</div></div>`:''}
         <div class="bg-rose-50 rounded p-2 border border-rose-200"><div class="text-[11px] font-bold text-rose-700">الباقي له</div><div class="font-bold text-lg">${fmt(closing)}</div></div>`;
     tb.innerHTML = rows.slice().reverse().map(r=>`<tr class="border-b border-slate-50"><td class="p-2 text-xs text-slate-500">${dmy(r.date)}</td><td class="p-2">${esc(r.desc)}</td>
