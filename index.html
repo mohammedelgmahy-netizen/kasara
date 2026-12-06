@@ -3911,7 +3911,7 @@ function accShort(n){ n=n||((db.accounts&&db.accounts[0]&&db.accounts[0].name)||
 const QUARRY_CAT='شراء محجر', QUARRY_IDS=['1795000000300098']; /* v1286: محمد «احنا مش شيلنا موالي اصلاً… وخليناها شراء محجر ب 340000» — موالي محجر 40,000 جوه شراء محجر مش الغفرة */
 function expViewCat(x){ return (x && QUARRY_IDS.includes(String(x.id))) ? QUARRY_CAT : (x&&x.category); }
 function expCatsView(){ const L=(db.expenses||[]).filter(c=>c.name!=='إيراد'); if(!L.some(c=>c.name===QUARRY_CAT)) L.push({code:4099, name:QUARRY_CAT, plType:'operating', plBucket:'other_operating', nameType:'none', _virtual:true}); return L; }
-function catLabel(n){ return n==='مقاولين' ? 'أصحاب المعدات' : n==='معلق عماد ناجي' ? 'المعلق' : n; } // اسم العرض بس، البيانات زي ما هي
+/* v1370 */ function catLabel(n){ return n==='مقاولين' ? 'أصحاب المعدات' : n==='معلق عماد ناجي' ? 'المعلق' : /^\s*تشغيل\s+الكسار[ةه]\s*\(/.test(String(n||'')) ? 'تشغيل الكسارة وإعاشة' /* محمد 2026-12-06: «غيرها لـ تشغل الكسارة واعاشة من غير سولار» — اسم عرض بس (كود 4001)، البيانات زي ما هي */ : n; } // اسم العرض بس، البيانات زي ما هي
 /* محمد 2026-11-13: عملاء «اتشالوا من البرنامج» — إخفاء من القوايم بس، حركاتهم وأرصدتهم محسوبة زي ما هي */
 const HIDE_CLIENTS = new Set(['حاتم ماهر','عماد ناجى']); /* م\\اسامه شلبى رجع ظاهر 2026-11-14: محمد «عليه 55,200» */
 function clientHidden(n){ return HIDE_CLIENTS.has(String(n||'').trim()); }
@@ -6570,7 +6570,7 @@ function computePL(projectFilter, dateFrom, dateTo){
     const negIncOps = -(db.incomes||[]).filter(x=>matchDate(x) && _negIncToOps(x)).reduce((a,x)=>a+(Number(x.amount)||0),0);
     if(negIncOps){ const ck=crusherCatName(); if(!catGroups[ck]) catGroups[ck]={plType:'operating', plBucket:'other_operating', total:0}; catGroups[ck].total += negIncOps; }
     const operatingLines = Object.entries(catGroups).filter(([,v])=>v.plType==='operating')
-        .map(([k,v])=>({ num:num(), label:k, value:v.total + (_isWater(k) ? waterSup : 0) }));
+        .map(([k,v])=>({ num:num(), label:catLabel(k), value:v.total + (_isWater(k) ? waterSup : 0) }));
     if(waterSup && !Object.entries(catGroups).some(([k,v])=>v.plType==='operating' && _isWater(k))) operatingLines.push({ num:num(), label:'سيارة المياه', value:waterSup });
     /* مرتب عماد ناجي القديم (رصيد افتتاحي من التكويد) — القديم كله يعتبر جديد (محمد 2026-11-10) */
     /* كل موظف سطر لوحده، وعماد ناجي اسمه «عمولة عماد ناجي» (محمد 2026-11-11) */
