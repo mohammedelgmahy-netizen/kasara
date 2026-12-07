@@ -1725,7 +1725,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             <div class="bg-white rounded-xl border border-indigo-200 shadow-sm overflow-hidden">
                 <div class="p-4 border-b border-indigo-100 bg-indigo-50 flex flex-wrap items-center gap-2">
                     <h3 class="font-bold text-slate-900 ml-2" style="font-size:18px">🧾 كشف تفصيلي من أول يوم</h3>
-                    <select id="cdx-name" onchange="cdRender()" class="bg-white border border-indigo-200 rounded px-2 py-1 font-bold min-w-[12rem]" style="font-size:16px"></select><select id="cdx-view" onchange="cdRender()" class="bg-white border border-indigo-200 rounded px-2 py-1 font-bold min-w-[10rem]" style="font-size:16px"></select>
+                    <select id="cdx-name" onchange="cdRender()" class="bg-white border border-indigo-200 rounded px-2 py-1 font-bold min-w-[12rem]" style="font-size:16px"></select><select id="cdx-view" onchange="cdRender()" class="bg-white border border-indigo-200 rounded px-2 py-1 font-bold min-w-[10rem]" style="display:none;font-size:16px"></select>
                     <button type="button" onclick="cdShare()" style="background:#16a34a;color:#fff" class="px-3 py-1 rounded text-sm font-bold"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
                     
                     <button type="button" onclick="cdPrint()" class="bg-slate-800 text-white px-3 py-1 rounded text-sm font-bold">🖨️ طباعة</button>
@@ -13417,7 +13417,7 @@ function cdBuild(name){ const {rows, start}=cdRows(name); const MN=['يناير'
     /* v1398 محمد «عاوز اختار كل الشهور وانا برسل واتس»: كل الشهور + الإجمالي مرة واحدة */
     { const V=views.slice(); views.push({key:'every', label:'كل الشهور والإجمالي', screen:V.map(v=>v.screen).join('<div style="height:28px"></div>'), pages:[].concat(...V.map(v=>v.pages))}); }
     return {views}; }
-function cdView(name){ const V=cdBuild(name).views, vs=document.getElementById('cdx-view'); if(!vs) return V.find(v=>v.key==='all');
+function cdView(name){ const V=cdBuild(name).views, vs=document.getElementById('cdx-view'); return V.find(v=>v.key==='all'); /* v1399 محمد «سيب الكشف الاجمالي بس وشيل الشهري» */
     const pv=vs.value, opts=V.map(v=>`<option value="${v.key}">${v.label}</option>`).join(''); if(vs.dataset.n!==name || vs.options.length!==V.length){ vs.innerHTML=opts; vs.dataset.n=name; vs.value=V.some(v=>v.key===pv)?pv:'all'; }
     return V.find(v=>v.key===vs.value)||V.find(v=>v.key==='all'); }
 function cdRender(){ const sel=document.getElementById('cdx-name'), box=document.getElementById('cdx-body'); if(!sel||!box) return;
