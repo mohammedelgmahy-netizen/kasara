@@ -13366,7 +13366,8 @@ function cdBuild(name){ const {rows, start}=cdRows(name); const MN=['يناير'
     rows.forEach(r=>{ if(r.nw && !switched){ switched=true; if(start!==null && Math.abs(start-bal)>0.5){ const d=start-bal; push({date:r.date, desc:'فرق الحساب القديم المتكود', cr:d>0?d:0, db:d<0?-d:0}, '#fffbeb'); } }
         push(r, r.k==='pay'?'#fff5f5':''); });
     M.forEach(g=>{ g.sub=`<tr style="background:#ede4f7;font-weight:800"><td style="${B}" colspan="4">إجمالي ${g.m?MN[+g.m.slice(5,7)-1]+' '+g.m.slice(0,4):''}</td><td style="${B}">${n0(g.c)}</td><td style="${B}">${n0(g.d)}</td><td style="${B}white-space:nowrap">${bt(g.bal)}</td></tr>`; });
-    const first=rows.find(r=>r.date), last=rows.length?rows[rows.length-1]:null, period=first?('من '+dmy(first.date)+' حتى '+dmy(last.date)):'';
+    const first=rows.find(r=>r.date), last=rows.length?rows[rows.length-1]:null, period=(()=>{ /* v1389 محمد: الفترة من أول يوم فعلاً (أول أسبوع في الكراسة) لحد النهارده */ const ds=[]; if(first) ds.push(first.date); try{ (cwWeeks(name).weeks||[]).forEach(w=>{ if(w.old && w.from) ds.push(w.from); }); const ck=cwSheetFor(name, CD_PAYBOOK); if(ck && CD_PAYBOOK[ck][0]) ds.push(CD_PAYBOOK[ck][0][0]); }catch(e){}
+        const st=ds.filter(Boolean).sort()[0]; return st?('من '+dmy(st)+' حتى '+dmy(todayISO())):''; })();
     const TH=B+'background:#5b2a86;color:#fff;font-weight:800;';
     const head=`<tr><th style="${TH}">التاريخ</th><th style="${TH}">البيان</th><th style="${TH}">متر / كمية</th><th style="${TH}">السعر</th><th style="${TH}">ليه (شغل)</th><th style="${TH}">خده</th><th style="${TH}">الرصيد</th></tr>`;
     const card=(l,v,bg)=>`<td style="${B}background:${bg};font-size:22px;font-weight:800"><div style="font-size:15px">${l}</div>${v}</td>`;
