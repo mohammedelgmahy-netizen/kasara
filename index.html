@@ -1725,11 +1725,11 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             <div class="bg-white rounded-xl border border-indigo-200 shadow-sm overflow-hidden">
                 <div class="p-4 border-b border-indigo-100 bg-indigo-50 flex flex-wrap items-center gap-2">
                     <h3 class="font-bold text-slate-900 ml-2" style="font-size:18px">🧾 كشف تفصيلي من أول يوم</h3>
-                    <select id="cd-name" onchange="cdRender()" class="bg-white border border-indigo-200 rounded px-2 py-1 font-bold min-w-[12rem]" style="font-size:16px"></select>
-                    <button type="button" onclick="shareCard('cd-body','كشف تفصيلي '+(document.getElementById('cd-name').value||''))" style="background:#16a34a;color:#fff" class="px-3 py-1 rounded text-sm font-bold"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
-                    <button type="button" onclick="printHtml(document.getElementById('cd-body').innerHTML)" class="bg-slate-800 text-white px-3 py-1 rounded text-sm font-bold">🖨️ طباعة</button>
+                    <select id="cdx-name" onchange="cdRender()" class="bg-white border border-indigo-200 rounded px-2 py-1 font-bold min-w-[12rem]" style="font-size:16px"></select>
+                    <button type="button" onclick="cdShare()" style="background:#16a34a;color:#fff" class="px-3 py-1 rounded text-sm font-bold"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
+                    <button type="button" onclick="cdPrint()" class="bg-slate-800 text-white px-3 py-1 rounded text-sm font-bold">🖨️ طباعة</button>
                 </div>
-                <div id="cd-body" class="p-3" style="overflow-x:auto;background:#fff"></div>
+                <div id="cdx-body" class="p-3" style="overflow-x:auto;background:#fff"></div>
             </div>
             </div><!-- /sub-extracts-detail -->
             <div id="sub-extracts-log" class="subpage">
@@ -13311,31 +13311,40 @@ function cdRows(name){ const c=ctrOf(name)||{}, out=[]; const oT=Number(c.openTo
     R.forEach(r=>{ let what, q='', p='';
         if(r.day){ what=`سن من الكسارة (${nfmt(r.n)} بون)`; q=cdQ(r.sin)+' متر'; p=r.price?nfmt(r.price):''; }
         else if(r.item){ what=r.item; q=r.rq!==undefined ? cdQ(r.rq)+' '+((r.qtyTxt||'').split(' ').slice(1).join(' ')) : (r.qtyTxt||''); p=r.rp?cdQ(r.rp):(r.price?nfmt(r.price):''); } /* v1380 السولار كمان من غير تقريب */
-        else { what=(r.desc||'').replace(/— [\d٠-٩٬٫,.]+ متر/, ()=>'— '+cdQ(r.sin)+' متر'); if(r.sin) q=cdQ(r.sin)+' متر'; else if(r.xqty) q=cdQ(r.xqty); if(r.xprice) p=nfmt(r.xprice); }
+        else { what=(r.xk==='extra' && r.xlbl) ? r.xlbl : (r.desc||'').replace(/^عهدة — عهدة/,'عهدة'); if(r.sin) q=cdQ(r.sin)+' متر'; else if(r.xqty) q=cdQ(r.xqty); if(r.xprice) p=nfmt(r.xprice); }
         out.push({date:r.date||'', desc:what, q, p, cr:r.credit||0, db:r.debit||0, k:(r.debit&&!r.credit)?'pay':'', nw:true}); });
     return {rows:out, start, hasOpen}; }
-function cdRender(){ const sel=document.getElementById('cd-name'), box=document.getElementById('cd-body'); if(!sel||!box) return;
+/* v1385: محمد «بذمتك ده شكل؟ خليها صفحتين او ٣» — الواتساب والطباعة صفحات عريضة بخط كبير، كل صفحة فيها شهور كاملة. + الـ id اتغير لـ cdx- (cd-body كان واخد id صفحة يومية الخزينة) */
+function cdBuild(name){ const {rows, start}=cdRows(name); const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    const B='border:1.5px solid #000;padding:8px 9px;text-align:center;font-weight:700;color:#000;', n0=v=>v?nfmt(Math.round(v)):'', bt=v=>nfmt(Math.abs(Math.round(v)))+(Math.round(v)<0?' عليه':Math.round(v)>0?' ليه':'');
+    const dm=d=>d?(+d.slice(8,10))+'/'+(+d.slice(5,7))+'/'+d.slice(2,4):'';
+    const short=t=>String(t||'').replace(/(\d{2})\/(\d{2})\/\d{4}/g,(m,a,b)=>(+a)+'/'+(+b)).replace(/\s*—\s*[\d٠-٩٬٫,.]+ متر/,'').replace(/→/g,'–');
+    const M=[]; let cur=null, bal=0, tc=0, td=0, switched=false;
+    const line=(r,b,bg)=>`<tr${bg?` style="background:${bg}"`:''}><td style="${B}white-space:nowrap">${dm(r.date)}</td><td style="${B}text-align:right">${esc(short(r.desc))}</td><td style="${B}white-space:nowrap">${r.q||''}</td><td style="${B}">${r.p||''}</td><td style="${B}">${n0(r.cr)}</td><td style="${B}">${n0(r.db)}</td><td style="${B}white-space:nowrap${Math.round(b)<0?';color:#b91c1c':''}">${bt(b)}</td></tr>`;
+    const push=(r,bg)=>{ const m=(r.date||'').slice(0,7)||(cur?cur.m:''); if(!cur || cur.m!==m){ cur={m, rows:[], c:0, d:0}; M.push(cur); } bal+=r.cr-r.db; cur.c+=r.cr; cur.d+=r.db; tc+=r.cr; td+=r.db; cur.rows.push(line(r,bal,bg)); cur.bal=bal; };
+    rows.forEach(r=>{ if(r.nw && !switched){ switched=true; if(start!==null && Math.abs(start-bal)>0.5){ const d=start-bal; push({date:r.date, desc:'فرق الحساب القديم المتكود', cr:d>0?d:0, db:d<0?-d:0}, '#fffbeb'); } }
+        push(r, r.k==='pay'?'#fff5f5':''); });
+    M.forEach(g=>{ g.sub=`<tr style="background:#ede4f7;font-weight:800"><td style="${B}" colspan="4">إجمالي ${g.m?MN[+g.m.slice(5,7)-1]+' '+g.m.slice(0,4):''}</td><td style="${B}">${n0(g.c)}</td><td style="${B}">${n0(g.d)}</td><td style="${B}white-space:nowrap">${bt(g.bal)}</td></tr>`; });
+    const first=rows.find(r=>r.date), last=rows.length?rows[rows.length-1]:null, period=first?('من '+dmy(first.date)+' حتى '+dmy(last.date)):'';
+    const TH=B+'background:#5b2a86;color:#fff;font-weight:800;';
+    const head=`<tr><th style="${TH}">التاريخ</th><th style="${TH}">البيان</th><th style="${TH}">متر / كمية</th><th style="${TH}">السعر</th><th style="${TH}">ليه (شغل)</th><th style="${TH}">خده</th><th style="${TH}">الرصيد</th></tr>`;
+    const card=(l,v,bg)=>`<td style="${B}background:${bg};font-size:22px;font-weight:800"><div style="font-size:15px">${l}</div>${v}</td>`;
+    const cards=`<table style="width:100%;border-collapse:collapse;margin:6px 0 10px"><tr>${card('شغله كله',nfmt(Math.round(tc)),'#ecfdf5')}${card('خد كله',nfmt(Math.round(td)),'#fef2f2')}${card('الرصيد',bt(bal),'#fef9c3')}</tr></table>`;
+    const tot=`<tr style="background:#fde68a;font-weight:800;font-size:1.1em"><td style="${B}" colspan="4">الإجمالي من أول يوم</td><td style="${B}">${n0(tc)}</td><td style="${B}">${n0(td)}</td><td style="${B}white-space:nowrap">${bt(bal)}</td></tr>`;
+    const note=`<div style="margin-top:8px;font-size:15px;color:#000;font-weight:800">قبل الحساب المتكود: «المبلغ الواصل» = المكتوب في الكراسة للأسبوع كله (عهد وسولار وزيوت). الشهر بتاريخ الحركة.</div>`;
+    const page=(gs,i,n,fs)=>`<div class="rep-sec" style="direction:rtl;color:#000">${repHeadTxt('كشف تفصيلي من أول يوم — '+esc(name)+(n>1?` — صفحة ${i+1} من ${n}`:''), period)}${i===0?cards:''}
+      <table style="width:100%;border-collapse:collapse;font-size:${fs}px">${head}${gs.map(g=>g.rows.join('')+g.sub).join('')||`<tr><td style="${B}" colspan="7">مفيش حركات</td></tr>`}${i===n-1?tot:''}</table>${i===n-1?note:''}${SIG_LINE}</div>`;
+    /* تقسيم الصفحات على الشهور: كل صفحة حوالي 30 سطر، والشهر ما يتقسمش */
+    const total=M.reduce((a,g)=>a+g.rows.length+1,0), n=Math.max(1,Math.ceil(total/27)), per=Math.ceil(total/n), P=[]; let pg=[], cnt=0;
+    M.forEach(g=>{ const k=g.rows.length+1; if(pg.length && cnt+k>per+6){ P.push(pg); pg=[]; cnt=0; } pg.push(g); cnt+=k; }); if(pg.length||!P.length) P.push(pg);
+    return {screen:page(M,0,1,18), pages:P.map((gs,i)=>page(gs,i,P.length,20))}; }
+function cdRender(){ const sel=document.getElementById('cdx-name'), box=document.getElementById('cdx-body'); if(!sel||!box) return;
     const pv=sel.value, L=(db.contractors||[]).filter(c=>!isCrusherCtr(c.name)).slice().sort((a,b)=>(!!a.done-!!b.done)||a.name.localeCompare(b.name,'ar'));
     sel.innerHTML=L.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}${c.done?' (خلص)':''}</option>`).join(''); if(L.some(c=>c.name===pv)) sel.value=pv;
-    const name=sel.value; if(!name){ box.innerHTML=''; return; }
-    const {rows, start}=cdRows(name); const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-    const B='border:1.5px solid #000;padding:8px 9px;text-align:center;font-weight:700;color:#000;' /* v1382 محمد «غمق الخط شوية» */, TH=B+'background:#5b2a86;color:#fff;font-weight:800;', n0=v=>v?nfmt(Math.round(v)):'', bt=v=>nfmt(Math.abs(Math.round(v)))+(Math.round(v)<0?' عليه':Math.round(v)>0?' ليه':'');
-    let bal=0, cur='', mc=0, md=0, tc=0, td=0, h='', switched=false;
-    const sub=()=>{ h+=`<tr style="background:#ede4f7;font-weight:800"><td style="${B}" colspan="4">إجمالي ${MN[+cur.slice(5,7)-1]} ${cur.slice(0,4)}</td><td style="${B}">${n0(mc)}</td><td style="${B}">${n0(md)}</td><td style="${B}white-space:nowrap">${bt(bal)}</td></tr>`; };
-    rows.forEach(r=>{ if(r.nw && !switched){ switched=true; if(start!==null && Math.abs(start-bal)>0.5){ /* الحساب القديم المتكود هو اللي بيبدأ منه كشفه */ const d=start-bal; const m=(r.date||'').slice(0,7); if(cur && m!==cur){ sub(); mc=md=0; } cur=m||cur; bal=start; mc+=d>0?d:0; md+=d<0?-d:0; tc+=d>0?d:0; td+=d<0?-d:0;
-            h+=`<tr style="background:#fffbeb"><td style="${B}white-space:nowrap">${r.date?dmy(r.date):''}</td><td style="${B}text-align:right">فرق الحساب القديم المتكود</td><td style="${B}"></td><td style="${B}"></td><td style="${B}">${d>0?n0(d):''}</td><td style="${B}">${d<0?n0(-d):''}</td><td style="${B}white-space:nowrap">${bt(bal)}</td></tr>`; } }
-        const m=(r.date||'').slice(0,7); if(cur && m!==cur){ sub(); mc=md=0; } cur=m;
-        bal+=r.cr-r.db; mc+=r.cr; md+=r.db; tc+=r.cr; td+=r.db;
-        h+=`<tr${r.k==='pay'?' style="background:#fff5f5"':''}><td style="${B}white-space:nowrap">${r.date?dmy(r.date):''}</td><td style="${B}text-align:right">${esc(r.desc)}</td><td style="${B}white-space:nowrap">${r.q}</td><td style="${B}">${r.p}</td><td style="${B}">${n0(r.cr)}</td><td style="${B}">${n0(r.db)}</td><td style="${B}white-space:nowrap;font-weight:700${Math.round(bal)<0?';color:#b91c1c':''}">${bt(bal)}</td></tr>`; });
-    if(rows.length) sub();
-    const first=rows.find(r=>r.date), last=rows.length?rows[rows.length-1]:null;
-    const card=(l,v,bg)=>`<td style="${B}background:${bg};font-size:20px;font-weight:800"><div style="font-size:14px;color:#334155">${l}</div>${v}</td>`;
-    box.innerHTML=`<div class="rep-sec" style="direction:rtl;color:#111">${repHeadTxt('كشف تفصيلي من أول يوم — '+esc(name), first?('من '+dmy(first.date)+' حتى '+dmy(last.date)):'')}
-      <table style="width:100%;border-collapse:collapse;margin:6px 0 10px"><tr>${card('شغله كله',nfmt(Math.round(tc)),'#ecfdf5')}${card('خد كله',nfmt(Math.round(td)),'#fef2f2')}${card('الرصيد',bt(bal),'#fef9c3')}</tr></table>
-      <table style="width:100%;border-collapse:collapse;font-size:18px"><tr><th style="${TH}">التاريخ</th><th style="${TH}">البيان</th><th style="${TH}">متر / كمية</th><th style="${TH}">السعر</th><th style="${TH}">ليه (شغل)</th><th style="${TH}">خده</th><th style="${TH}">الرصيد</th></tr>
-      ${h||`<tr><td style="${B}color:#888" colspan="7">مفيش حركات</td></tr>`}
-      <tr style="background:#fde68a;font-weight:800;font-size:19px"><td style="${B}" colspan="4">الإجمالي من أول يوم</td><td style="${B}">${n0(tc)}</td><td style="${B}">${n0(td)}</td><td style="${B}white-space:nowrap">${bt(bal)}</td></tr></table>
-      <div class="no-print" style="margin-top:8px;font-size:14px;color:#000;font-weight:800">قبل الحساب المتكود: «المبلغ الواصل» = المكتوب في الكراسة للأسبوع كله (عهد وسولار وزيوت). الشهر بتاريخ الحركة.</div>${SIG_LINE}</div>`; }
+    const name=sel.value; if(!name){ box.innerHTML=''; return; } box.innerHTML=cdBuild(name).screen; }
+function cdShare(){ const name=document.getElementById('cdx-name')?.value; if(!name) return; const P=cdBuild(name).pages;
+    shareImagesModal('كشف تفصيلي '+name, htmlToFiles(P.map((h,i)=>['كشف-تفصيلي-'+name+(P.length>1?'-'+(i+1):''), `<div style="width:1000px">${h}</div>`]))); }
+function cdPrint(){ const name=document.getElementById('cdx-name')?.value; if(!name) return; printHtml(cdBuild(name).pages.join('<div style="page-break-after:always;break-after:page"></div>')); }
 /* ---------- مستخلص مقاول ---------- */
 function extractableCtrs(){ return (db.contractors||[]).filter(c=>!ctrIsAuto(c) && !c.done && !isCrusherCtr(c.name)); } // اللي خلص شغله مبيظهرش في المستخلصات (محمد 2026-11-10)
 function renderCtrExtracts(){
