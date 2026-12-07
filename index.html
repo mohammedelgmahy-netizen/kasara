@@ -13305,7 +13305,7 @@ function cdRows(name){ const c=ctrOf(name)||{}, out=[]; const oT=Number(c.openTo
             if(s.extra){ add(d,'أعمال إضافية','','',s.extra,0); sum+=Number(s.extra)||0; }
             (s.other||[]).forEach(o=>{ add(d,String(o[0]),'','',o[1],0); sum+=Number(o[1])||0; });
             const diff=Math.round(((w.work||0)-sum)*100)/100; if(Math.abs(diff)>0.5) add(d,'فرق في الكراسة','','',diff>0?diff:0,diff<0?-diff:0);
-            if(w.paid) add(d,'اللي خده في الأسبوع (من الكراسة)','','',0,w.paid,'pay'); }); }
+            if(w.paid) add(d,'عهدة أسبوع' /* v1381 محمد «اسمعها عهدة اسبوع» */,'','',0,w.paid,'pay'); }); }
     let start=null; if(hasOpen){ start=(oT||oP)?oT-oP:ob; }
     const R=contractorStmtRows(name).rows.filter(r=>!(r.ord<0));
     R.forEach(r=>{ let what, q='', p='';
@@ -13335,7 +13335,7 @@ function cdRender(){ const sel=document.getElementById('cd-name'), box=document.
       <table style="width:100%;border-collapse:collapse;font-size:17px"><tr><th style="${TH}">التاريخ</th><th style="${TH}">البيان</th><th style="${TH}">متر / كمية</th><th style="${TH}">السعر</th><th style="${TH}">ليه (شغل)</th><th style="${TH}">خده</th><th style="${TH}">الرصيد</th></tr>
       ${h||`<tr><td style="${B}color:#888" colspan="7">مفيش حركات</td></tr>`}
       <tr style="background:#fde68a;font-weight:800;font-size:19px"><td style="${B}" colspan="4">الإجمالي من أول يوم</td><td style="${B}">${n0(tc)}</td><td style="${B}">${n0(td)}</td><td style="${B}white-space:nowrap">${bt(bal)}</td></tr></table>
-      <div class="no-print" style="margin-top:8px;font-size:13px;color:#475569;font-weight:700">قبل الحساب المتكود: اللي خده مكتوب في الكراسة مجموع كل أسبوع مرة واحدة. الشهر بتاريخ الحركة.</div>${SIG_LINE}</div>`; }
+      <div class="no-print" style="margin-top:8px;font-size:13px;color:#475569;font-weight:700">قبل الحساب المتكود: «عهدة أسبوع» = المبلغ الواصل المكتوب في الكراسة للأسبوع كله. الشهر بتاريخ الحركة.</div>${SIG_LINE}</div>`; }
 /* ---------- مستخلص مقاول ---------- */
 function extractableCtrs(){ return (db.contractors||[]).filter(c=>!ctrIsAuto(c) && !c.done && !isCrusherCtr(c.name)); } // اللي خلص شغله مبيظهرش في المستخلصات (محمد 2026-11-10)
 function renderCtrExtracts(){
