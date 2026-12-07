@@ -794,7 +794,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                         <div><label class="block text-xs font-bold text-slate-600 mb-1">رقم البون</label><div class="flex gap-1"><input id="dl-bon" type="text" inputmode="numeric" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm font-extrabold text-slate-800" title="الرقم بيتكتب لوحده، وتقدر تغيره بإيدك لأي رقم مش متسجل"><button type="button" id="dl-bon-manual" onclick="toggleManualBon()" title="رقم بون نسيته" class="shrink-0 bg-amber-100 border border-amber-300 text-amber-900 rounded-lg px-2 text-xs font-bold whitespace-nowrap">بون فات</button></div></div>
                         <div class="col-span-2"><label class="block text-xs font-bold text-slate-600 mb-1">اسم العميل</label><select id="dl-client" required onchange="dlClientPrice(); dlClientBal()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></select><div id="dl-client-bal" class="text-xs font-bold mt-1"></div></div>
                         <div><label class="block text-xs font-bold text-slate-600 mb-1">رقم الجرار</label><input id="dl-tractor" type="text" oninput="dlTractorFill()" autocomplete="off" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"><datalist id="dl-tractor-list"></datalist></div>
-                        <div><label class="block text-xs font-bold text-slate-600 mb-1">رقم المقطورة</label><input id="dl-trailer" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
+                        <div><label class="block text-xs font-bold text-slate-600 mb-1">رقم المقطورة</label><input id="dl-trailer" type="text" oninput="dlTrailerFill()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                         <div><label class="block text-xs font-bold text-slate-600 mb-1">التكعيب</label><input id="dl-cube" type="text" onfocus="this.dataset.prev=this.value" oninput="dlCubeChanged(this)" placeholder="بيتكتب لوحده لو الجرار متسجل" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                     </div>
                     <div id="dl-size-btns" class="flex flex-wrap items-center gap-2"></div>
@@ -10015,11 +10015,12 @@ function deleteProduction(id){
 function vehDupCheck(){
     const g=id=>document.getElementById(id), V=db.vehicles||[];
     const p=g('veh-plate').value.trim(), t=g('veh-trailer').value.trim();
-    const vp = p && V.find(v=>normPlate(v.plate)===normPlate(p));
+    const vp = p && V.find(v=>normPlate(v.plate)===normPlate(p) && normPlate(v.trailer||'')===normPlate(t)), vp2 = !vp && p && V.find(v=>normPlate(v.plate)===normPlate(p));
     const vt = t && V.find(v=>v.trailer && normPlate(v.trailer)===normPlate(t));
     const mp=g('veh-plate-msg'), mt=g('veh-trailer-msg');
     mp.className='text-xs font-bold mt-1 text-rose-700'; mt.className='text-xs font-bold mt-1 text-rose-700';
-    mp.textContent = vp ? `⚠️ متسجل قبل كده${vp.trailer?' — مقطورة '+vp.trailer:''}${vp.cube?' — '+vp.cube:''}` : '';
+    mp.textContent = vp ? `⚠️ متسجل قبل كده${vp.trailer?' — مقطورة '+vp.trailer:''}${vp.cube?' — '+vp.cube:''}` : vp2 ? `الجرار ده متسجل مع مقطورة ${vp2.trailer||'—'} — هيتسجل عربية تانية بالمقطورة الجديدة` : '';
+    if(vp2) mp.className='text-xs font-bold mt-1 text-amber-700';
     mt.textContent = vt ? `⚠️ المقطورة دي متسجلة مع جرار ${vt.plate}` : '';
 }
 function addVehicle(e){
@@ -10027,7 +10028,8 @@ function addVehicle(e){
     if(!db.vehicles) db.vehicles = [];
     const plate = document.getElementById('veh-plate').value.trim();
     if(!plate){ alert('أدخل رقم الجرار'); return; }
-    if(db.vehicles.some(v=>normPlate(v.plate)===normPlate(plate))){ alert('الجرار ده مسجل بالفعل'); return; }
+    { const tr0=normPlate(document.getElementById('veh-trailer').value); /* v1393 محمد «عربيتين الجرار نفس الرقم المقطورة هيا ال متغيرة»: الرفض بس لو الجرار والمقطورة الاتنين متسجلين */
+      if(db.vehicles.some(v=>normPlate(v.plate)===normPlate(plate) && normPlate(v.trailer||'')===tr0)){ alert('العربية دي (نفس الجرار ونفس المقطورة) متسجلة بالفعل'); return; } }
     db.vehicles.push({
         plate,
         kind: document.getElementById('veh-trailer').value.trim() ? 'trailer' : 'head',
@@ -10064,27 +10066,28 @@ function autoRegisterTractor(plate, trailer, cube){
 function vehKind(v){ return v ? (v.trailer ? 'trailer' : 'head') : null; }
 function editVehiclePlate(plate){
     if(isRO()) return;
-    const v = codedVehicle(plate); if(!v) return;
+    const v = vehRef(plate); if(!v) return; plate=v.plate; const same=(db.vehicles||[]).filter(x=>x!==v && normPlate(x.plate)===normPlate(v.plate)).length>0;
     const n = normPlate(prompt(`رقم الجرار الجديد بدل ${plate}:`, v.plate)||''); if(!n || n===normPlate(v.plate)) return;
-    if(codedVehicle(n)){ alert('الرقم ده متسجل لعربية تانية'); return; }
-    const L=(db.dailyLog||[]).filter(r=>normPlate(r.tractor)===normPlate(v.plate));
+    if((db.vehicles||[]).some(x=>x!==v && normPlate(x.plate)===n && normPlate(x.trailer||'')===normPlate(v.trailer||''))){ alert('الرقم ده متسجل لعربية تانية'); return; }
+    const L=(db.dailyLog||[]).filter(r=>normPlate(r.tractor)===normPlate(v.plate) && (!same || normPlate(r.trailer||'')===normPlate(v.trailer||'')));
     if(!confirm(`هيتغير الجرار ${v.plate} إلى ${n}${L.length?` وفي ${L.length} بون متسجل بيه هيتعدلوا كمان`:''}. تكمل؟`)) return;
     L.forEach(r=>{ r.tractor=n; });
-    (db.sales||[]).forEach(x=>{ if(normPlate(x.tractor)===normPlate(v.plate)) x.tractor=n; });
+    (db.sales||[]).forEach(x=>{ if(normPlate(x.tractor)===normPlate(v.plate) && (!same || normPlate(x.trailer||'')===normPlate(v.trailer||''))) x.tractor=n; });
     (db.expensesData||[]).forEach(x=>{ if(x.tipDeposit && x.desc && x.desc.includes('('+v.plate+')')) x.desc=x.desc.replace('('+v.plate+')','('+n+')'); });
     logAudit('update','رقم جرار', `${v.plate} → ${n}`); v.plate=n;
     scheduleSave(); renderVehicles(); try{ fillTractorList(); renderAll(); }catch(e){}
 }
 function editVehicleTrailer(plate){
-    const v = codedVehicle(plate); if(!v) return;
+    const v = vehRef(plate); if(!v) return; plate=v.plate;
     const n = prompt(`رقم المقطورة للجرار ${plate} (سيبه فاضي لو مفيش):`, v.trailer||''); if(n===null) return;
+    if((db.vehicles||[]).some(x=>x!==v && normPlate(x.plate)===normPlate(plate) && normPlate(x.trailer||'')===normPlate(n))){ alert('الجرار ده متسجل بالمقطورة دي في عربية تانية'); return; }
     v.trailer = n.trim(); v.kind = v.trailer ? 'trailer' : 'head';
     logAudit('update','مقطورة جرار', `${plate}: ${v.trailer||'بدون'}`); scheduleSave(); renderVehicles();
 }
 /* إكرامية الكسارة لكل عربية — وبيتورد لدرج المكتب على طول */
 function vehTipShare(v){ return v ? (v.tipShare!=null ? Number(v.tipShare)||0 : 50) : 0; } // كل جرار عليه 50 (محمد 2026-11-11)
 /* إكرامية الكسارة: المبلغ المكتوب في تكويد العربية — بيدخل درج المكتب كإيراد مع كل بون */
-function bonTipShare(r){ const v = codedVehicle(r.tractor); return v ? Math.round(vehTipShare(v)) : (String(r.tractor||'').trim() ? 50 : 0); }
+function bonTipShare(r){ const v = codedVehicle(r.tractor, r.trailer); return v ? Math.round(vehTipShare(v)) : (String(r.tractor||'').trim() ? 50 : 0); }
 function editVehicleTip(plate){
     const v = codedVehicle(plate); if(!v) return;
     const n = prompt(`إكرامية الكسارة للعربية ${plate} (ج.م):`, vehTipShare(v)); if(n===null) return;
@@ -10099,7 +10102,8 @@ function postTipShare(r){
         date:r.date, account: DRAWER_ACC, notes:`إكرامية بون ${r.bon||'-'}`, desc:`إكرامية الكسارة — بون ${r.bon||'-'} (${r.tractor||''})`, tipDeposit:true, tipBonId:r.id });
 }
 function removeTipShare(bonId){ db.expensesData = (db.expensesData||[]).filter(x=>!(x.tipDeposit && x.tipBonId===bonId)); }
-function codedVehicle(plate){ return (db.vehicles||[]).find(x=>normPlate(x.plate)===normPlate(plate||'')); }
+function codedVehicle(plate, trailer){ const L=(db.vehicles||[]).filter(x=>normPlate(x.plate)===normPlate(plate||'')); if(L.length>1 && trailer!==undefined){ const m=L.find(x=>normPlate(x.trailer||'')===normPlate(trailer||'')); if(m) return m; } return L[0]; }
+function vehRef(k){ return typeof k==='number' ? (db.vehicles||[]).find(v=>Number(v.code)===k) : codedVehicle(k); }
 /* أزرار الصنف: دوسة واحدة تحط تكعيب العربية في الصنف ده */
 function dlCubeNum(){ const t=String(document.getElementById('dl-cube')?.value||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(',','.'); const n=parseFloat(t.replace(/[^0-9.]/g,'')); return isNaN(n)?0:n; }
 /* محمد 2026-11-14: «شيل مخلوط خالص» — زرار «طبقة مخلوط» و«مخلوط» مخفي من فورم البون (بيظهر بس لو بون قديم عليه كمية بيتعدل). البونات القديمة والحسابات زي ما هي */
@@ -10186,6 +10190,14 @@ function aiBonFill(d){
     g('dl-date').scrollIntoView({behavior:'smooth',block:'center'});
     alert('✅ اتملت البيانات من الصورة — راجعها وبعدين احفظ'+(miss.length?'\n\n⚠️ '+miss.join('\n⚠️ '):''));
 }
+function dlTrailerFill(){ /* v1393: نفس الجرار بأكتر من مقطورة — التكعيب حسب المقطورة */
+    const tr=document.getElementById('dl-tractor'), tl=document.getElementById('dl-trailer'); if(!tr||!tl) return; delete tl.dataset.auto;
+    if((db.vehicles||[]).filter(x=>normPlate(x.plate)===normPlate(tr.value)).length<2) return;
+    const v=codedVehicle(tr.value, tl.value); if(!v || normPlate(v.trailer||'')!==normPlate(tl.value)) return;
+    const cubeEl=document.getElementById('dl-cube'), prev=Number(cubeEl.value)||0, nc=Number(v.cube)||0; cubeEl.value=v.cube||'';
+    if(prev && prev!==nc) DL_SIZES.forEach(sz=>{ const q=document.getElementById('dl-q-'+sz.key); if(q && Number(q.value)===prev) q.value = nc ? nc : ''; });
+    try{ renderSizeBtns(); }catch(e){}
+}
 function dlTractorFill(){
     const el = document.getElementById('dl-tractor'), v = codedVehicle(el.value);
     const cubeEl = document.getElementById('dl-cube'), prevCube = Number(cubeEl.value)||0, newCube = v ? (Number(v.cube)||0) : 0;
@@ -10246,17 +10258,17 @@ function renderVehicles(){
                 <td class="p-3 font-bold text-base">${v.trailer?esc(v.trailer):'<span class="text-slate-300">—</span>'}</td>
                 <td class="p-3 ${v.cube?'':'text-rose-500 text-xs'}">${v.cube?esc(v.cube):'لسه ما اتكتبش'}</td>
                 <td class="p-3 flex gap-3">
-                    <button onclick="editVehicleCube('${esc(v.plate)}')" class="text-blue-500 hover:text-blue-700" title="تعديل التكعيب">✏️</button>
-                    <button onclick="editVehiclePlate('${esc(v.plate)}')" class="text-xs bg-slate-100 border border-slate-300 rounded px-2" title="الجرار">تعديل الجرار</button>
-                    <button onclick="editVehicleTrailer('${esc(v.plate)}')" class="text-xs bg-slate-100 border border-slate-300 rounded px-2" title="المقطورة">${v.trailer?'تعديل المقطورة':'+ مقطورة'}</button>
-                    <button onclick="deleteVehicle('${esc(v.plate)}')" class="text-red-400 hover:text-red-600">🗑</button>
+                    <button onclick="editVehicleCube(${Number(v.code)||0}||'${esc(v.plate)}')" class="text-blue-500 hover:text-blue-700" title="تعديل التكعيب">✏️</button>
+                    <button onclick="editVehiclePlate(${Number(v.code)||0}||'${esc(v.plate)}')" class="text-xs bg-slate-100 border border-slate-300 rounded px-2" title="الجرار">تعديل الجرار</button>
+                    <button onclick="editVehicleTrailer(${Number(v.code)||0}||'${esc(v.plate)}')" class="text-xs bg-slate-100 border border-slate-300 rounded px-2" title="المقطورة">${v.trailer?'تعديل المقطورة':'+ مقطورة'}</button>
+                    <button onclick="deleteVehicle(${Number(v.code)||0}||'${esc(v.plate)}')" class="text-red-400 hover:text-red-600">🗑</button>
                 </td>
             </tr>`).join('')
         : '<tr><td colspan="5" class="p-4 text-center text-slate-400">لا توجد جرارات مسجلة بعد</td></tr>';
 }
 
 function editVehicleCube(plate){
-    const v = (db.vehicles||[]).find(v=>v.plate===plate); if(!v) return;
+    const v = vehRef(plate); if(!v) return; plate=v.plate;
     const c = prompt('التكعيب للجرار '+plate+':', v.cube||'');
     if(c===null) return;
     const old = v.cube||''; v.cube = c.trim();
@@ -10279,8 +10291,9 @@ function editVehicleDriver(plate){
 }
 
 function deleteVehicle(plate){
+    const v0 = vehRef(plate); if(!v0) return; plate=v0.plate;
     if(!confirm('تأكيد حذف السيارة؟')) return;
-    db.vehicles = db.vehicles.filter(v=>v.plate!==plate);
+    db.vehicles = db.vehicles.filter(v=>v!==v0);
     logAudit('delete','سيارة نقل', plate);
     renderVehicles();
     initDropdowns();
