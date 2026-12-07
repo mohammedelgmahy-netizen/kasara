@@ -13342,8 +13342,7 @@ function cdSummary(name, rows){ const c=ctrOf(name)||{}, cut=c.openDate?addDays(
     h+=tbl(['العهد (نقدي)','القيمة'], [{c:['إجمالي العهد', e0(O.cash+N.cash)], t:1}]);
     { const R=[{c:['سولار', e0(O.sv+N.sv)]},{c:['فواتير زيوت وقطع غيار', e0(O.inv+N.inv)]},{c:['عهد نقدي', e0(O.cash+N.cash)]}]; if(O.ks) R.push({c:['كساحة', e0(O.ks)]}); if(O.un) R.push({c:['مبالغ من غير تفصيل', e0(O.un)]}); R.push({c:['الإجمالي', e0(took)], t:1}); h+=tbl(['كل اللي خده','القيمة'], R); }
     { const rr=Math.round(rem); h+=tbl(['الحساب','القيمة'], [{c:['ليه (شغله كله)', e0(work)]},{c:['خده كله', e0(took)]},{c:['المتبقي', e0(Math.abs(rr))+(rr<0?' عليه':rr>0?' ليه':'')], t:1, s:rr<0?';color:#b91c1c':rr>0?';color:#047857':''}]); }
-    { const F=(db.procurements||[]).filter(x=>/سولار/.test(x.item||'')), fq=F.reduce((a,x)=>a+(Number(x.qty)||0),0), fv=F.reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.price)||0),0), ds=F.map(x=>x.date).filter(Boolean).sort();
-      if(F.length) h+=tbl([`فواتير شراء السولار للكسارة (من ${dm(ds[0])} لحد ${dm(ds[ds.length-1])})`,'لتر','القيمة'], [{c:[`${F.length} فاتورة`, lt(fq), e0(fv)], s:';background:#ede4f7'}]); }
+    /* v1391 محمد «مش داخل حسابه ليه؟ مش عاوز معلومات»: جدول فواتير شراء السولار للكسارة اتشال */
     return h; }
 /* كراسة الدفع: بتتحمل بتفاصيلها (عهد/سولار/زيوت) — مرجع للعرض بس في db.ctrHist.pay، مبتغيرش أي رصيد */
 function cdImportPay(inp){ const files=[...(inp.files||[])]; inp.value=''; if(!files.length || isRO()) return; const msg=document.getElementById('cdx-msg');
