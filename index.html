@@ -1725,7 +1725,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             <div class="bg-white rounded-xl border border-indigo-200 shadow-sm overflow-hidden">
                 <div class="p-4 border-b border-indigo-100 bg-indigo-50 flex flex-wrap items-center gap-2">
                     <h3 class="font-bold text-slate-900 ml-2" style="font-size:18px">🧾 كشف تفصيلي من أول يوم</h3>
-                    <select id="cdx-name" onchange="cdRender()" class="bg-white border border-indigo-200 rounded px-2 py-1 font-bold min-w-[12rem]" style="font-size:16px"></select>
+                    <select id="cdx-name" onchange="cdRender()" class="bg-white border border-indigo-200 rounded px-2 py-1 font-bold min-w-[12rem]" style="font-size:16px"></select><select id="cdx-view" onchange="cdRender()" class="bg-white border border-indigo-200 rounded px-2 py-1 font-bold min-w-[10rem]" style="font-size:16px"></select>
                     <button type="button" onclick="cdShare()" style="background:#16a34a;color:#fff" class="px-3 py-1 rounded text-sm font-bold"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
                     
                     <button type="button" onclick="cdPrint()" class="bg-slate-800 text-white px-3 py-1 rounded text-sm font-bold">🖨️ طباعة</button>
@@ -13374,7 +13374,7 @@ function cdBuild(name){ const {rows, start}=cdRows(name); const MN=['يناير'
     const short=t=>String(t||'').replace(/(\d)([\u0621-\u064A])/g,'$1 $2').replace(/([\u0621-\u064A])(\d)/g,'$1 $2').replace(/(\d{2})\/(\d{2})\/\d{4}/g,(m,a,b)=>(+a)+'/'+(+b)).replace(/\s*—\s*[\d٠-٩٬٫,.]+ متر/,'').replace(/→/g,'–');
     const M=[]; let cur=null, bal=0, tc=0, td=0, switched=false;
     const line=(r,b,bg)=>`<tr${bg?` style="background:${bg}"`:''}><td style="${B}white-space:nowrap">${dm(r.date)}</td><td style="${B}text-align:right">${esc(short(r.desc))}</td><td style="${B}white-space:nowrap">${r.q||''}</td><td style="${B}">${r.p||''}</td><td style="${B}">${n0(r.cr)}</td><td style="${B}">${n0(r.db)}</td><td style="${B}white-space:nowrap${Math.round(b)<0?';color:#b91c1c':''}">${bt(b)}</td></tr>`;
-    const push=(r,bg)=>{ const m=(r.date||'').slice(0,7)||(cur?cur.m:''); if(!cur || cur.m!==m){ cur={m, rows:[], raw:[], c:0, d:0, open:bal, i:M.length}; M.push(cur); } cur.raw.push(r); bal+=r.cr-r.db; cur.c+=r.cr; cur.d+=r.db; tc+=r.cr; td+=r.db; cur.rows.push(line(r,bal,bg)); cur.bal=bal; };
+    const push=(r,bg)=>{ const m=(r.date||'').slice(0,7)||(cur?cur.m:''); if(!cur || cur.m!==m){ cur={m, rows:[], raw:[], c:0, d:0, open:bal, i:M.length}; M.push(cur); } cur.raw.push(r); bal+=r.cr-r.db; cur.c+=r.cr; cur.d+=r.db; tc+=r.cr; td+=r.db; cur.rows.push(line(r,cur.c-cur.d,bg)); cur.bal=bal; /* v1394 محمد «مقولتلكش رحل حاجة»: رصيد الشهر لوحده من غير ترحيل */ };
     rows.forEach(r=>{ if(r.nw && !switched){ switched=true; if(start!==null && Math.abs(start-bal)>0.5){ const d=start-bal; push({date:r.date, desc:'فرق الحساب القديم المتكود', cr:d>0?d:0, db:d<0?-d:0}, '#fffbeb'); } }
         push(r, r.k==='pay'?'#fff5f5':''); });
     const first=rows.find(r=>r.date), period=(()=>{ /* v1389 محمد: الفترة من أول يوم فعلاً (أول أسبوع في الكراسة) لحد النهارده */ const ds=[]; if(first) ds.push(first.date); try{ (cwWeeks(name).weeks||[]).forEach(w=>{ if(w.old && w.from) ds.push(w.from); }); const ck=cwSheetFor(name, CD_PAYBOOK); if(ck && CD_PAYBOOK[ck][0]) ds.push(CD_PAYBOOK[ck][0][0]); }catch(e){}
@@ -13385,7 +13385,7 @@ function cdBuild(name){ const {rows, start}=cdRows(name); const MN=['يناير'
     const lit=t=>{ const m=String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬]/g,'').match(/(\d+(?:\.\d+)?)\s*لت/); return m?Number(m[1]):0; };
     const msum=g=>{ const S={sl:0,sv:0,inv:0,cash:0,ks:0,un:0}; g.raw.forEach(r=>{ if(!(r.db>0)) return;
         if(r.nw){ if(r.item){ if(/سولار/.test(r.item)){ S.sl+=Number(r.rq)||0; S.sv+=r.db; } else S.inv+=r.db; } else S.cash+=r.db; return; }
-        const sm=b=>b.reduce((a,x)=>a+(Number(x[0])||0),0), its=(r.wf&&WB[r.wf]&&Math.abs(sm(WB[r.wf])-r.db)<1)?WB[r.wf]:(()=>{ const ks=Object.keys(WB).filter(k=>k<=(r.date||'9')&&Math.abs(sm(WB[k])-r.db)<1).sort(); return ks.length?WB[ks[ks.length-1]]:null; })(); if(its){ its.forEach(([v,t])=>{ v=Number(v)||0; if(/سولار|جاز/.test(t)){ S.sl+=lit(t); S.sv+=v; } else if(/كساح/.test(t)) S.ks+=v; else if(/عهد|ليد|نقد|سلف|كاش/.test(t)) S.cash+=v; else S.inv+=v; }); }
+        const sm=b=>b.reduce((a,x)=>a+(Number(x[0])||0),0), its=(r.wf&&WB[r.wf]&&Math.abs(sm(WB[r.wf])-r.db)<1)?WB[r.wf]:(()=>{ const ks=Object.keys(WB).filter(k=>k<=(r.date||'9')&&Math.abs(sm(WB[k])-r.db)<1).sort(); if(ks.length) return WB[ks[ks.length-1]]; const all=[].concat(...Object.keys(WB).filter(k=>k<=(r.date||'9')).map(k=>WB[k])); return (all.length && Math.abs(sm(all)-r.db)<1)?all:null; })(); if(its){ its.forEach(([v,t])=>{ v=Number(v)||0; if(/سولار|جاز/.test(t)){ S.sl+=lit(t); S.sv+=v; } else if(/كساح/.test(t)) S.ks+=v; else if(/عهد|ليد|نقد|سلف|كاش/.test(t)) S.cash+=v; else S.inv+=v; }); }
         else S.un+=r.db; }); return S; };
     const TH=B+'background:#5b2a86;color:#fff;font-weight:800;';
     const head=`<tr><th style="${TH}">التاريخ</th><th style="${TH}">البيان</th><th style="${TH}">متر / كمية</th><th style="${TH}">السعر</th><th style="${TH}">ليه (شغل)</th><th style="${TH}">خده</th><th style="${TH}">الرصيد</th></tr>`;
@@ -13393,26 +13393,37 @@ function cdBuild(name){ const {rows, start}=cdRows(name); const MN=['يناير'
     const mPer=m=>{ if(!m) return period; const a=m+'-01', e=addDays(((+m.slice(5,7))===12?(+m.slice(0,4)+1)+'-01':m.slice(0,4)+'-'+String(+m.slice(5,7)+1).padStart(2,'0'))+'-01',-1), t=todayISO(); return 'من '+dmy(a)+' حتى '+dmy(e<t?e:t); };
     const msTbl=(g)=>{ const S=msum(g), H=[], V=[]; const c=(h,v)=>{ H.push(`<th style="${TH}font-size:17px">${h}</th>`); V.push(`<td style="${B}font-size:20px;font-weight:800;background:#fef9c3">${v}</td>`); };
         if(S.sl||S.sv) c('سولار (لتر)', cdQ(S.sl)); c('قيمة السولار', n0(S.sv)||'0'); c('فواتير', n0(S.inv)||'0'); c('عهد', n0(S.cash)||'0'); if(S.ks) c('كساحة', n0(S.ks)); if(S.un) c('من غير تفصيل', n0(S.un)); c('شغله في الشهر', n0(g.c)||'0'); c('خده في الشهر', n0(g.d)||'0');
-        const rr=Math.round(g.bal); return `<div style="font-size:22px;font-weight:900;margin:14px 0 6px">ملخص شهر ${mName(g.m)}</div><table style="width:100%;border-collapse:collapse"><tr>${H.join('')}</tr><tr>${V.join('')}</tr></table>
-        <table style="width:100%;border-collapse:collapse;margin-top:8px"><tr><td style="${B}font-size:20px;text-align:right">رصيد أول الشهر</td><td style="${B}font-size:20px">${bt(g.open)||'0'}</td><td style="${B}font-size:21px;text-align:right;background:#fde68a">رصيد آخر الشهر</td><td style="${B}font-size:22px;background:#fde68a;${rr<0?'color:#b91c1c':rr>0?'color:#047857':''}">${bt(g.bal)||'0'}</td></tr></table>`; };
-    const openRow=g=>g.i>0?`<tr style="background:#f1f5f9;font-weight:800"><td style="${B}" colspan="6">رصيد أول الشهر (مرحّل من ${mName(M[g.i-1].m)})</td><td style="${B}white-space:nowrap">${bt(g.open)}</td></tr>`:'';
-    const subRow=g=>`<tr style="background:#ede4f7;font-weight:800"><td style="${B}" colspan="4">إجمالي ${mName(g.m)}</td><td style="${B}">${n0(g.c)}</td><td style="${B}">${n0(g.d)}</td><td style="${B}white-space:nowrap">${bt(g.bal)}</td></tr>`;
+        const rr=Math.round(g.c-g.d); return `<div style="font-size:22px;font-weight:900;margin:14px 0 6px">ملخص شهر ${mName(g.m)}</div><table style="width:100%;border-collapse:collapse"><tr>${H.join('')}</tr><tr>${V.join('')}</tr></table>
+        <table style="width:100%;border-collapse:collapse;margin-top:8px"><tr><td style="${B}font-size:21px;text-align:right;background:#fde68a">صافي الشهر (شغله − خده)</td><td style="${B}font-size:22px;background:#fde68a;${rr<0?'color:#b91c1c':rr>0?'color:#047857':''}">${bt(g.c-g.d)||'0'}</td></tr></table>`; };
+    const openRow=g=>'';
+    const subRow=g=>`<tr style="background:#ede4f7;font-weight:800"><td style="${B}" colspan="4">إجمالي ${mName(g.m)}</td><td style="${B}">${n0(g.c)}</td><td style="${B}">${n0(g.d)}</td><td style="${B}white-space:nowrap">${bt(g.c-g.d)}</td></tr>`;
     const note=`<div style="margin-top:8px;font-size:15px;color:#000;font-weight:800">«المبلغ الواصل» = اللي خده في الأسبوع كله (عهد وسولار وزيوت).</div>`;
     /* كل شهر صفحة (ولو حركاته كتير يتقسم على كذا صفحة والملخص في آخره) */
     const PG=[]; M.forEach(g=>{ const ch=[]; for(let k=0;k<g.rows.length;k+=30) ch.push(g.rows.slice(k,k+30)); if(!ch.length) ch.push([]);
         ch.forEach((rs,k)=>PG.push({g, rs, first:k===0, last:k===ch.length-1, part:ch.length>1?` (${k+1} من ${ch.length})`:''})); });
-    const N=PG.length+1, EN=h=>String(h).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٬/g,',').replace(/٫/g,'.');
-    const mpage=(x,i,pn)=>`<div class="rep-sec" style="direction:rtl;color:#000">${repHeadTxt('كشف شهر '+mName(x.g.m)+x.part+' — '+esc(name)+(pn?` — صفحة ${i+1} من ${N}`:''), mPer(x.g.m))}
+    /* v1394 محمد «عاوز كشف شهر وكشف اجمالي»: تختار الشهر يطلع كشفه لوحده، أو «الكشف الإجمالي» (سطر لكل شهر + ملخص الحساب) */
+    const EN=h=>String(h).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٬/g,',').replace(/٫/g,'.');
+    const mpage=(x,i,n,pn)=>`<div class="rep-sec" style="direction:rtl;color:#000">${repHeadTxt('كشف شهر '+mName(x.g.m)+' — '+esc(name)+(n>1?` — صفحة ${i+1} من ${n}`:''), mPer(x.g.m))}
       <table style="width:100%;border-collapse:collapse;font-size:${pn?20:18}px">${head}${x.first?openRow(x.g):''}${x.rs.join('')}${x.last?subRow(x.g):''}</table>${x.last?msTbl(x.g):''}${x.last&&x.g.raw.some(r=>r.k==='pay'&&!r.nw)?note:''}${pn?SIG_LINE:''}</div>`;
-    const SM=cdSummary(name, rows), sumPage=pn=>`<div class="rep-sec" style="direction:rtl;color:#000">${repHeadTxt('الكشف الإجمالي من أول يوم — '+esc(name)+(pn?` — صفحة ${N} من ${N}`:''), period)}${SM}${pn?SIG_LINE:''}</div>`;
-    return {screen:EN(PG.map((x,i)=>mpage(x,i,false)).join('<div style="height:22px"></div>')+'<div style="height:22px"></div>'+sumPage(false)), pages:PG.map((x,i)=>EN(mpage(x,i,true))).concat([EN(sumPage(true))])}; }
+    const AS=M.map(g=>({g, S:msum(g)})), has=k=>AS.some(a=>a.S[k]), TT={sl:0,sv:0,inv:0,cash:0,ks:0,un:0}; AS.forEach(a=>Object.keys(TT).forEach(k=>TT[k]+=a.S[k]));
+    const cols=[['سولار (لتر)',S=>cdQ(S.sl)],['قيمة السولار',S=>n0(S.sv)||'0'],['فواتير',S=>n0(S.inv)||'0'],['عهد',S=>n0(S.cash)||'0']].concat(has('ks')?[['كساحة',S=>n0(S.ks)||'0']]:[]).concat(has('un')?[['من غير تفصيل',S=>n0(S.un)||'0']]:[]);
+    const mtbl=`<table style="width:100%;border-collapse:collapse;font-size:18px"><tr><th style="${TH}">الشهر</th>${cols.map(c=>`<th style="${TH}">${c[0]}</th>`).join('')}<th style="${TH}">شغله</th><th style="${TH}">خده</th><th style="${TH}">صافي الشهر</th></tr>
+      ${AS.map(a=>`<tr><td style="${B}font-weight:800;white-space:nowrap">${mName(a.g.m)}</td>${cols.map(c=>`<td style="${B}">${c[1](a.S)}</td>`).join('')}<td style="${B}">${n0(a.g.c)||'0'}</td><td style="${B}">${n0(a.g.d)||'0'}</td><td style="${B}white-space:nowrap${Math.round(a.g.c-a.g.d)<0?';color:#b91c1c':''}">${bt(a.g.c-a.g.d)||'0'}</td></tr>`).join('')}
+      <tr style="background:#fde68a;font-weight:900"><td style="${B}">الإجمالي</td>${cols.map(c=>`<td style="${B}">${c[1](TT)}</td>`).join('')}<td style="${B}">${n0(tc)}</td><td style="${B}">${n0(td)}</td><td style="${B}white-space:nowrap${Math.round(bal)<0?';color:#b91c1c':''}">${bt(bal)||'0'}</td></tr></table>`;
+    const SM=cdSummary(name, rows), allPage=pn=>`<div class="rep-sec" style="direction:rtl;color:#000">${repHeadTxt('الكشف الإجمالي من أول يوم — '+esc(name), period)}${mtbl}<div style="height:16px"></div>${SM}${pn?SIG_LINE:''}</div>`;
+    const views=M.map(g=>{ const L=PG.filter(x=>x.g===g); return {key:g.m, label:'كشف شهر '+mName(g.m), screen:EN(L.map((x,i)=>mpage(x,i,L.length,false)).join('<div style="height:22px"></div>')), pages:L.map((x,i)=>EN(mpage(x,i,L.length,true)))}; });
+    views.push({key:'all', label:'الكشف الإجمالي', screen:EN(allPage(false)), pages:[EN(allPage(true))]});
+    return {views}; }
+function cdView(name){ const V=cdBuild(name).views, vs=document.getElementById('cdx-view'); if(!vs) return V[V.length-1];
+    const pv=vs.value, opts=V.map(v=>`<option value="${v.key}">${v.label}</option>`).join(''); if(vs.dataset.n!==name || vs.options.length!==V.length){ vs.innerHTML=opts; vs.dataset.n=name; vs.value=V.some(v=>v.key===pv)?pv:'all'; }
+    return V.find(v=>v.key===vs.value)||V[V.length-1]; }
 function cdRender(){ const sel=document.getElementById('cdx-name'), box=document.getElementById('cdx-body'); if(!sel||!box) return;
     const pv=sel.value, L=(db.contractors||[]).filter(c=>!isCrusherCtr(c.name)).slice().sort((a,b)=>(!!a.done-!!b.done)||a.name.localeCompare(b.name,'ar'));
     sel.innerHTML=L.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}${c.done?' (خلص)':''}</option>`).join(''); if(L.some(c=>c.name===pv)) sel.value=pv;
-    const name=sel.value; if(!name){ box.innerHTML=''; return; } box.innerHTML=cdBuild(name).screen; }
-function cdShare(){ const name=document.getElementById('cdx-name')?.value; if(!name) return; const P=cdBuild(name).pages;
-    shareImagesModal('كشف تفصيلي '+name, htmlToFiles(P.map((h,i)=>['كشف-تفصيلي-'+name+(P.length>1?'-'+(i+1):''), `<div style="width:1000px">${h}</div>`]))); }
-function cdPrint(){ const name=document.getElementById('cdx-name')?.value; if(!name) return; printHtml(cdBuild(name).pages.join('<div style="page-break-after:always;break-after:page"></div>')); }
+    const name=sel.value; if(!name){ box.innerHTML=''; return; } box.innerHTML=cdView(name).screen; }
+function cdShare(){ const name=document.getElementById('cdx-name')?.value; if(!name) return; const v=cdView(name), P=v.pages;
+    shareImagesModal(v.label+' '+name, htmlToFiles(P.map((h,i)=>[v.label.replace(/\s+/g,'-')+'-'+name+(P.length>1?'-'+(i+1):''), `<div style="width:1000px">${h}</div>`]))); }
+function cdPrint(){ const name=document.getElementById('cdx-name')?.value; if(!name) return; printHtml(cdView(name).pages.join('<div style="page-break-after:always;break-after:page"></div>')); }
 /* ---------- مستخلص مقاول ---------- */
 function extractableCtrs(){ return (db.contractors||[]).filter(c=>!ctrIsAuto(c) && !c.done && !isCrusherCtr(c.name)); } // اللي خلص شغله مبيظهرش في المستخلصات (محمد 2026-11-10)
 function renderCtrExtracts(){
