@@ -1663,6 +1663,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <button type="button" id="subnav-extracts-form" class="subnav-btn active" onclick="switchSub('extracts','form')">📝 مستخلص جديد</button>
                 <button type="button" id="subnav-extracts-log" class="subnav-btn" onclick="switchSub('extracts','log')">📒 مستخلصات محفوظة</button>
                 <button type="button" id="subnav-extracts-weeks" class="subnav-btn" onclick="switchSub('extracts','weeks');cwRender()">📅 أرصدة الأسابيع</button>
+                <button type="button" id="subnav-extracts-detail" class="subnav-btn" onclick="switchSub('extracts','detail');cdRender()">🧾 كشف تفصيلي</button>
             </div>
             <div id="sub-extracts-form" class="subpage active">
             <div id="xd-card" class="bg-white rounded-xl border border-amber-300 shadow-sm overflow-hidden">
@@ -1720,6 +1721,17 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <div id="cw-body" class="p-3" style="overflow-x:auto;background:#fff"></div>
             </div>
             </div><!-- /sub-extracts-weeks -->
+            <div id="sub-extracts-detail" class="subpage">
+            <div class="bg-white rounded-xl border border-indigo-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-indigo-100 bg-indigo-50 flex flex-wrap items-center gap-2">
+                    <h3 class="font-bold text-slate-900 ml-2" style="font-size:18px">🧾 كشف تفصيلي من أول يوم</h3>
+                    <select id="cd-name" onchange="cdRender()" class="bg-white border border-indigo-200 rounded px-2 py-1 font-bold min-w-[12rem]" style="font-size:16px"></select>
+                    <button type="button" onclick="shareCard('cd-body','كشف تفصيلي '+(document.getElementById('cd-name').value||''))" style="background:#16a34a;color:#fff" class="px-3 py-1 rounded text-sm font-bold"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
+                    <button type="button" onclick="printHtml(document.getElementById('cd-body').innerHTML)" class="bg-slate-800 text-white px-3 py-1 rounded text-sm font-bold">🖨️ طباعة</button>
+                </div>
+                <div id="cd-body" class="p-3" style="overflow-x:auto;background:#fff"></div>
+            </div>
+            </div><!-- /sub-extracts-detail -->
             <div id="sub-extracts-log" class="subpage">
             <div class="bg-white rounded-xl border border-indigo-200 shadow-sm overflow-hidden">
                 <div class="p-4 border-b border-indigo-100 bg-indigo-50 flex flex-wrap items-center gap-2"><h3 class="font-bold text-slate-900 ml-2">📒 المستخلصات المحفوظة</h3><select id="cx-filter" onchange="renderCtrExtracts()" class="bg-white border border-indigo-200 rounded px-2 py-1 text-xs font-bold min-w-[10rem]"><option value="">كل أصحاب المعدات</option></select><input id="cx-search" type="search" oninput="renderCtrExtracts()" placeholder="🔍 بحث: اسم أو تاريخ (مثلاً 22/10)" class="bg-white border border-indigo-200 rounded px-2 py-1 text-xs flex-1 min-w-[10rem]"></div>
@@ -13277,6 +13289,51 @@ function cwOpen(i){ const w=(window.__cwW||[])[i], name=window.__cwN; if(!w) ret
     m.innerHTML=`<div dir="rtl" style="background:#fff;border-radius:14px;max-width:620px;width:100%;padding:14px"><div style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px"><button onclick="shareCard('cxv-body','مستخلص '+${JSON.stringify(name).replace(/"/g,'&quot;')})" style="background:#16a34a;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">واتساب</button><button onclick="printHtml(document.getElementById('cxv-body').innerHTML)" style="background:#1e293b;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">🖨️ طباعة</button><button onclick="document.getElementById('cxv-modal').remove()" style="background:#e2e8f0;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">✕</button></div>
       <div id="cxv-body" style="background:#fff;padding:6px"><div class="rep-sec">${repHeadTxt('مستخلص '+esc(name), w.from?('من '+dmy(w.from)+' حتى '+dmy(w.to)):('لحد '+dmy(w.to)))}<table style="width:100%;border-collapse:collapse;font-size:17px">${rows}</table>${SIG_LINE}</div></div></div>`;
     document.body.appendChild(m); }
+/* v1378 محمد 2026-12-07 «عاوز زي ده … لكله»: كشف تفصيلي لصاحب المعدة من أول يوم — كل حركة بتاريخها والرصيد بعد كل سطر وإجمالي كل شهر.
+   عرض بس: القديم من الكراسة (db.ctrHist زي أرصدة الأسابيع)، والجديد من حركات كشفه (contractorStmtRows). مفيش أي كتابة في db. */
+function cdRows(name){ const c=ctrOf(name)||{}, out=[]; const oT=Number(c.openTotal)||0, oP=Number(c.openPaid)||0, ob=Number(c.openBal)||0, hasOpen=!!(c.openDate && (oT||oP||ob));
+    const add=(date,desc,q,p,cr,db,k)=>out.push({date, desc, q:q||'', p:p||'', cr:cr||0, db:db||0, k:k||''});
+    if(hasOpen){ const W=cwWeeks(name).weeks.filter(w=>w.old);
+        W.forEach(w=>{ const d=w.to||c.openDate;
+            if(w.lump){ add(d,'الحساب القديم كله (من التكويد)','','',oT||(ob>0?ob:0),oP||(ob<0?-ob:0),'old'); return; }
+            if(w.gap){ if(w.work===null){ const net=Math.round(((w.bal||0)-(w.prev||0))*100)/100; add(d,'باقي الحساب القديم '+dmy(w.from)+' – '+dmy(w.to)+' (فرق محسوب)','','',net>0?net:0,net<0?-net:0,'old'); }
+                else add(d,'باقي الحساب القديم '+dmy(w.from)+' – '+dmy(w.to)+' (محسوب)','','',w.work,w.paid,'old'); return; }
+            const s=w.src||{}; let sum=0;
+            const base=Number(s.work)||0; add(d,'مستخلص '+dmy(w.from)+' – '+dmy(w.to), s.qty?nfmt(s.qty)+' '+(s.unit||'متر'):'', s.rate?nfmt(s.rate):'', base,0); sum+=base;
+            if(s.extra){ add(d,'أعمال إضافية','','',s.extra,0); sum+=Number(s.extra)||0; }
+            (s.other||[]).forEach(o=>{ add(d,String(o[0]),'','',o[1],0); sum+=Number(o[1])||0; });
+            const diff=Math.round(((w.work||0)-sum)*100)/100; if(Math.abs(diff)>0.5) add(d,'فرق في الكراسة','','',diff>0?diff:0,diff<0?-diff:0);
+            if(w.paid) add(d,'اللي خده في الأسبوع (من الكراسة)','','',0,w.paid,'pay'); }); }
+    let start=null; if(hasOpen){ start=(oT||oP)?oT-oP:ob; }
+    const R=contractorStmtRows(name).rows.filter(r=>!(r.ord<0));
+    R.forEach(r=>{ let what, q='', p='';
+        if(r.day){ what=`سن من الكسارة (${nfmt(r.n)} بون)`; q=nfmt(Math.round(r.sin*100)/100)+' متر'; p=r.price?nfmt(r.price):''; }
+        else if(r.item){ what=r.item; q=r.qtyTxt||''; p=r.price?nfmt(r.price):''; }
+        else { what=r.desc||''; if(r.sin) q=nfmt(r.sin)+' متر'; else if(r.xqty) q=nfmt(r.xqty); if(r.xprice) p=nfmt(r.xprice); }
+        out.push({date:r.date||'', desc:what, q, p, cr:r.credit||0, db:r.debit||0, k:(r.debit&&!r.credit)?'pay':'', nw:true}); });
+    return {rows:out, start, hasOpen}; }
+function cdRender(){ const sel=document.getElementById('cd-name'), box=document.getElementById('cd-body'); if(!sel||!box) return;
+    const pv=sel.value, L=(db.contractors||[]).filter(c=>!isCrusherCtr(c.name)).slice().sort((a,b)=>(!!a.done-!!b.done)||a.name.localeCompare(b.name,'ar'));
+    sel.innerHTML=L.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}${c.done?' (خلص)':''}</option>`).join(''); if(L.some(c=>c.name===pv)) sel.value=pv;
+    const name=sel.value; if(!name){ box.innerHTML=''; return; }
+    const {rows, start}=cdRows(name); const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    const B='border:1px solid #111;padding:8px 9px;text-align:center;', TH=B+'background:#5b2a86;color:#fff;font-weight:800;', n0=v=>v?nfmt(Math.round(v)):'', bt=v=>nfmt(Math.abs(Math.round(v)))+(Math.round(v)<0?' عليه':Math.round(v)>0?' ليه':'');
+    let bal=0, cur='', mc=0, md=0, tc=0, td=0, h='', switched=false;
+    const sub=()=>{ h+=`<tr style="background:#ede4f7;font-weight:800"><td style="${B}" colspan="4">إجمالي ${MN[+cur.slice(5,7)-1]} ${cur.slice(0,4)}</td><td style="${B}">${n0(mc)}</td><td style="${B}">${n0(md)}</td><td style="${B}white-space:nowrap">${bt(bal)}</td></tr>`; };
+    rows.forEach(r=>{ if(r.nw && !switched){ switched=true; if(start!==null && Math.abs(start-bal)>0.5){ /* الحساب القديم المتكود هو اللي بيبدأ منه كشفه */ const d=start-bal; const m=(r.date||'').slice(0,7); if(cur && m!==cur){ sub(); mc=md=0; } cur=m||cur; bal=start; mc+=d>0?d:0; md+=d<0?-d:0; tc+=d>0?d:0; td+=d<0?-d:0;
+            h+=`<tr style="background:#fffbeb"><td style="${B}white-space:nowrap">${r.date?dmy(r.date):''}</td><td style="${B}text-align:right">فرق الحساب القديم المتكود</td><td style="${B}"></td><td style="${B}"></td><td style="${B}">${d>0?n0(d):''}</td><td style="${B}">${d<0?n0(-d):''}</td><td style="${B}white-space:nowrap">${bt(bal)}</td></tr>`; } }
+        const m=(r.date||'').slice(0,7); if(cur && m!==cur){ sub(); mc=md=0; } cur=m;
+        bal+=r.cr-r.db; mc+=r.cr; md+=r.db; tc+=r.cr; td+=r.db;
+        h+=`<tr${r.k==='pay'?' style="background:#fff5f5"':''}><td style="${B}white-space:nowrap">${r.date?dmy(r.date):''}</td><td style="${B}text-align:right">${esc(r.desc)}</td><td style="${B}white-space:nowrap">${r.q}</td><td style="${B}">${r.p}</td><td style="${B}">${n0(r.cr)}</td><td style="${B}">${n0(r.db)}</td><td style="${B}white-space:nowrap;font-weight:700${Math.round(bal)<0?';color:#b91c1c':''}">${bt(bal)}</td></tr>`; });
+    if(rows.length) sub();
+    const first=rows.find(r=>r.date), last=rows.length?rows[rows.length-1]:null;
+    const card=(l,v,bg)=>`<td style="${B}background:${bg};font-size:20px;font-weight:800"><div style="font-size:14px;color:#334155">${l}</div>${v}</td>`;
+    box.innerHTML=`<div class="rep-sec" style="direction:rtl;color:#111">${repHeadTxt('كشف تفصيلي من أول يوم — '+esc(name), first?('من '+dmy(first.date)+' حتى '+dmy(last.date)):'')}
+      <table style="width:100%;border-collapse:collapse;margin:6px 0 10px"><tr>${card('شغله كله',nfmt(Math.round(tc)),'#ecfdf5')}${card('خد كله',nfmt(Math.round(td)),'#fef2f2')}${card('الرصيد',bt(bal),'#fef9c3')}</tr></table>
+      <table style="width:100%;border-collapse:collapse;font-size:17px"><tr><th style="${TH}">التاريخ</th><th style="${TH}">البيان</th><th style="${TH}">متر / كمية</th><th style="${TH}">السعر</th><th style="${TH}">ليه (شغل)</th><th style="${TH}">خده</th><th style="${TH}">الرصيد</th></tr>
+      ${h||`<tr><td style="${B}color:#888" colspan="7">مفيش حركات</td></tr>`}
+      <tr style="background:#fde68a;font-weight:800;font-size:19px"><td style="${B}" colspan="4">الإجمالي من أول يوم</td><td style="${B}">${n0(tc)}</td><td style="${B}">${n0(td)}</td><td style="${B}white-space:nowrap">${bt(bal)}</td></tr></table>
+      <div class="no-print" style="margin-top:8px;font-size:13px;color:#475569;font-weight:700">قبل الحساب المتكود: اللي خده مكتوب في الكراسة مجموع كل أسبوع مرة واحدة. الشهر بتاريخ الحركة.</div>${SIG_LINE}</div>`; }
 /* ---------- مستخلص مقاول ---------- */
 function extractableCtrs(){ return (db.contractors||[]).filter(c=>!ctrIsAuto(c) && !c.done && !isCrusherCtr(c.name)); } // اللي خلص شغله مبيظهرش في المستخلصات (محمد 2026-11-10)
 function renderCtrExtracts(){
