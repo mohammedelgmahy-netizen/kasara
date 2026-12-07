@@ -13351,9 +13351,11 @@ function cdSummary(name, rows){ const c=ctrOf(name)||{}, cut=c.openDate?addDays(
     const tbl=(heads,rows)=>`<table style="width:100%;border-collapse:collapse;margin-bottom:16px"><tr>${heads.map(x=>`<th style="${TH}">${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.c.map((x,i)=>`<td style="${i?B:L}${r.t?TT:''}${r.s||''}">${x}</td>`).join('')}</tr>`).join('')}</table>`;
     /* v1395 محمد «قولتلك الاجمالي زي ده لكن مش عاوز الكراسة والبرنامج عاوزهم ع بعض من غير تفصيل»: شكل صورة v1386 بعمود الإجمالي بس */
     const TB='background:#fde68a;', rw=(l,v,bg)=>`<tr><td style="${L}${bg||''}">${l}</td><td style="${B}${bg||''}">${v}</td></tr>`;
-    let h=`<table style="width:100%;border-collapse:collapse;margin-bottom:16px"><tr><th style="${TH}">اللي خده</th><th style="${TH}">الإجمالي</th></tr>`;
-    if(O.sl||N.sl) h+=rw('سولار (لتر)', lt(O.sl+N.sl)+' لتر'); h+=rw('قيمة السولار', e0(O.sv+N.sv)); h+=rw('فواتير (زيوت وفلاتر وقطع غيار)', e0(O.inv+N.inv)); h+=rw('العهد (نقدي)', e0(O.cash+N.cash), 'background:#fef9c3;');
-    if(O.ks) h+=rw('كساحة', e0(O.ks)); if(O.un) h+=rw('من غير تفصيل', e0(O.un), 'background:#f1f5f9;'); h+=rw('كل اللي خده', e0(took), TB)+'</table>';
+    /* v1397 محمد «حاطط كمية السولار وتحتها القيمة ازاي؟»: عمود الكمية جنب القيمة */
+    const r3=(l,q,v,bg)=>`<tr><td style="${L}${bg||''}">${l}</td><td style="${B}${bg||''}">${q}</td><td style="${B}${bg||''}">${v}</td></tr>`;
+    let h=`<table style="width:100%;border-collapse:collapse;margin-bottom:16px"><tr><th style="${TH}">اللي خده</th><th style="${TH}">الكمية</th><th style="${TH}">القيمة</th></tr>`;
+    h+=r3('سولار', (O.sl||N.sl)?lt(O.sl+N.sl)+' لتر':'', e0(O.sv+N.sv)); h+=r3('فواتير (زيوت وفلاتر وقطع غيار)', '', e0(O.inv+N.inv)); h+=r3('العهد (نقدي)', '', e0(O.cash+N.cash), 'background:#fef9c3;');
+    if(O.ks) h+=r3('كساحة', '', e0(O.ks)); if(O.un) h+=r3('من غير تفصيل', '', e0(O.un), 'background:#f1f5f9;'); h+=r3('كل اللي خده', '', e0(took), TB)+'</table>';
     const rr=Math.round(rem); h+=`<table style="width:100%;border-collapse:collapse">${rw('إجمالي شغله', e0(work), 'background:#ecfdf5;font-size:26px;')}${rw('إجمالي العهد (نقدي)', e0(O.cash+N.cash), 'background:#fef9c3;font-size:26px;')}${rw('كل اللي خده', e0(took), 'background:#fef2f2;font-size:26px;')}${rw('المتبقي '+(rr<0?'عليه':rr>0?'ليه':''), `<span style="color:${rr<0?'#b91c1c':'#047857'}">${e0(Math.abs(rr))}</span>`, TB+'font-size:28px;')}</table>`;
     return h; }
 /* كراسة الدفع: بتتحمل بتفاصيلها (عهد/سولار/زيوت) — مرجع للعرض بس في db.ctrHist.pay، مبتغيرش أي رصيد */
