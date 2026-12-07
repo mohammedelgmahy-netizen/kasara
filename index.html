@@ -13349,13 +13349,12 @@ function cdSummary(name, rows){ const c=ctrOf(name)||{}, cut=c.openDate?addDays(
     const e0=v=>EN.format(Math.round(v||0)), lt=v=>EL.format(v||0), dm=d=>(+d.slice(8,10))+'/'+(+d.slice(5,7)), hasO=O.all>0;
     const B='border:2px solid #000;padding:10px 12px;text-align:center;font-weight:800;color:#000;font-size:22px;', TH=B+'background:#5b2a86;color:#fff;', L=B+'text-align:right;', TT='background:#fde68a;font-size:24px;';
     const tbl=(heads,rows)=>`<table style="width:100%;border-collapse:collapse;margin-bottom:16px"><tr>${heads.map(x=>`<th style="${TH}">${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.c.map((x,i)=>`<td style="${i?B:L}${r.t?TT:''}${r.s||''}">${x}</td>`).join('')}</tr>`).join('')}</table>`;
-    let h=''; /* v1390 محمد «انت مفصلهم فوق»: الملخص إجماليات بس من غير تقسيم */
-    h+=tbl(['السولار','لتر','القيمة'], [{c:['إجمالي السولار', lt(O.sl+N.sl), e0(O.sv+N.sv)], t:1}]);
-    h+=tbl(['الفواتير','القيمة'], [{c:['إجمالي الفواتير (زيوت وفلاتر وقطع غيار)', e0(O.inv+N.inv)], t:1}]);
-    h+=tbl(['العهد (نقدي)','القيمة'], [{c:['إجمالي العهد', e0(O.cash+N.cash)], t:1}]);
-    { const R=[{c:['سولار', e0(O.sv+N.sv)]},{c:['فواتير زيوت وقطع غيار', e0(O.inv+N.inv)]},{c:['عهد نقدي', e0(O.cash+N.cash)]}]; if(O.ks) R.push({c:['كساحة', e0(O.ks)]}); if(O.un) R.push({c:['مبالغ من غير تفصيل', e0(O.un)]}); R.push({c:['الإجمالي', e0(took)], t:1}); h+=tbl(['كل اللي خده','القيمة'], R); }
-    { const rr=Math.round(rem); h+=tbl(['الحساب','القيمة'], [{c:['ليه (شغله كله)', e0(work)]},{c:['خده كله', e0(took)]},{c:['المتبقي', e0(Math.abs(rr))+(rr<0?' عليه':rr>0?' ليه':'')], t:1, s:rr<0?';color:#b91c1c':rr>0?';color:#047857':''}]); }
-    /* v1391 محمد «مش داخل حسابه ليه؟ مش عاوز معلومات»: جدول فواتير شراء السولار للكسارة اتشال */
+    /* v1395 محمد «قولتلك الاجمالي زي ده لكن مش عاوز الكراسة والبرنامج عاوزهم ع بعض من غير تفصيل»: شكل صورة v1386 بعمود الإجمالي بس */
+    const TB='background:#fde68a;', rw=(l,v,bg)=>`<tr><td style="${L}${bg||''}">${l}</td><td style="${B}${bg||''}">${v}</td></tr>`;
+    let h=`<table style="width:100%;border-collapse:collapse;margin-bottom:16px"><tr><th style="${TH}">اللي خده</th><th style="${TH}">الإجمالي</th></tr>`;
+    if(O.sl||N.sl) h+=rw('سولار (لتر)', lt(O.sl+N.sl)+' لتر'); h+=rw('قيمة السولار', e0(O.sv+N.sv)); h+=rw('فواتير (زيوت وفلاتر وقطع غيار)', e0(O.inv+N.inv)); h+=rw('العهد (نقدي)', e0(O.cash+N.cash), 'background:#fef9c3;');
+    if(O.ks) h+=rw('كساحة', e0(O.ks)); if(O.un) h+=rw('من غير تفصيل', e0(O.un), 'background:#f1f5f9;'); h+=rw('كل اللي خده', e0(took), TB)+'</table>';
+    const rr=Math.round(rem); h+=`<table style="width:100%;border-collapse:collapse">${rw('إجمالي شغله', e0(work), 'background:#ecfdf5;font-size:26px;')}${rw('إجمالي العهد (نقدي)', e0(O.cash+N.cash), 'background:#fef9c3;font-size:26px;')}${rw('كل اللي خده', e0(took), 'background:#fef2f2;font-size:26px;')}${rw('المتبقي '+(rr<0?'عليه':rr>0?'ليه':''), `<span style="color:${rr<0?'#b91c1c':'#047857'}">${e0(Math.abs(rr))}</span>`, TB+'font-size:28px;')}</table>`;
     return h; }
 /* كراسة الدفع: بتتحمل بتفاصيلها (عهد/سولار/زيوت) — مرجع للعرض بس في db.ctrHist.pay، مبتغيرش أي رصيد */
 function cdImportPay(inp){ const files=[...(inp.files||[])]; inp.value=''; if(!files.length || isRO()) return; const msg=document.getElementById('cdx-msg');
@@ -13410,7 +13409,7 @@ function cdBuild(name){ const {rows, start}=cdRows(name); const MN=['يناير'
     const mtbl=`<table style="width:100%;border-collapse:collapse;font-size:18px"><tr><th style="${TH}">الشهر</th>${cols.map(c=>`<th style="${TH}">${c[0]}</th>`).join('')}<th style="${TH}">شغله</th><th style="${TH}">خده</th><th style="${TH}">صافي الشهر</th></tr>
       ${AS.map(a=>`<tr><td style="${B}font-weight:800;white-space:nowrap">${mName(a.g.m)}</td>${cols.map(c=>`<td style="${B}">${c[1](a.S)}</td>`).join('')}<td style="${B}">${n0(a.g.c)||'0'}</td><td style="${B}">${n0(a.g.d)||'0'}</td><td style="${B}white-space:nowrap${Math.round(a.g.c-a.g.d)<0?';color:#b91c1c':''}">${bt(a.g.c-a.g.d)||'0'}</td></tr>`).join('')}
       <tr style="background:#fde68a;font-weight:900"><td style="${B}">الإجمالي</td>${cols.map(c=>`<td style="${B}">${c[1](TT)}</td>`).join('')}<td style="${B}">${n0(tc)}</td><td style="${B}">${n0(td)}</td><td style="${B}white-space:nowrap${Math.round(bal)<0?';color:#b91c1c':''}">${bt(bal)||'0'}</td></tr></table>`;
-    const SM=cdSummary(name, rows), allPage=pn=>`<div class="rep-sec" style="direction:rtl;color:#000">${repHeadTxt('الكشف الإجمالي من أول يوم — '+esc(name), period)}${mtbl}<div style="height:16px"></div>${SM}${pn?SIG_LINE:''}</div>`;
+    const SM=cdSummary(name, rows), allPage=pn=>`<div class="rep-sec" style="direction:rtl;color:#000">${repHeadTxt('الكشف الإجمالي — '+esc(name), '')}<div style="font-size:26px;font-weight:900;margin:6px 0 10px">ملخص الحساب</div>${SM}${pn?SIG_LINE:''}</div>`;
     const views=M.map(g=>{ const L=PG.filter(x=>x.g===g); return {key:g.m, label:'كشف شهر '+mName(g.m), screen:EN(L.map((x,i)=>mpage(x,i,L.length,false)).join('<div style="height:22px"></div>')), pages:L.map((x,i)=>EN(mpage(x,i,L.length,true)))}; });
     views.push({key:'all', label:'الكشف الإجمالي', screen:EN(allPage(false)), pages:[EN(allPage(true))]});
     return {views}; }
