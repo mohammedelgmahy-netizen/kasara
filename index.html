@@ -13186,7 +13186,7 @@ function contractorStmtRows(name){
     } else {
         (db.ctrExtracts||[]).filter(x=>normName(x.name)===normName(name)).forEach(x=>ev.push(x.extra
             ? (x.discount ? {date:x.date, eff:x.to||x.date, ord:1, desc:'خصم'+(x.notes?' — '+x.notes:''), sin:0, credit:0, debit:-(Number(x.amount)||0)} : {date:x.date, eff:x.to||x.date, xk:'extra', xlbl:(x.final?'مستخلص نهائي — تقدير السن':(x.low||x.sinAdj?'':'عمل إضافي — ')+(x.equip||'')+(x.notes?' — '+x.notes:'')), ord:0, desc: x.final ? 'مستخلص نهائي — تقدير السن (تسوية أخيرة)' : `${x.low||x.sinAdj?'':'عمل إضافي — '}${x.equip}${x.from?' '+dmy(x.from)+' → '+dmy(x.to):''} — ${nfmt(x.qty)} × ${nfmt(x.rate)}${x.notes?' — '+x.notes:''}`, sin:0, xqty:(x.final?0:Number(x.qty)||0), xprice:(x.final?0:Number(x.rate)||0), credit:Number(x.amount)||0, debit:0})
-            : {date:x.date, ord:0, desc:`مستخلص${(l=>l==='بدون معدة'?'':' '+l)(ctrEqLbl(name,x.equip))} ${x.from?dmy(x.from)+' → '+dmy(x.to):''} — ${nfmt(x.qty)} متر${x.notes?' — '+x.notes:''}`, sin:Number(x.qty)||0, xprice:Number(x.rate)||0, eff:x.to||x.date, xk:'ext', xlbl:(l=>l==='بدون معدة'?'':l)(ctrEqLbl(name,x.equip)), xnotes:x.notes||'', credit:Number(x.amount)||0, debit:0}));
+            : {date:x.date, ord:0, desc:`مستخلص${(l=>l==='بدون معدة'?'':' '+l)(ctrEqLbl(name,x.equip))} ${x.from?dmy(x.from)+' → '+dmy(x.to):''} — ${nfmt(x.qty)} متر${x.notes?' — '+x.notes:''}`, sin:Number(x.qty)||0, xprice:Number(x.rate)||0, eff:x.to||x.date, xk:'ext', xfrom:x.from||'', xto:x.to||'', xlbl:(l=>l==='بدون معدة'?'':l)(ctrEqLbl(name,x.equip)), xnotes:x.notes||'', credit:Number(x.amount)||0, debit:0}));
     }
     const ctrCats = (db.expenses||[]).filter(c=>c.nameType==='contractors').map(c=>c.name);
     (db.expensesData||[]).filter(x=>ctrCats.includes(x.category) && normName(x.name)===normName(name)).forEach(x=>ev.push({date:x.date, ord:1, desc:(x.payType==='settle'?'سداد — ':'عهدة — ')+(x.desc||x.notes||''), acc:x.account||'', debit:Number(x.paid)||0, credit:0}));
@@ -13632,6 +13632,25 @@ function ctrWeekNums(name, from, to){ const {rows}=contractorStmtRows(name); let
     rows.forEach(r=>{ const e=r.eff||r.date||''; if(r.ord<0 || (from && e<from)) { prev += (r.credit||0)-(r.debit||0); return; } if(to && e>to) return;
         if(r.day || r.xk || (r.credit||0)>0) work += r.credit||0; if((r.debit||0)>0){ if(r.item) sol += r.debit; else paid += r.debit; } });
     return {prev, work, sol, paid, fin:prev+work-sol-paid}; }
+/* محمد 2026-12-07: «سن ١ لوحده و١.٥ لوحده والطبقة لوحدها، كل صنف لوحده، الإجمالي تحت» — سطر صافي السن في المستخلص بيتقسم لكل صنف من بونات الفترة (عرض بس).
+   نفس سعر المتر؛ الكميات = صافي سن كل صنف؛ لو فيه سن قديم مخصوم أو المستخلص المحفوظ متعدل بإيده بيظهر سطر فرق، والإجمالي = المستخلص المحفوظ بالظبط */
+function ctrSizeSplit(name, r){ try{
+    const Q=Number(r.sin)||0, P=Number(r.xprice)||0, V=Number(r.credit)||0, f=r.xfrom, t=r.xto; if(!(Q>0) || !(P>0) || !f || !t) return null;
+    if(codedRate(name, (db.ctrExtracts||[]).find(x=>!x.extra && normName(x.name)===normName(name) && x.from===f && x.to===t)?.equip)>=200) return null;
+    const LR=ctrLowRule(name), G={};
+    contractorBons(name).forEach(b=>{ const d=b.date||''; if(d<f || d>t) return; const q=b.q||{};
+        DL_SIZES.forEach(z=>{ const v=Number(q[z.key])||0; if(!v) return; const fc = z.key==='tabaqa' ? tabPct(b)/100 : sinFactor(z.key,d);
+            if(LR && fc*100<LR.pct) return; if(!(fc>0)) return; (G[z.key]=G[z.key]||{z, net:0, pc:new Set()}); G[z.key].net+=v*fc; G[z.key].pc.add(Math.round(fc*100)); }); });
+    const L=DL_SIZES.filter(z=>G[z.key] && G[z.key].net>0.0001).map(z=>G[z.key]); if(!L.length) return null;
+    const old=ctrSinIn(name,f,t).old||0, S=L.reduce((a,g)=>a+g.net,0), diff=Q-(S-old);
+    const r2=v=>Math.round(v*100)/100, out=[];
+    L.forEach(g=>{ const pc=[...g.pc]; out.push({l:g.z.label+(pc.length===1&&pc[0]===100?'':` (صافي سن ${pc.join(' و')}%)`), qv:g.net}); });
+    if(old>0.005) out.push({l:'سن قديم مش محسوب', qv:-old});
+    if(Math.abs(diff)>=0.005) out.push({l:'فرق الأمتار (المستخلص المحفوظ)', qv:diff});
+    let acc=0; out.forEach((o,i)=>{ o.v = i===out.length-1 ? V-acc : Math.round(o.qv*P); acc+=o.v; o.q=nfmt(r2(o.qv))+' متر'; o.p=nfmt(P); });
+    const sfx=(r.xlbl?' — '+r.xlbl:'')+(r.xnotes?' — '+r.xnotes:'');
+    if(out.length>1) out.push({l:'إجمالي صافي السن'+sfx, q:nfmt(r2(Q))+' متر', p:nfmt(P), v:V, tot:true}); else out[0].l+=sfx;
+    return out; }catch(e){ console.warn(e); return null; } }
 function ctrWeeklySheetHtml0(name, from, to){
     const {rows} = contractorStmtRows(name);
     const B='border:1px solid #111;padding:9px 10px;text-align:center;', TH=B+'background:#f1f5f9;font-weight:800;';
@@ -13642,12 +13661,14 @@ function ctrWeeklySheetHtml0(name, from, to){
     const nb = contractorBons(name).filter(r=>(!from||(r.date||'')>=from) && (!to||(r.date||'')<=to)).length;
     const work=[]; let dayQ=0, dayV=0, dayN=0, dayP=0;
     W.forEach(r=>{ if(r.day){ dayQ+=r.sin||0; dayV+=r.credit||0; dayN+=r.n||0; dayP=r.price||dayP; }
-        else if(r.xk==='ext') work.push({l:'صافي السن'+(r.xlbl?' — '+r.xlbl:'')+(r.xnotes?' — '+r.xnotes:''), q:nfmt(r.sin)+' متر', p:r.xprice?nfmt(r.xprice):'', v:r.credit||0});
+        else if(r.xk==='ext'){ const S=(W.filter(z=>z.xk==='ext').length===1) ? ctrSizeSplit(name, r) : null;
+            if(S){ S.forEach(z=>work.push(z)); }
+            else work.push({l:'صافي السن'+(r.xlbl?' — '+r.xlbl:'')+(r.xnotes?' — '+r.xnotes:''), q:nfmt(r.sin)+' متر', p:r.xprice?nfmt(r.xprice):'', v:r.credit||0}); }
         else if(r.xk==='extra') work.push({l:r.xlbl, q:r.xqty?nfmt(r.xqty):'', p:r.xprice?nfmt(r.xprice):'', v:r.credit||0});
         else if((r.credit||0)>0) work.push({l:r.desc, q:'', p:'', v:r.credit}); });
     if(dayN || dayV) work.unshift({l:`صافي السن`, q:nfmt(Math.round(dayQ*100)/100)+' متر', p:dayP?nfmt(dayP):'', v:dayV});
     const sol=W.filter(r=>r.item && (r.debit||0)>0), paid=W.filter(r=>!r.item && (r.debit||0)>0);
-    const tw=work.reduce((a,x)=>a+x.v,0), ts=sol.reduce((a,r)=>a+r.debit,0), tp=paid.reduce((a,r)=>a+r.debit,0), fin=prev+tw-ts-tp;
+    const tw=work.reduce((a,x)=>a+(x.tot?0:x.v),0), ts=sol.reduce((a,r)=>a+r.debit,0), tp=paid.reduce((a,r)=>a+r.debit,0), fin=prev+tw-ts-tp;
     const balTxt = v => n0(Math.abs(v)) + (Math.round(v)<0 ? ' عليه' : Math.round(v)>0 ? ' ليه' : '');
     const sec = t => `<div style="font-weight:800;margin:14px 0 6px;font-size:20px">${t}</div>`;
     const none = (t,c) => `<tr><td colspan="${c}" style="${B}color:#666">${t}</td></tr>`;
@@ -13663,7 +13684,7 @@ function ctrWeeklySheetHtml0(name, from, to){
         <tr><td colspan="2" style="${B}font-weight:800">الأسبوع من ${from?dmy(from):'البداية'} حتى ${to?dmy(to):dmy(todayISO())}</td></tr></table>
       ${sec('١) شغل الأسبوع')}
       <table style="width:100%;border-collapse:collapse"><tr><th style="${TH}">البيان</th><th style="${TH}">الكمية</th><th style="${TH}">السعر</th><th style="${TH}">القيمة</th></tr>
-        ${work.length ? work.map(x=>`<tr><td style="${B}text-align:right">${esc(x.l)}</td><td style="${B}white-space:nowrap">${x.q}</td><td style="${B}">${x.p}</td><td style="${B}">${n0(x.v)}</td></tr>`).join('') : none('مفيش شغل مسجل في الأسبوع ده',4)}
+        ${work.length ? work.map(x=>`<tr${x.tot?' style="background:#fef9c3;font-weight:800"':''}><td style="${B}text-align:right">${esc(x.l)}</td><td style="${B}white-space:nowrap">${x.q}</td><td style="${B}">${x.p}</td><td style="${B}">${n0(x.v)}</td></tr>`).join('') : none('مفيش شغل مسجل في الأسبوع ده',4)}
         <tr style="background:#ecfdf5;font-weight:800"><td style="${B}text-align:right" colspan="3">إجمالي شغل الأسبوع</td><td style="${B}">${n0(tw)}</td></tr></table>
       ${sec('٢) سولار وأصناف اتصرفت له في الأسبوع')}
       <table style="width:100%;border-collapse:collapse"><tr><th style="${TH}">التاريخ</th><th style="${TH}">الصنف</th><th style="${TH}">الكمية</th><th style="${TH}">السعر</th><th style="${TH}">القيمة</th></tr>
