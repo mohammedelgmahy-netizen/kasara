@@ -13291,6 +13291,8 @@ function cwOpen(i){ const w=(window.__cwW||[])[i], name=window.__cwN; if(!w) ret
     document.body.appendChild(m); }
 /* v1378 محمد 2026-12-07 «عاوز زي ده … لكله»: كشف تفصيلي لصاحب المعدة من أول يوم — كل حركة بتاريخها والرصيد بعد كل سطر وإجمالي كل شهر.
    عرض بس: القديم من الكراسة (db.ctrHist زي أرصدة الأسابيع)، والجديد من حركات كشفه (contractorStmtRows). مفيش أي كتابة في db. */
+/* v1379 محمد «مش عاوز تقريب لامتار السن»: الأمتار بالكسور زي ما هي */
+const __NF6 = new Intl.NumberFormat('ar-EG',{maximumFractionDigits:6}); function cdQ(n){ return __sepFix(__NF6.format(Number(n)||0)); }
 function cdRows(name){ const c=ctrOf(name)||{}, out=[]; const oT=Number(c.openTotal)||0, oP=Number(c.openPaid)||0, ob=Number(c.openBal)||0, hasOpen=!!(c.openDate && (oT||oP||ob));
     const add=(date,desc,q,p,cr,db,k)=>out.push({date, desc, q:q||'', p:p||'', cr:cr||0, db:db||0, k:k||''});
     if(hasOpen){ const W=cwWeeks(name).weeks.filter(w=>w.old);
@@ -13298,8 +13300,8 @@ function cdRows(name){ const c=ctrOf(name)||{}, out=[]; const oT=Number(c.openTo
             if(w.lump){ add(d,'الحساب القديم كله (من التكويد)','','',oT||(ob>0?ob:0),oP||(ob<0?-ob:0),'old'); return; }
             if(w.gap){ if(w.work===null){ const net=Math.round(((w.bal||0)-(w.prev||0))*100)/100; add(d,'باقي الحساب القديم '+dmy(w.from)+' – '+dmy(w.to)+' (فرق محسوب)','','',net>0?net:0,net<0?-net:0,'old'); }
                 else add(d,'باقي الحساب القديم '+dmy(w.from)+' – '+dmy(w.to)+' (محسوب)','','',w.work,w.paid,'old'); return; }
-            const s=w.src||{}; let sum=0;
-            const base=Number(s.work)||0; add(d,'مستخلص '+dmy(w.from)+' – '+dmy(w.to), s.qty?nfmt(s.qty)+' '+(s.unit||'متر'):'', s.rate?nfmt(s.rate):'', base,0); sum+=base;
+            const s=w.src||{}; let sum=0; const xq=(db.ctrExtracts||[]).find(x=>!x.extra && normName(x.name)===normName(name) && x.from===w.from && x.to===w.to); /* الكراسة متقربة لرقمين؛ المستخلص المحفوظ فيه الكمية بالظبط */
+            const base=Number(s.work)||0; add(d,'مستخلص '+dmy(w.from)+' – '+dmy(w.to), (xq&&xq.qty)?cdQ(xq.qty)+' '+(s.unit||'متر'):s.qty?cdQ(s.qty)+' '+(s.unit||'متر'):'', s.rate?nfmt(s.rate):'', base,0); sum+=base;
             if(s.extra){ add(d,'أعمال إضافية','','',s.extra,0); sum+=Number(s.extra)||0; }
             (s.other||[]).forEach(o=>{ add(d,String(o[0]),'','',o[1],0); sum+=Number(o[1])||0; });
             const diff=Math.round(((w.work||0)-sum)*100)/100; if(Math.abs(diff)>0.5) add(d,'فرق في الكراسة','','',diff>0?diff:0,diff<0?-diff:0);
@@ -13307,9 +13309,9 @@ function cdRows(name){ const c=ctrOf(name)||{}, out=[]; const oT=Number(c.openTo
     let start=null; if(hasOpen){ start=(oT||oP)?oT-oP:ob; }
     const R=contractorStmtRows(name).rows.filter(r=>!(r.ord<0));
     R.forEach(r=>{ let what, q='', p='';
-        if(r.day){ what=`سن من الكسارة (${nfmt(r.n)} بون)`; q=nfmt(Math.round(r.sin*100)/100)+' متر'; p=r.price?nfmt(r.price):''; }
+        if(r.day){ what=`سن من الكسارة (${nfmt(r.n)} بون)`; q=cdQ(r.sin)+' متر'; p=r.price?nfmt(r.price):''; }
         else if(r.item){ what=r.item; q=r.qtyTxt||''; p=r.price?nfmt(r.price):''; }
-        else { what=r.desc||''; if(r.sin) q=nfmt(r.sin)+' متر'; else if(r.xqty) q=nfmt(r.xqty); if(r.xprice) p=nfmt(r.xprice); }
+        else { what=(r.desc||'').replace(/— [\d٠-٩٬٫,.]+ متر/, ()=>'— '+cdQ(r.sin)+' متر'); if(r.sin) q=cdQ(r.sin)+' متر'; else if(r.xqty) q=cdQ(r.xqty); if(r.xprice) p=nfmt(r.xprice); }
         out.push({date:r.date||'', desc:what, q, p, cr:r.credit||0, db:r.debit||0, k:(r.debit&&!r.credit)?'pay':'', nw:true}); });
     return {rows:out, start, hasOpen}; }
 function cdRender(){ const sel=document.getElementById('cd-name'), box=document.getElementById('cd-body'); if(!sel||!box) return;
