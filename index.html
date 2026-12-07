@@ -13188,7 +13188,7 @@ function contractorStmtRows(name){
     }
     const ctrCats = (db.expenses||[]).filter(c=>c.nameType==='contractors').map(c=>c.name);
     (db.expensesData||[]).filter(x=>ctrCats.includes(x.category) && normName(x.name)===normName(name)).forEach(x=>ev.push({date:x.date, ord:1, desc:(x.payType==='settle'?'سداد — ':'عهدة — ')+(x.desc||x.notes||''), acc:x.account||'', debit:Number(x.paid)||0, credit:0}));
-    (db.stockIssues||[]).filter(s=>normName(s.name)===normName(name)).forEach(s=>ev.push({date:s.date, ord:2, item:s.item, qtyTxt:`${nfmt(Number(s.qty)||0)} ${s.unit||''}`, price:Number(s.price)||0, desc:`${s.item} ${nfmt(s.qty)} ${s.unit||''} × ${nfmt(s.price)}${s.equip?' — '+s.equip:''}${s.notes?' — '+s.notes:''}`, debit:Math.round((Number(s.qty)||0)*(Number(s.price)||0)), credit:0}));
+    (db.stockIssues||[]).filter(s=>normName(s.name)===normName(name)).forEach(s=>ev.push({date:s.date, ord:2, item:s.item, rq:Number(s.qty)||0, rp:Number(s.price)||0, qtyTxt:`${nfmt(Number(s.qty)||0)} ${s.unit||''}`, price:Number(s.price)||0, desc:`${s.item} ${nfmt(s.qty)} ${s.unit||''} × ${nfmt(s.price)}${s.equip?' — '+s.equip:''}${s.notes?' — '+s.notes:''}`, debit:Math.round((Number(s.qty)||0)*(Number(s.price)||0)), credit:0}));
     (db.equipmentRepayments||[]).filter(r=>!r.deduct && normName(r.name)===normName(name)).forEach(r=>ev.push({date:r.date, ord:3, desc:'سداد سولار نقدي — '+(r.notes||''), debit:0, credit:Number(r.amount)||0}));
     ev.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.ord-b.ord);
     /* رصيد افتتاحي من التكويد: حسابه يبدأ من openDate بالرصيد المكتوب، وأي حركات قبل اليوم ده بتتشال (محمد 2026-11-09) */
@@ -13310,7 +13310,7 @@ function cdRows(name){ const c=ctrOf(name)||{}, out=[]; const oT=Number(c.openTo
     const R=contractorStmtRows(name).rows.filter(r=>!(r.ord<0));
     R.forEach(r=>{ let what, q='', p='';
         if(r.day){ what=`سن من الكسارة (${nfmt(r.n)} بون)`; q=cdQ(r.sin)+' متر'; p=r.price?nfmt(r.price):''; }
-        else if(r.item){ what=r.item; q=r.qtyTxt||''; p=r.price?nfmt(r.price):''; }
+        else if(r.item){ what=r.item; q=r.rq!==undefined ? cdQ(r.rq)+' '+((r.qtyTxt||'').split(' ').slice(1).join(' ')) : (r.qtyTxt||''); p=r.rp?cdQ(r.rp):(r.price?nfmt(r.price):''); } /* v1380 السولار كمان من غير تقريب */
         else { what=(r.desc||'').replace(/— [\d٠-٩٬٫,.]+ متر/, ()=>'— '+cdQ(r.sin)+' متر'); if(r.sin) q=cdQ(r.sin)+' متر'; else if(r.xqty) q=cdQ(r.xqty); if(r.xprice) p=nfmt(r.xprice); }
         out.push({date:r.date||'', desc:what, q, p, cr:r.credit||0, db:r.debit||0, k:(r.debit&&!r.credit)?'pay':'', nw:true}); });
     return {rows:out, start, hasOpen}; }
