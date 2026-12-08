@@ -793,8 +793,8 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                         <div><label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label><input id="dl-date" type="date" required class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                         <div><label class="block text-xs font-bold text-slate-600 mb-1">رقم البون</label><div class="flex gap-1"><input id="dl-bon" type="text" inputmode="numeric" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm font-extrabold text-slate-800" title="الرقم بيتكتب لوحده، وتقدر تغيره بإيدك لأي رقم مش متسجل"><button type="button" id="dl-bon-manual" onclick="toggleManualBon()" title="رقم بون نسيته" class="shrink-0 bg-amber-100 border border-amber-300 text-amber-900 rounded-lg px-2 text-xs font-bold whitespace-nowrap">بون فات</button></div></div>
                         <div class="col-span-2"><label class="block text-xs font-bold text-slate-600 mb-1">اسم العميل</label><select id="dl-client" required onchange="dlClientPrice(); dlClientBal()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></select><div id="dl-client-bal" class="text-xs font-bold mt-1"></div></div>
-                        <div><label class="block text-xs font-bold text-slate-600 mb-1">رقم الجرار</label><input id="dl-tractor" type="text" oninput="dlTractorFill()" autocomplete="off" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"><datalist id="dl-tractor-list"></datalist></div>
-                        <div><label class="block text-xs font-bold text-slate-600 mb-1">رقم المقطورة</label><input id="dl-trailer" type="text" oninput="dlTrailerFill()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
+                        <div><label class="block text-xs font-bold text-slate-600 mb-1">رقم الجرار</label><input id="dl-tractor" type="text" oninput="dlTractorFill()" autocomplete="off" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"><datalist id="dl-tractor-list"></datalist><datalist id="dl-trailer-list"></datalist></div>
+                        <div><label class="block text-xs font-bold text-slate-600 mb-1">رقم المقطورة</label><input id="dl-trailer" type="text" list="dl-trailer-list" oninput="dlTrailerFill()" autocomplete="off" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                         <div><label class="block text-xs font-bold text-slate-600 mb-1">التكعيب</label><input id="dl-cube" type="text" onfocus="this.dataset.prev=this.value" oninput="dlCubeChanged(this)" placeholder="بيتكتب لوحده لو الجرار متسجل" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                     </div>
                     <div id="dl-size-btns" class="flex flex-wrap items-center gap-2"></div>
@@ -7247,7 +7247,7 @@ function csAddCube(html, x){ try{ const d=document.createElement('div'); d.inner
     const tb=[...d.querySelectorAll('table')].find(t=>[...t.rows].some(isHead)); if(!tb) return html;
     const hr=[...tb.rows].find(isHead); if(/التكعيب/.test(hr.textContent)) return html;
     const bons=clientBons(x.name, x.from, x.to);
-    const cubeOf=(tr,tl)=>{ const V=(db.vehicles||[]).find(v=>String(v.plate)===String(tr)); return [...new Set(bons.filter(r=>(r.tractor||'-')===tr && (r.trailer||'-')===tl).map(r=>String(r.cube||(V&&V.cube)||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^0-9.]/g,'')).filter(Boolean))].map(v=>nfmt(Number(v))).join(' / '); };
+    const cubeOf=(tr,tl)=>{ const V=vehExact(tr, tl==='-'?'':tl); if(vehSame(tr).length>1 && V && V.cube) return nfmt(Number(String(V.cube).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^0-9.]/g,''))); return [...new Set(bons.filter(r=>(r.tractor||'-')===tr && (r.trailer||'-')===tl).map(r=>String(r.cube||(V&&V.cube)||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^0-9.]/g,'')).filter(Boolean))].map(v=>nfmt(Number(v))).join(' / '); };
     let started=false;
     [...tb.rows].forEach((row,i)=>{ const c=[...row.cells]; if(!c.length) return;
         if(row===hr){ const n=document.createElement(c[1].tagName); n.setAttribute('style',c[1].getAttribute('style')||''); n.textContent='التكعيب'; (c[2]||c[1]).after(n); started=true; return; }
@@ -7276,7 +7276,7 @@ function clientSheetHtml0(name){
     /* محمد 2026-11-16: «طبقة 60% سن» — نسبة السن اللي بتتكتب في البون جنب «طبقة» */
     const tbPct=(()=>{ const P=[...new Set(clientBons(name, D.from, D.to).filter(r=>Number((r.q||{}).tabaqa)>0).map(r=>Number(r.tabaqaPct)||50))].sort((a,b)=>a-b); return P.length?P.map(v=>v+'%').join(' / ')+' سن':''; })();
     /* محمد 2026-11-19: «عاوز تكعيب البونات في كشف الحساب» — تكعيب بونات كل عربية في الفترة */
-    const cubeOf=c=>{ const V=(db.vehicles||[]).find(v=>String(v.plate)===String(c.tractor)); const S=[...new Set(clientBons(name, D.from, D.to).filter(r=>(r.tractor||'-')===c.tractor && (r.trailer||'-')===c.trailer).map(r=>String(r.cube||(V&&V.cube)||'').replace(/[^0-9.٠-٩]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))).filter(Boolean))]; return S.map(v=>nfmt(Number(v))).join(' / '); };
+    const cubeOf=c=>{ const V=vehExact(c.tractor, c.trailer==='-'?'':c.trailer); if(vehSame(c.tractor).length>1 && V && V.cube) return nfmt(Number(String(V.cube).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.]/g,''))); const S=[...new Set(clientBons(name, D.from, D.to).filter(r=>(r.tractor||'-')===c.tractor && (r.trailer||'-')===c.trailer).map(r=>String(r.cube||(V&&V.cube)||'').replace(/[^0-9.٠-٩]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))).filter(Boolean))]; return S.map(v=>nfmt(Number(v))).join(' / '); };
     const head=`<tr><th style="${B}">سيارة</th><th style="${B}">مقطورة</th><th style="${B}">العدد</th><th style="${B}">التكعيب</th>${sz.map(x=>`<th style="${B}">${esc(x.label)}${x.key==='tabaqa'&&tbPct?' '+tbPct:''}</th>`).join('')}</tr>`;
     const rows=D.cars.map((c,ci)=>`<tr style="cursor:pointer" title="دوس لتعديل كميات بونات العربية" onclick="csCarBons(${ci})"><td style="${B}">${esc(c.tractor)}</td><td style="${B}">${esc(c.trailer)}</td><td style="${B}">${nfmt(c.n)}</td><td style="${B}">${cubeOf(c)}</td>${sz.map(x=>`<td style="${B}">${nb(c.q[x.key])}</td>`).join('')}</tr>`); /* محمد 2026-11-18: عدد نقلات كل صنف جنب كميته */
     while(rows.length<4) rows.push(`<tr>${('<td style="'+B+'height:30px"></td>').repeat(4+sz.length)}</tr>`);
@@ -10103,6 +10103,9 @@ function postTipShare(r){
 }
 function removeTipShare(bonId){ db.expensesData = (db.expensesData||[]).filter(x=>!(x.tipDeposit && x.tipBonId===bonId)); }
 function codedVehicle(plate, trailer){ const L=(db.vehicles||[]).filter(x=>normPlate(x.plate)===normPlate(plate||'')); if(L.length>1 && trailer!==undefined){ const m=L.find(x=>normPlate(x.trailer||'')===normPlate(trailer||'')); if(m) return m; } return L[0]; }
+/* v1400 محمد «فيه عربيتين ليهم نفس رقم الجرار والمقطورة مختلفة… عاوز التكعيب ال انا كاتبه ف البرنامج بس»: لو الجرار متكرر، العربية بتتحدد بالمقطورة بالظبط — من غير مقطورة مطابقة مفيش تكعيب */
+function vehSame(plate){ return (db.vehicles||[]).filter(x=>normPlate(x.plate)===normPlate(plate||'')); }
+function vehExact(plate, trailer){ const L=vehSame(plate); if(L.length<2) return L[0]; return L.find(x=>normPlate(x.trailer||'')===normPlate(trailer||'')); }
 function vehRef(k){ return typeof k==='number' ? (db.vehicles||[]).find(v=>Number(v.code)===k) : codedVehicle(k); }
 /* أزرار الصنف: دوسة واحدة تحط تكعيب العربية في الصنف ده */
 function dlCubeNum(){ const t=String(document.getElementById('dl-cube')?.value||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(',','.'); const n=parseFloat(t.replace(/[^0-9.]/g,'')); return isNaN(n)?0:n; }
@@ -10192,14 +10195,17 @@ function aiBonFill(d){
 }
 function dlTrailerFill(){ /* v1393: نفس الجرار بأكتر من مقطورة — التكعيب حسب المقطورة */
     const tr=document.getElementById('dl-tractor'), tl=document.getElementById('dl-trailer'); if(!tr||!tl) return; delete tl.dataset.auto;
-    if((db.vehicles||[]).filter(x=>normPlate(x.plate)===normPlate(tr.value)).length<2) return;
-    const v=codedVehicle(tr.value, tl.value); if(!v || normPlate(v.trailer||'')!==normPlate(tl.value)) return;
-    const cubeEl=document.getElementById('dl-cube'), prev=Number(cubeEl.value)||0, nc=Number(v.cube)||0; cubeEl.value=v.cube||'';
+    if(vehSame(tr.value).length<2) return;
+    const v=vehExact(tr.value, tl.value);
+    const cubeEl=document.getElementById('dl-cube'), prev=Number(cubeEl.value)||0, nc=v?(Number(v.cube)||0):0; cubeEl.value=v?(v.cube||''):'';
+    tr.style.borderColor = v ? '' : '#e11d48';
     if(prev && prev!==nc) DL_SIZES.forEach(sz=>{ const q=document.getElementById('dl-q-'+sz.key); if(q && Number(q.value)===prev) q.value = nc ? nc : ''; });
     try{ renderSizeBtns(); }catch(e){}
 }
 function dlTractorFill(){
-    const el = document.getElementById('dl-tractor'), v = codedVehicle(el.value);
+    const el = document.getElementById('dl-tractor'), tl0 = document.getElementById('dl-trailer'), L = vehSame(el.value), multi = L.length>1;
+    const v = multi ? vehExact(el.value, tl0 && !tl0.dataset.auto ? tl0.value : '') : L[0];
+    { const dlt=document.getElementById('dl-trailer-list'); if(dlt) dlt.innerHTML = multi ? L.map(x=>`<option value="${esc(x.trailer||'')}">${esc((x.cube?x.cube+' م':''))}</option>`).join('') : ''; if(tl0) tl0.placeholder = multi ? 'الجرار ده عليه أكتر من مقطورة — اكتب المقطورة' : ''; }
     const cubeEl = document.getElementById('dl-cube'), prevCube = Number(cubeEl.value)||0, newCube = v ? (Number(v.cube)||0) : 0;
     cubeEl.value = v ? (v.cube||'') : '';
     // الكمية اللي اتملت من تكعيب العربية القديمة تتغير مع العربية الجديدة (أو تتمسح لو مش متكودة)
@@ -10207,14 +10213,14 @@ function dlTractorFill(){
     /* المقاس متختار قبل الجرار: أول ما التكعيب ييجي الكمية تتملى لوحدها (محمد 2026-11-12) */
     try{ const sel=[...(window.__dlSel||[])]; if(newCube && sel.length===1){ const q=document.getElementById('dl-q-'+sel[0]); if(q && !q.value) q.value=newCube; } }catch(x){}
     const tl = document.getElementById('dl-trailer');
-    if(tl){ if(v){ tl.value = vehKind(v)==='head' ? '' : (v.trailer || ''); tl.dataset.auto='1'; } else if(tl.dataset.auto){ tl.value=''; delete tl.dataset.auto; } }
+    if(tl){ if(multi){ if(!v && tl.dataset.auto){ tl.value=''; delete tl.dataset.auto; } } else if(v){ tl.value = vehKind(v)==='head' ? '' : (v.trailer || ''); tl.dataset.auto='1'; } else if(tl.dataset.auto){ tl.value=''; delete tl.dataset.auto; } }
     const tp = document.getElementById('dl-tip'); /* الإكرامية بيكتبها محمد بإيده في كل بون لأنها مش ثابتة (2026-11-11) — مفيش ملء تلقائي */
     try{ renderSizeBtns(); }catch(e){}
-    el.style.borderColor = (!el.value.trim() || v) ? '' : '#e11d48';
+    el.style.borderColor = (!el.value.trim() || v || multi) ? '' : '#e11d48';
 }
 function fillTractorList(){
     const dl = document.getElementById('dl-tractor-list'); if(!dl) return;
-    dl.innerHTML = (db.vehicles||[]).map(v=>`<option value="${esc(v.plate)}">`).join('');
+    dl.innerHTML = [...new Set((db.vehicles||[]).map(v=>v.plate))].map(p=>`<option value="${esc(p)}">`).join('');
 }
 function clearDriversV1(){
     if(!db.imports) db.imports = {};
@@ -14302,7 +14308,7 @@ function startEdit(kind, id){
         setVal('dl-date', r.date); setVal('dl-bon', r.bon); { const be=document.getElementById('dl-bon'); if(be) be.readOnly=true; } setVal('dl-client', r.client); setVal('dl-tractor', r.tractor); setVal('dl-trailer', r.trailer); setVal('dl-worker', r.worker==='شغل الكسارة' ? 'الكسارة' : (r.worker||''));
         DL_SIZES.forEach(s=>setVal('dl-q-'+s.key, (r.q||{})[s.key]||''));
         setVal('dl-tip', r.tip||''); setVal('dl-price', r.price||''); try{ document.getElementById('dl-price').dataset.touched=1; }catch(e){} setVal('dl-notes', r.notes||''); setVal('dl-pay', r.paidCash?'cash':'credit'); { const de=document.getElementById('dl-disc'); if(de) de.value=r.disc||''; } try{ dlPayToggle(); }catch(e){}
-        const v = (db.vehicles||[]).find(x=>normPlate(x.plate)===normPlate(r.tractor)); setVal('dl-cube', (r.cube!=null && r.cube!=='') ? r.cube : (v&&v.cube||''));
+        const v = vehExact(r.tractor, r.trailer); setVal('dl-cube', (r.cube!=null && r.cube!=='') ? r.cube : (v&&v.cube||''));
         const pctSel = document.getElementById('dl-tabaqa-pct');
         if(pctSel){ const pv = String(r.tabaqaPct||''); if([...pctSel.options].some(o=>o.value===pv)) pctSel.value = pv; else { pctSel.value='custom'; setVal('dl-tabaqa-pct-custom', r.tabaqaPct); } pctSel.dispatchEvent(new Event('change')); }
     } else if(kind==='exp'){
