@@ -7247,7 +7247,7 @@ function csAddCube(html, x){ try{ const d=document.createElement('div'); d.inner
     const tb=[...d.querySelectorAll('table')].find(t=>[...t.rows].some(isHead)); if(!tb) return html;
     const hr=[...tb.rows].find(isHead); if(/التكعيب/.test(hr.textContent)) return html;
     const bons=clientBons(x.name, x.from, x.to);
-    const cubeOf=(tr,tl)=>{ const V=vehExact(tr, tl==='-'?'':tl); if(vehSame(tr).length>1 && V && V.cube) return nfmt(Number(String(V.cube).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^0-9.]/g,''))); return [...new Set(bons.filter(r=>(r.tractor||'-')===tr && (r.trailer||'-')===tl).map(r=>String(r.cube||(V&&V.cube)||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^0-9.]/g,'')).filter(Boolean))].map(v=>nfmt(Number(v))).join(' / '); };
+    const cubeOf=(tr,tl)=>{ const V=vehCoded(tr, tl==='-'?'':tl); if(V && V.cube) return nfmt(Number(String(V.cube).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^0-9.]/g,''))); return [...new Set(bons.filter(r=>(r.tractor||'-')===tr && (r.trailer||'-')===tl).map(r=>String(r.cube||(V&&V.cube)||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^0-9.]/g,'')).filter(Boolean))].map(v=>nfmt(Number(v))).join(' / '); };
     let started=false;
     [...tb.rows].forEach((row,i)=>{ const c=[...row.cells]; if(!c.length) return;
         if(row===hr){ const n=document.createElement(c[1].tagName); n.setAttribute('style',c[1].getAttribute('style')||''); n.textContent='التكعيب'; (c[2]||c[1]).after(n); started=true; return; }
@@ -7276,7 +7276,7 @@ function clientSheetHtml0(name){
     /* محمد 2026-11-16: «طبقة 60% سن» — نسبة السن اللي بتتكتب في البون جنب «طبقة» */
     const tbPct=(()=>{ const P=[...new Set(clientBons(name, D.from, D.to).filter(r=>Number((r.q||{}).tabaqa)>0).map(r=>Number(r.tabaqaPct)||50))].sort((a,b)=>a-b); return P.length?P.map(v=>v+'%').join(' / ')+' سن':''; })();
     /* محمد 2026-11-19: «عاوز تكعيب البونات في كشف الحساب» — تكعيب بونات كل عربية في الفترة */
-    const cubeOf=c=>{ const V=vehExact(c.tractor, c.trailer==='-'?'':c.trailer); if(vehSame(c.tractor).length>1 && V && V.cube) return nfmt(Number(String(V.cube).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.]/g,''))); const S=[...new Set(clientBons(name, D.from, D.to).filter(r=>(r.tractor||'-')===c.tractor && (r.trailer||'-')===c.trailer).map(r=>String(r.cube||(V&&V.cube)||'').replace(/[^0-9.٠-٩]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))).filter(Boolean))]; return S.map(v=>nfmt(Number(v))).join(' / '); };
+    const cubeOf=c=>{ const V=vehCoded(c.tractor, c.trailer==='-'?'':c.trailer); if(V && V.cube) return nfmt(Number(String(V.cube).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.]/g,''))); const S=[...new Set(clientBons(name, D.from, D.to).filter(r=>(r.tractor||'-')===c.tractor && (r.trailer||'-')===c.trailer).map(r=>String(r.cube||(V&&V.cube)||'').replace(/[^0-9.٠-٩]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))).filter(Boolean))]; return S.map(v=>nfmt(Number(v))).join(' / '); };
     const head=`<tr><th style="${B}">سيارة</th><th style="${B}">مقطورة</th><th style="${B}">العدد</th><th style="${B}">التكعيب</th>${sz.map(x=>`<th style="${B}">${esc(x.label)}${x.key==='tabaqa'&&tbPct?' '+tbPct:''}</th>`).join('')}</tr>`;
     const rows=D.cars.map((c,ci)=>`<tr style="cursor:pointer" title="دوس لتعديل كميات بونات العربية" onclick="csCarBons(${ci})"><td style="${B}">${esc(c.tractor)}</td><td style="${B}">${esc(c.trailer)}</td><td style="${B}">${nfmt(c.n)}</td><td style="${B}">${cubeOf(c)}</td>${sz.map(x=>`<td style="${B}">${nb(c.q[x.key])}</td>`).join('')}</tr>`); /* محمد 2026-11-18: عدد نقلات كل صنف جنب كميته */
     while(rows.length<4) rows.push(`<tr>${('<td style="'+B+'height:30px"></td>').repeat(4+sz.length)}</tr>`);
@@ -10106,6 +10106,8 @@ function codedVehicle(plate, trailer){ const L=(db.vehicles||[]).filter(x=>normP
 /* v1400 محمد «فيه عربيتين ليهم نفس رقم الجرار والمقطورة مختلفة… عاوز التكعيب ال انا كاتبه ف البرنامج بس»: لو الجرار متكرر، العربية بتتحدد بالمقطورة بالظبط — من غير مقطورة مطابقة مفيش تكعيب */
 function vehSame(plate){ return (db.vehicles||[]).filter(x=>normPlate(x.plate)===normPlate(plate||'')); }
 function vehExact(plate, trailer){ const L=vehSame(plate); if(L.length<2) return L[0]; return L.find(x=>normPlate(x.trailer||'')===normPlate(trailer||'')); }
+/* v1401 محمد (صورة كشف حسين بو العقاري 6742/7926 «55.5 / 57»): عمود التكعيب في الكشف = التكعيب المكتوب في التكويد للعربية دي بس (رقم واحد) */
+function vehCoded(plate, trailer){ const L=vehSame(plate); return L.find(x=>normPlate(x.trailer||'')===normPlate(trailer||'')) || (L.length===1 ? L[0] : undefined); }
 function vehRef(k){ return typeof k==='number' ? (db.vehicles||[]).find(v=>Number(v.code)===k) : codedVehicle(k); }
 /* أزرار الصنف: دوسة واحدة تحط تكعيب العربية في الصنف ده */
 function dlCubeNum(){ const t=String(document.getElementById('dl-cube')?.value||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(',','.'); const n=parseFloat(t.replace(/[^0-9.]/g,'')); return isNaN(n)?0:n; }
