@@ -15838,23 +15838,21 @@ function ctotData(name){ const bons=clientBons(name,'',''), rows=getClientAccoun
     let deb=0,paid=0,np=0,open=0,first=''; rows.forEach(r=>{ if(r.openAdj){ open+=(r.debit||0)-(r.credit||0); return; } deb+=r.debit||0; if(r.credit>0){ paid+=r.credit; np++; } if(r.date&&(!first||r.date<first)) first=r.date; });
     const took=deb+(open>0?open:0), paidT=paid+(open<0?-open:0);
     return {name, first, S:Object.values(S), nb:bons.length, other:deb-bv, open, took, paid:paidT, np, bal:took-paidT}; }
-function ctotHtml(D){ const E=v=>Number(Math.round(v)).toLocaleString('en-US'), Q=v=>Number(Math.round(v*100)/100).toLocaleString('en-US'), dd=d=>d?d.split('-').reverse().join('/'):'';
-    const B='border:1.5px solid #111;padding:9px 12px;text-align:center;font-weight:700;color:#000;', th=x=>`<th style="${B}color:#fff;background:#3b1f6e">${x}</th>`;
-    let h=`<div dir="rtl" style="background:#fff;max-width:900px;margin:0 auto;padding:24px;font-family:Cairo,Tahoma,sans-serif;font-size:20px;color:#000">
- <div style="text-align:center;font-size:28px;font-weight:800;color:#3b1f6e">${escapeHtmlSafe(siteName())}</div>
- <div style="text-align:center;font-size:25px;font-weight:800;margin:6px 0">كشف حساب مجمع — ${escapeHtmlSafe(D.name)}</div>
- <div style="text-align:center;font-size:19px;margin-bottom:16px">من أول يوم ${dd(D.first)} لحد ${dd(todayISO())}</div>
- <div style="font-size:22px;font-weight:800;margin:8px 0">اللي أخده</div>
- <table style="width:100%;border-collapse:collapse"><tr>${th('الصنف')}${th('عدد البونات')}${th('الكمية (متر)')}${th('القيمة')}</tr>`;
-    D.S.forEach((o,i)=>{ h+=`<tr style="background:${i%2?'#f5f2fb':'#fff'}"><td style="${B}">${escapeHtmlSafe(o.l)}</td><td style="${B}">${o.n}</td><td style="${B}">${Q(o.q)}</td><td style="${B}">${E(o.v)}</td></tr>`; });
-    if(Math.round(D.other)) h+=`<tr><td style="${B}">فواتير تانية</td><td style="${B}"></td><td style="${B}"></td><td style="${B}">${E(D.other)}</td></tr>`;
-    if(D.open>0) h+=`<tr><td style="${B}">رصيد قديم</td><td style="${B}"></td><td style="${B}"></td><td style="${B}">${E(D.open)}</td></tr>`;
-    const tq=D.S.reduce((a,o)=>a+o.q,0);
-    h+=`<tr style="background:#fde68a"><td style="${B}">إجمالي اللي أخده</td><td style="${B}">${D.nb}</td><td style="${B}">${Q(tq)}</td><td style="${B}">${E(D.took)}</td></tr></table>
- <table style="width:70%;margin:26px auto 0;border-collapse:collapse;font-size:23px">
- <tr><td style="${B}background:#ede9fe">اللي أخده</td><td style="${B}">${E(D.took)}</td></tr>
- <tr><td style="${B}background:#ede9fe">اللي دفعه (${D.np} مرة)</td><td style="${B}">${E(D.paid)}</td></tr>
- <tr style="background:#fde68a"><td style="${B}">${Math.round(D.bal)<0?'المتبقي له':'المتبقي عليه'}</td><td style="${B}color:#b91c1c;font-size:26px">${E(Math.abs(D.bal))}</td></tr></table></div>`; return h; }
+function ctotHtml(D){ /* v1407 محمد «ايع الشكل ده» + «المسميات»: شكل كشف الحساب العادي (اختار الأول) + ألفاظ محاسبية */ const B='border:1px solid #111;padding:8px 10px;text-align:center;'; const E=v=>nfmt(Math.round(v)), Q=v=>nfmt(Math.round(v*100)/100), esc=escapeHtmlSafe;
+ const tq=D.S.reduce((a,o)=>a+o.q,0);
+ let rows=D.S.map(o=>`<tr><td style="${B}">${esc(o.l)}</td><td style="${B}">${nfmt(o.n)}</td><td style="${B}">${Q(o.q)}</td><td style="${B}">${E(o.v)}</td></tr>`).join('');
+ if(Math.round(D.other)) rows+=`<tr><td style="${B}">فواتير أخرى</td><td style="${B}"></td><td style="${B}"></td><td style="${B}">${E(D.other)}</td></tr>`;
+ if(D.open>0) rows+=`<tr><td style="${B}">رصيد أول المدة</td><td style="${B}"></td><td style="${B}"></td><td style="${B}">${E(D.open)}</td></tr>`;
+ const sl=(l,v,bg)=>`<tr style="font-weight:800${bg?';background:#f1f5f9':''}"><td style="${B};width:55%">${l}</td><td style="${B}">${v}</td></tr>`;
+ return sheetDark(`<div class="cs-sheet" style="direction:rtl;color:#111;font-size:18px;font-weight:700;min-width:560px;max-width:900px;margin:0 auto">
+  <table style="width:100%;border-collapse:collapse;margin-bottom:-1px"><tr>
+   <td style="${B};font-size:22px;font-weight:800;padding:14px">${/نقدي/.test(D.name)?'':'السيد/ '}${esc(D.name)}<div style="font-size:17px;margin-top:6px">كشف حساب مجمع</div></td>
+   <td style="${B};width:24%;font-weight:800">${brandLogoSrc()?`<img src="${brandLogoSrc()}" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:8px;display:block;margin:0 auto 4px">`:''}كسارة الديار</td></tr>
+   <tr><td colspan="2" style="${B};font-weight:700">من أول يوم ${dmy(D.first)} حتى ${dmy(todayISO())}</td></tr></table>
+  <table style="width:100%;border-collapse:collapse"><tr style="font-weight:800;background:#f1f5f9"><td style="${B}">الصنف</td><td style="${B}">عدد البونات</td><td style="${B}">الكمية (متر)</td><td style="${B}">القيمة</td></tr>${rows}
+  <tr style="font-weight:800;background:#f1f5f9"><td style="${B}">إجمالي المبيعات</td><td style="${B}">${nfmt(D.nb)}</td><td style="${B}">${Q(tq)}</td><td style="${B}">${E(D.took)}</td></tr></table>
+  <div style="height:14px"></div>
+  <table style="width:100%;border-collapse:collapse">${sl('إجمالي المبيعات',E(D.took))}${sl('إجمالي التحصيلات ('+D.np+' دفعة)','− '+E(D.paid))}${sl(Math.round(D.bal)<0?'الرصيد المستحق له':'الرصيد المستحق عليه',E(Math.abs(D.bal)),1)}</table></div>`,1.1); }
 function ctotRender(){ try{ const box=document.getElementById('ctot-pg'); if(!box) return; const N=ctotNames(); if(!N.length){ box.innerHTML='<div class="mp-bar">مفيش عملاء</div>'; return; }
     const sel=N.includes(window.__ctotName)?window.__ctotName:N[0]; window.__ctotName=sel;
     box.innerHTML=`<div class="mp-bar">العميل: <select onchange="window.__ctotName=this.value;ctotRender()">${N.map(n=>`<option value="${escapeHtmlSafe(n)}"${n===sel?' selected':''}>${escapeHtmlSafe(n)}</option>`).join('')}</select>
