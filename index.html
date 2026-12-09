@@ -2078,6 +2078,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <button type="button" id="subnav-ledger-mech" class="subnav-btn" style="display:none" onclick="switchSub('ledger','mech');mechPgRender()">🔧 مجدي عبد الغني</button>
                 <button type="button" id="subnav-ledger-ctb" class="subnav-btn" onclick="switchSub('ledger','ctb')">🚜 أصحاب المعدات (ليهم وعليهم)</button>
                 <button type="button" id="subnav-ledger-cx" class="subnav-btn" style="display:none" onclick="switchSub('ledger','cx')">🧾 مستخلص عميل</button>
+                <button type="button" id="subnav-ledger-ctot" class="subnav-btn" style="display:none" onclick="switchSub('ledger','ctot');ctotRender()">🧮 كشف مجمع</button>
             </div>
             <!-- v1294 محمد 2026-11-28 «كل واحد زرار كبير يفتح ببياناته لوحده» + «زرار بالكشوفات المحفوظة»: التاب بيفتح على أزرار كبيرة (عرض بس) -->
             <div id="lg-hub" class="lg-hub"></div>
@@ -2085,6 +2086,8 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             <div id="sub-ledger-ctb" class="subpage"><div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3"><div id="ctb-tools" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px"></div><div id="ctb-body" style="overflow-x:auto"></div></div></div>
             <!-- v1345 محمد 2026-12-04: صفحة مجدي عبد الغني — المتبقي له + المستحق هذا الشهر + المسحوب خلال الشهر (عرض بس) -->
             <div id="sub-ledger-mech" class="subpage"><div id="mech-pg" class="mech-pg"></div></div>
+            <!-- v1406 محمد 2026-12-09 «كشف لكل عميل لوحده … اللي اخده واللي دفعه والمتبقي» من أول يوم — عرض بس -->
+            <div id="sub-ledger-ctot" class="subpage"><div id="ctot-pg" class="mech-pg"></div></div>
             <div id="sub-ledger-bal" class="subpage"><div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3"><div id="bals-tools" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px"></div><div id="bals-body" style="overflow-x:auto"></div></div></div>
             <div id="sub-ledger-cx" class="subpage">
             <div class="bg-white rounded-xl border border-emerald-200 shadow-sm overflow-hidden">
@@ -15796,7 +15799,7 @@ function trvMark(){ const on='px-4 py-2 rounded-lg text-sm font-bold bg-rose-600
 </style>
 <script>
 /* v1294 محمد 2026-11-28: تاب كشف الحساب بيفتح على أزرار كبيرة، وكل زرار بيفتح كشفه لوحده + زرار «الكشوفات المحفوظة». بيستعمل نفس أزرار الشريط القديم (اتخفى) — عرض بس، ولا رقم بيتغير */
-const LG_ITEMS=[['form','📄','كشف حساب العملاء','#4f46e5','كشف عميل بالفترة'],['log','👥','أرصدة العملاء','#0891b2','رصيد كل عميل'],['ppl','👷','حسابات الأفراد','#7c3aed','كشف كل فرد'],['bal','📋','كشف الأرصدة','#059669','لينا وعلينا'],['ctb','🚜','أصحاب المعدات','#d97706','ليهم وعليهم'],['saved','📁','الكشوفات المحفوظة','#475569','كشوفات العملاء المحفوظة'],['mech','🔧','مجدي عبد الغني','#1f4b73','المتبقي والمستحق والمسحوب']];
+const LG_ITEMS=[['form','📄','كشف حساب العملاء','#4f46e5','كشف عميل بالفترة'],['log','👥','أرصدة العملاء','#0891b2','رصيد كل عميل'],['ppl','👷','حسابات الأفراد','#7c3aed','كشف كل فرد'],['bal','📋','كشف الأرصدة','#059669','لينا وعلينا'],['ctb','🚜','أصحاب المعدات','#d97706','ليهم وعليهم'],['saved','📁','الكشوفات المحفوظة','#475569','كشوفات العملاء المحفوظة'],['mech','🔧','مجدي عبد الغني','#1f4b73','المتبقي والمستحق والمسحوب'],['ctot','🧮','كشف مجمع','#be185d','كل عميل من أول يوم']];
 function lgHubHtml(){ return LG_ITEMS.map(([k,ic,nm,c,cn])=>`<button type="button" class="lg-tile" style="--c:${c}" onclick="lgOpen('${k}')"><span class="ic">${ic}</span><span class="tx"><span class="nm">${nm}</span><span class="cn">${cn}</span></span></button>`).join(''); }
 function lgHome(){ try{ const t=document.getElementById('tab-ledger'), h=document.getElementById('lg-hub'); if(!t||!h) return; h.innerHTML=lgHubHtml(); t.classList.remove('lg-saved'); t.classList.add('lg-home'); const m=document.querySelector('main'); if(m){ m.style.overflowY=''; m.scrollTop=0; } try{ deskFix(); }catch(e){} }catch(e){ console.warn(e); } }
 function lgOpen(k){ try{ const t=document.getElementById('tab-ledger'); if(!t) return; const it=LG_ITEMS.find(x=>x[0]===k)||LG_ITEMS[0];
@@ -15828,6 +15831,37 @@ function supBalHtml(D, forImg){ let h='<div class="mech-pg">';
 function supBalRender(){ try{ const box=document.getElementById('supbal-pg'); if(!box) return; const D=supBalData();
     box.innerHTML=`<div class="mp-bar">🏭 أرصدة الموردين لحد النهارده<div class="mp-btns"><button type="button" style="background:#16a34a" onclick="supBalShare()"><i class="fa-brands fa-whatsapp"></i> واتساب</button><button type="button" style="background:#1f4b73" onclick="supBalPrint()">🖨 طباعة</button></div></div>`+supBalHtml(D,false);
   }catch(e){ console.warn('supBal', e); } }
+/* v1406 محمد 2026-12-09 «كشف لكل عميل لوحده … من يوم ما اشتغل … اللي اخده واللي دفعه والمتبقي» — عرض بس، من الحركات من أول يوم (من غير قفل على كشف محفوظ)، ما بيكتبش حاجة */
+function ctotNames(){ const seen=new Set(), L=[]; visClients().forEach(c=>{ const k=normName(c.name); if(!c.name||seen.has(k)) return; seen.add(k); L.push(c.name); }); return L.sort((a,b)=>a.localeCompare(b,'ar')); }
+function ctotData(name){ const bons=clientBons(name,'',''), rows=getClientAccountRowsAll(name), S={}; let bv=0;
+    bons.forEach(r=>{ const pr=Number(r.price)||0; DL_SIZES.forEach(sz=>{ const v=Number((r.q||{})[sz.key])||0; if(!v) return; const o=S[sz.key]||(S[sz.key]={l:sz.label||sz.name||sz.key,q:0,v:0,n:0}); o.q+=v; o.v+=v*pr; o.n++; }); bv+=Number(bonValue(r))||0; });
+    let deb=0,paid=0,np=0,open=0,first=''; rows.forEach(r=>{ if(r.openAdj){ open+=(r.debit||0)-(r.credit||0); return; } deb+=r.debit||0; if(r.credit>0){ paid+=r.credit; np++; } if(r.date&&(!first||r.date<first)) first=r.date; });
+    const took=deb+(open>0?open:0), paidT=paid+(open<0?-open:0);
+    return {name, first, S:Object.values(S), nb:bons.length, other:deb-bv, open, took, paid:paidT, np, bal:took-paidT}; }
+function ctotHtml(D){ const E=v=>Number(Math.round(v)).toLocaleString('en-US'), Q=v=>Number(Math.round(v*100)/100).toLocaleString('en-US'), dd=d=>d?d.split('-').reverse().join('/'):'';
+    const B='border:1.5px solid #111;padding:9px 12px;text-align:center;font-weight:700;color:#000;', th=x=>`<th style="${B}color:#fff;background:#3b1f6e">${x}</th>`;
+    let h=`<div dir="rtl" style="background:#fff;max-width:900px;margin:0 auto;padding:24px;font-family:Cairo,Tahoma,sans-serif;font-size:20px;color:#000">
+ <div style="text-align:center;font-size:28px;font-weight:800;color:#3b1f6e">${escapeHtmlSafe(siteName())}</div>
+ <div style="text-align:center;font-size:25px;font-weight:800;margin:6px 0">كشف حساب مجمع — ${escapeHtmlSafe(D.name)}</div>
+ <div style="text-align:center;font-size:19px;margin-bottom:16px">من أول يوم ${dd(D.first)} لحد ${dd(todayISO())}</div>
+ <div style="font-size:22px;font-weight:800;margin:8px 0">اللي أخده</div>
+ <table style="width:100%;border-collapse:collapse"><tr>${th('الصنف')}${th('عدد البونات')}${th('الكمية (متر)')}${th('القيمة')}</tr>`;
+    D.S.forEach((o,i)=>{ h+=`<tr style="background:${i%2?'#f5f2fb':'#fff'}"><td style="${B}">${escapeHtmlSafe(o.l)}</td><td style="${B}">${o.n}</td><td style="${B}">${Q(o.q)}</td><td style="${B}">${E(o.v)}</td></tr>`; });
+    if(Math.round(D.other)) h+=`<tr><td style="${B}">فواتير تانية</td><td style="${B}"></td><td style="${B}"></td><td style="${B}">${E(D.other)}</td></tr>`;
+    if(D.open>0) h+=`<tr><td style="${B}">رصيد قديم</td><td style="${B}"></td><td style="${B}"></td><td style="${B}">${E(D.open)}</td></tr>`;
+    const tq=D.S.reduce((a,o)=>a+o.q,0);
+    h+=`<tr style="background:#fde68a"><td style="${B}">إجمالي اللي أخده</td><td style="${B}">${D.nb}</td><td style="${B}">${Q(tq)}</td><td style="${B}">${E(D.took)}</td></tr></table>
+ <table style="width:70%;margin:26px auto 0;border-collapse:collapse;font-size:23px">
+ <tr><td style="${B}background:#ede9fe">اللي أخده</td><td style="${B}">${E(D.took)}</td></tr>
+ <tr><td style="${B}background:#ede9fe">اللي دفعه (${D.np} مرة)</td><td style="${B}">${E(D.paid)}</td></tr>
+ <tr style="background:#fde68a"><td style="${B}">${Math.round(D.bal)<0?'المتبقي له':'المتبقي عليه'}</td><td style="${B}color:#b91c1c;font-size:26px">${E(Math.abs(D.bal))}</td></tr></table></div>`; return h; }
+function ctotRender(){ try{ const box=document.getElementById('ctot-pg'); if(!box) return; const N=ctotNames(); if(!N.length){ box.innerHTML='<div class="mp-bar">مفيش عملاء</div>'; return; }
+    const sel=N.includes(window.__ctotName)?window.__ctotName:N[0]; window.__ctotName=sel;
+    box.innerHTML=`<div class="mp-bar">العميل: <select onchange="window.__ctotName=this.value;ctotRender()">${N.map(n=>`<option value="${escapeHtmlSafe(n)}"${n===sel?' selected':''}>${escapeHtmlSafe(n)}</option>`).join('')}</select>
+      <div class="mp-btns"><button type="button" style="background:#16a34a" onclick="ctotShare()"><i class="fa-brands fa-whatsapp"></i> واتساب</button><button type="button" style="background:#1f4b73" onclick="ctotPrint()">🖨 طباعة</button></div></div>`+ctotHtml(ctotData(sel));
+  }catch(e){ console.warn('ctot', e); } }
+function ctotShare(){ const n=window.__ctotName; if(!n) return; shareImagesModal('كشف مجمع — '+n, htmlToFiles([['كشف-مجمع-'+n+'-'+todayISO(), ctotHtml(ctotData(n))]])); }
+function ctotPrint(){ const n=window.__ctotName; if(!n) return; printHtml(ctotHtml(ctotData(n))); }
 function supBalShare(){ shareImagesModal('أرصدة الموردين', htmlToFiles([['أرصدة-الموردين-'+todayISO(), mechPgCss()+supBalHtml(supBalData(),true)]])); }
 function supBalPrint(){ printHtml(mechPgCss()+supBalHtml(supBalData(),true)); }
 </script>
