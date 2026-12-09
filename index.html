@@ -7315,7 +7315,7 @@ function clientSheetHtml0(name){
 /* تعديل سعر المتر من كشف حساب العميل: محمد بيدوس على السعر تحت المقاس ويكتب السعر الجديد، وبيتطبق على بونات العميل في الفترة للمقاس ده (محمد 2026-11-12) */
 /* محمد 2026-11-14: عميل شغال من غير سعر (500–600 نقلة) وبعدين صاحب الشغل يحدد سعره → شريط فوق كشفه بعدد البونات اللي من غير سعر وزرار يسعّرهم كلهم مرة واحدة (كل مقاس بسعره)، والسعر بيتخزن في البونات نفسها */
 function csUnpricedList(name){ return (db.dailyLog||[]).filter(r=>normName(r.client)===normName(name) && !r.free && !r.saleGroupId && !(Number(r.price)>0) && bonQtyTotal(r)>0); }
-function csUnpricedBar(name){ try{ const L=csUnpricedList(name); if(!L.length || isRO()) return ''; const q=L.reduce((a,r)=>a+bonQtyTotal(r),0);
+function csUnpricedBar(name){ try{ const L=csUnpricedList(name).filter(r=>!bonInSavedStmt(r)); if(!L.length || isRO()) return ''; const q=L.reduce((a,r)=>a+bonQtyTotal(r),0);
     return `<div class="no-print" style="direction:rtl;margin:0 0 10px;padding:12px;border:2px solid #dc2626;background:#fef2f2;border-radius:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:800;font-size:17px;color:#000"><span>⚠️ ${nfmt(L.length)} بون من غير سعر (${nfmt(Math.round(q*100)/100)} متر) — مش محسوبين في حسابه لسه</span><button type="button" onclick="csPriceUnpriced()" style="background:#16a34a;color:#fff;padding:8px 16px;border-radius:8px;font-weight:800;font-size:17px">💲 سعّرهم دلوقتي</button></div>`; }catch(e){ return ''; } }
 function csPriceUnpriced(){
     if(isRO()) return; const g=id=>document.getElementById(id); const name=g('acct-name').value; if(!name) return;
@@ -11533,7 +11533,7 @@ function saveCashCount(){
 function homeAlertsHtml(){
     const A=[]; const can=t=>tabPerm(t)!=='none';
     try{
-        const n=unpricedBons().length; if(n && can('dailylog')) A.push(['#be123c','💲',`${nfmt(n)} بون من غير سعر`,"switchTab('ledger');switchSub('ledger','form')"]);
+        const n=unpricedOpenBons().length; if(n && can('dailylog')) A.push(['#be123c','💲',`${nfmt(n)} بون من غير سعر`,"switchTab('ledger');switchSub('ledger','form')"]);
         const mb=missingBons().length; if(mb && can('dailylog')) A.push(['#d97706','⚠️',`${nfmt(mb)} بون ناقص في التسلسل`,"switchTab('dailylog'); setTimeout(showMissingBons,100)"]);
         if(can('collections')){
             const lim=new Date(Date.now()-30*864e5).toISOString().slice(0,10); let late=0, out=0;
@@ -11714,6 +11714,9 @@ function dlClientPrice(){
 }
 /* ===== تسعير البونات اللي اتسجلت من غير سعر ===== */
 function unpricedBons(){ return (db.dailyLog||[]).filter(r=>!r.free && !(Number(r.price)>0) && bonQtyTotal(r)>0); }
+/* v1408 محمد 2026-12-09 «شوف ايه الغلط واعدله»: البون اللي تاريخه داخل كشف محفوظ للعميل، فلوسه محسوبة في رصيد الكشف المحفوظ (clientBalAt) — التنبيه ما يعدوش. عرض بس، ما بيكتبش سعر في البون */
+function bonInSavedStmt(r){ const n=normName(r.client||''); return (db.clientStmts||[]).some(x=>normName(x.name)===n && x.to && (r.date||'')<=x.to); }
+function unpricedOpenBons(){ return unpricedBons().filter(r=>!bonInSavedStmt(r)); }
 /* ===== تسلسل البون الورقي: الأرقام اللي اتنطت (فجوة أكبر من ٥٠ = دفتر جديد) ===== */
 function missingBons(){
     const cx=cancelledList().map(x=>x.n);
@@ -15837,11 +15840,13 @@ function ctotData(name){ const bons=clientBons(name,'',''), rows=getClientAccoun
     bons.forEach(r=>{ const pr=Number(r.price)||0; DL_SIZES.forEach(sz=>{ const v=Number((r.q||{})[sz.key])||0; if(!v) return; const o=S[sz.key]||(S[sz.key]={l:sz.label||sz.name||sz.key,q:0,v:0,n:0}); o.q+=v; o.v+=v*pr; o.n++; }); bv+=Number(bonValue(r))||0; });
     let deb=0,paid=0,np=0,open=0,first=''; rows.forEach(r=>{ if(r.openAdj){ open+=(r.debit||0)-(r.credit||0); return; } deb+=r.debit||0; if(r.credit>0){ paid+=r.credit; np++; } if(r.date&&(!first||r.date<first)) first=r.date; });
     const took=deb+(open>0?open:0), paidT=paid+(open<0?-open:0);
-    return {name, first, S:Object.values(S), nb:bons.length, other:deb-bv, open, took, paid:paidT, np, bal:took-paidT}; }
+    const adj=Math.round((clientBalAt(name,todayISO())-(took-paidT))*100)/100; /* v1408: فرق الكشوفات المحفوظة عشان الرصيد = أرصدة العملاء */
+    return {name, first, S:Object.values(S), nb:bons.length, other:deb-bv, open, adj, took:took+adj, paid:paidT, np, bal:took+adj-paidT}; }
 function ctotHtml(D){ /* v1407 محمد «ايع الشكل ده» + «المسميات»: شكل كشف الحساب العادي (اختار الأول) + ألفاظ محاسبية */ const B='border:1px solid #111;padding:8px 10px;text-align:center;'; const E=v=>nfmt(Math.round(v)), Q=v=>nfmt(Math.round(v*100)/100), esc=escapeHtmlSafe;
  const tq=D.S.reduce((a,o)=>a+o.q,0);
  let rows=D.S.map(o=>`<tr><td style="${B}">${esc(o.l)}</td><td style="${B}">${nfmt(o.n)}</td><td style="${B}">${Q(o.q)}</td><td style="${B}">${E(o.v)}</td></tr>`).join('');
  if(Math.round(D.other)) rows+=`<tr><td style="${B}">فواتير أخرى</td><td style="${B}"></td><td style="${B}"></td><td style="${B}">${E(D.other)}</td></tr>`;
+ if(Math.abs(D.adj)>=2) rows+=`<tr><td style="${B}">تسوية الكشوفات المحفوظة</td><td style="${B}"></td><td style="${B}"></td><td style="${B}">${D.adj<0?'− ':''}${E(Math.abs(D.adj))}</td></tr>`;
  if(D.open>0) rows+=`<tr><td style="${B}">رصيد أول المدة</td><td style="${B}"></td><td style="${B}"></td><td style="${B}">${E(D.open)}</td></tr>`;
  const sl=(l,v,bg)=>`<tr style="font-weight:800${bg?';background:#f1f5f9':''}"><td style="${B};width:55%">${l}</td><td style="${B}">${v}</td></tr>`;
  return sheetDark(`<div class="cs-sheet" style="direction:rtl;color:#111;font-size:18px;font-weight:700;min-width:560px;max-width:900px;margin:0 auto">
