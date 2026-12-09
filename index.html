@@ -15842,6 +15842,10 @@ function ctotData(name){ const bons=clientBons(name,'',''), rows=getClientAccoun
     const took=deb+(open>0?open:0), paidT=paid+(open<0?-open:0);
     const adj=Math.round((clientBalAt(name,todayISO())-(took-paidT))*100)/100; /* v1408: فرق الكشوفات المحفوظة عشان الرصيد = أرصدة العملاء */
     return {name, first, S:Object.values(S), nb:bons.length, other:deb-bv, open, adj, took:took+adj, paid:paidT, np, bal:took+adj-paidT}; }
+/* v1409 محمد «شوف الاسم عامل ازاي»: اسم فيه إنجليزي (شركهR S) كان بيتلخبط في صورة الواتساب (html2canvas ما بيعرفش يرتب عربي+إنجليزي في سطر واحد) — كل جزء في صندوق لوحده */
+function ctotNameHtml(name){ const esc=escapeHtmlSafe, box=(t,ltr)=>`<span${ltr?' dir="ltr"':''} style="display:inline-block;white-space:pre">${esc(t)}</span>`;
+    const parts=String(name||'').trim().match(/[A-Za-z0-9][A-Za-z0-9 .&\-]*|[^A-Za-z0-9]+/g)||[];
+    return (/نقدي/.test(name)?'':box('السيد/ '))+parts.map(t=>/[A-Za-z0-9]/.test(t[0])?box(t.trim(),1):box(t)).join(' '); }
 function ctotHtml(D){ /* v1407 محمد «ايع الشكل ده» + «المسميات»: شكل كشف الحساب العادي (اختار الأول) + ألفاظ محاسبية */ const B='border:1px solid #111;padding:8px 10px;text-align:center;'; const E=v=>nfmt(Math.round(v)), Q=v=>nfmt(Math.round(v*100)/100), esc=escapeHtmlSafe;
  const tq=D.S.reduce((a,o)=>a+o.q,0);
  let rows=D.S.map(o=>`<tr><td style="${B}">${esc(o.l)}</td><td style="${B}">${nfmt(o.n)}</td><td style="${B}">${Q(o.q)}</td><td style="${B}">${E(o.v)}</td></tr>`).join('');
@@ -15851,7 +15855,7 @@ function ctotHtml(D){ /* v1407 محمد «ايع الشكل ده» + «المس�
  const sl=(l,v,bg)=>`<tr style="font-weight:800${bg?';background:#f1f5f9':''}"><td style="${B};width:55%">${l}</td><td style="${B}">${v}</td></tr>`;
  return sheetDark(`<div class="cs-sheet" style="direction:rtl;color:#111;font-size:18px;font-weight:700;min-width:560px;max-width:900px;margin:0 auto">
   <table style="width:100%;border-collapse:collapse;margin-bottom:-1px"><tr>
-   <td style="${B};font-size:22px;font-weight:800;padding:14px">${/نقدي/.test(D.name)?'':'السيد/ '}${esc(D.name)}<div style="font-size:17px;margin-top:6px">كشف حساب مجمع</div></td>
+   <td style="${B};font-size:22px;font-weight:800;padding:14px">${ctotNameHtml(D.name)}<div style="font-size:17px;margin-top:6px">كشف حساب مجمع</div></td>
    <td style="${B};width:24%;font-weight:800">${brandLogoSrc()?`<img src="${brandLogoSrc()}" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:8px;display:block;margin:0 auto 4px">`:''}كسارة الديار</td></tr>
    <tr><td colspan="2" style="${B};font-weight:700">من أول يوم ${dmy(D.first)} حتى ${dmy(todayISO())}</td></tr></table>
   <table style="width:100%;border-collapse:collapse"><tr style="font-weight:800;background:#f1f5f9"><td style="${B}">الصنف</td><td style="${B}">عدد البونات</td><td style="${B}">الكمية (متر)</td><td style="${B}">القيمة</td></tr>${rows}
