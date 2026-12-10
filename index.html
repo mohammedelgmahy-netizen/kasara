@@ -596,7 +596,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1358</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1359</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -6698,7 +6698,7 @@ function computePL(projectFilter, dateFrom, dateTo){
     /* v1373 محمد بعد المراجعة «سلف الحاج ناجي 1,020,904» (بدل 1,165,954). v1372 محمد 2026-12-06 «شفت رقم السلف اللي انا بعتهولك ده؟ حطه» (1,165,954): سلف الحاج ناجي اللي ما اتسجلتش بتتضاف على سطر السلفة بالرقم ده بالظبط، بدل ما الفرق يتقفل أوتوماتيك. الباقي (79,079) مستني محمد يقول يتحط فين. عرض بس */
     /* v1374 محمد «رجع سلف الحاج ناجي زي ما كانت»: الرقم الثابت (1,020,904) اتشال — رجع زي v1371: فرق المركز المالي بيروح على سطر السلفة أوتوماتيك */
     /* v1375 محمد «حطها بند عجز وزيادة»: سلف الحاج ناجي = 1,020,904 (رقمه بعد المراجعة) على سطر السلفة، والفرق اللي بيقفل المركز المالي بقى سطر لوحده «عجز وزيادة». عرض بس */
-    if(natKr){ const nagi=otherLines.find(l=>/سلف[ةه]? الحاج ناج[يى]/.test(l.label||'')); const ex=nagiExtra(); if(nagi){ nagi.value-=ex; nagi.nagiEdit=true; } else if(ex) otherLines.push({ num:num(), label:'(+) سلفة الحاج ناجي', value:-ex, keepInc:true, nagiEdit:true }); /* v1412: لو مفيش سلفة ولا إضافة ما يظهرش سطر */ }
+    /* v1415 محمد «شيل ده» (صورة قائمة الدخل): زرار «✏️ تعديل السلفة» والإضافة (nagiExtra) اتشالوا — سلف الحاج ناجي بقت صفوف عادية في تاب الإيرادات */
     if((!projectFilter || projectFilter==='ALL') && !dateFrom && !window.__plPlug){ try{ window.__plPlug=true; const S=balanceSheetData(dateTo||''); const gap=Math.round((S.tA-(S.tL+S.tE))*100)/100; if(Math.round(gap)){ /* محمد 2026-11-26 18:11 «شيل الايرادات الاخري ال انت حطيتها وشيل قصادها في الجوية والوطنية… شيلهم»: الفرق بيتخصم من بند الجوية والوطنية بدل سطر إيرادات أخرى — الربح = لينا − علينا. عرض بس */
         const nagi=natKr;
         if(nagi){ /* v1412 محمد 2026-12-10 «والتسوية احطها بإيدي برضوا»: سطر «فروق تسوية» الأوتوماتيك اتشال — محمد بيسجلها بنفسه من تاب الإيرادات. لحد ما يسجلها المركز المالي مش هيتزن بالفرق */ } else { const nl=operatingLines.find(l=>l.label==='رسوم وتراخيص المحجر جوية ووطنية');
