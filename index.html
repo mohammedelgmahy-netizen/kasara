@@ -596,7 +596,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1355</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1356</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -4064,11 +4064,13 @@ window.onload = async function(){
     try{ await addWages1126Once(); }catch(e){ console.warn('wages1126', e); }
     { const t=setInterval(async()=>{ if(db && db.imports && db.imports.wages1126){ clearInterval(t); return; } try{ await addWages1126Once(); }catch(e){} }, 15000); }
     try{ await addQuarry1126Once(); }catch(e){ console.warn('quarry1126', e); }
+    try{ await delNagiInc1210Once(); }catch(e){ console.warn('nagidel1210', e); }
     try{ await addNatFee1126Once(); }catch(e){ console.warn('natfee1126', e); }
     try{ await addAbuDahabDisc1206Once(); }catch(e){ console.warn('abudahab1206', e); }
     { const t=setInterval(async()=>{ if(db && db.imports && db.imports.abudahab1206){ clearInterval(t); return; } try{ await addAbuDahabDisc1206Once(); }catch(e){} }, 15000); }
     { const t=setInterval(async()=>{ if(db && db.imports && db.imports.natfee1126){ clearInterval(t); return; } try{ await addNatFee1126Once(); }catch(e){} }, 15000); }
     { const t=setInterval(async()=>{ if(db && db.imports && db.imports.quarry1126){ clearInterval(t); return; } try{ await addQuarry1126Once(); }catch(e){} }, 15000); }
+    { const t=setInterval(async()=>{ if(db && db.imports && db.imports.nagidel1210){ clearInterval(t); return; } try{ await delNagiInc1210Once(); }catch(e){} }, 15000); }
     try{ await addGhafra1125bOnce(); }catch(e){ console.warn('ghafra1125b', e); }
     { const t=setInterval(async()=>{ if(db && db.imports && db.imports.ghafra1125b){ clearInterval(t); return; } try{ await addGhafra1125bOnce(); }catch(e){} }, 15000); }
     try{ await addGhafra1125Once(); }catch(e){ console.warn('ghafra1125', e); }
@@ -4266,6 +4268,22 @@ async function addNatFee1126Once(){
     const E={id:ID, _at:new Date().toISOString(), _by:'المدير', date:'2026-11-11', category:'رسوم وتراخيص المحجر جوية ووطنية', name:'', desc:'جوية ووطنية قصاد سلف الحاج ناجي', notes:'جوية ووطنية قصاد سلف الحاج ناجي (3,283,085)', total:3283085, paid:3283085, remaining:0, account:SARI_ACC, project:'كسارة ديار', activity:''};
     db.expensesData.push(E); logAudit('create','مصروف (جوية ووطنية بأمر محمد)', `${E.desc}: 3283085`, null, Object.assign({},E));
     if(!db.imports) db.imports={}; db.imports.natfee1126=true;
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }catch(e){}
+    scheduleSave(); try{ renderAll(); }catch(e){}
+}
+/* v1412 محمد 2026-12-10 «سلف الحاج ناجي انت احذفها وانا هسجلها ايرادات اخرى من تاب الايرادات» + كارت «أشيل السطر كله»:
+   إيراد «سلفة الحاج ناجي من بداية تشغيل الكسارة» 3,283,085 (id 1795710927994010) بيتمسح، والإضافة (db.nagiExtra 1,064,259) بتتصفر. مصروف الجوية والوطنية قصاده (1795800000001126-n) فاضل زي ما هو. نسخة احتياطية في Supabase الأول — لو فشلت ما يتمسحش حاجة */
+async function delNagiInc1210Once(){
+    if(!db || (db.imports&&db.imports.nagidel1210)) return;
+    if(!Array.isArray(db.incomes) || !(db.dailyLog||[]).length) return;
+    if(!SUPABASE_URL || !__cloudOK) return;
+    const ID='1795710927994010';
+    const res=await sbFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=key`, {method:'POST', headers:sbHeaders({'Prefer':'resolution=ignore-duplicates,return=minimal'}), body: JSON.stringify({key:'kasara-manual::'+STORAGE_KEY+'::2026-12-10-before-nagi-del', value:JSON.stringify(db), updated_at:new Date().toISOString()}), timeout:120000});
+    if(!res.ok){ console.warn('nagidel1210: النسخة الاحتياطية فشلت', res.status); return; }
+    const i=db.incomes.findIndex(x=>x && String(x.id)===ID);
+    if(i>=0){ const old=db.incomes[i]; db.incomes.splice(i,1); try{ tombstone('incomes', ID); }catch(e){} try{ logAudit('delete','إيراد (سلفة الحاج ناجي بأمر محمد)', `${old.notes||''}: ${old.amount}`, Object.assign({},old), null); }catch(e){} }
+    const ex=db.nagiExtra; db.nagiExtra=0; try{ logAudit('update','سلف الحاج ناجي (قائمة الدخل)', (ex===undefined?'1020904':ex)+' → 0', {nagiExtra:ex}, {nagiExtra:0}); }catch(e){}
+    if(!db.imports) db.imports={}; db.imports.nagidel1210=true;
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }catch(e){}
     scheduleSave(); try{ renderAll(); }catch(e){}
 }
@@ -6637,10 +6655,10 @@ function computePL(projectFilter, dateFrom, dateTo){
     /* v1373 محمد بعد المراجعة «سلف الحاج ناجي 1,020,904» (بدل 1,165,954). v1372 محمد 2026-12-06 «شفت رقم السلف اللي انا بعتهولك ده؟ حطه» (1,165,954): سلف الحاج ناجي اللي ما اتسجلتش بتتضاف على سطر السلفة بالرقم ده بالظبط، بدل ما الفرق يتقفل أوتوماتيك. الباقي (79,079) مستني محمد يقول يتحط فين. عرض بس */
     /* v1374 محمد «رجع سلف الحاج ناجي زي ما كانت»: الرقم الثابت (1,020,904) اتشال — رجع زي v1371: فرق المركز المالي بيروح على سطر السلفة أوتوماتيك */
     /* v1375 محمد «حطها بند عجز وزيادة»: سلف الحاج ناجي = 1,020,904 (رقمه بعد المراجعة) على سطر السلفة، والفرق اللي بيقفل المركز المالي بقى سطر لوحده «عجز وزيادة». عرض بس */
-    if(natKr){ const nagi=otherLines.find(l=>/سلف[ةه]? الحاج ناج[يى]/.test(l.label||'')); const ex=nagiExtra(); if(nagi){ nagi.value-=ex; nagi.nagiEdit=true; } else otherLines.push({ num:num(), label:'(+) سلفة الحاج ناجي', value:-ex, keepInc:true, nagiEdit:true }); }
+    if(natKr){ const nagi=otherLines.find(l=>/سلف[ةه]? الحاج ناج[يى]/.test(l.label||'')); const ex=nagiExtra(); if(nagi){ nagi.value-=ex; nagi.nagiEdit=true; } else if(ex) otherLines.push({ num:num(), label:'(+) سلفة الحاج ناجي', value:-ex, keepInc:true, nagiEdit:true }); /* v1412: لو مفيش سلفة ولا إضافة ما يظهرش سطر */ }
     if((!projectFilter || projectFilter==='ALL') && !dateFrom && !window.__plPlug){ try{ window.__plPlug=true; const S=balanceSheetData(dateTo||''); const gap=Math.round((S.tA-(S.tL+S.tE))*100)/100; if(Math.round(gap)){ /* محمد 2026-11-26 18:11 «شيل الايرادات الاخري ال انت حطيتها وشيل قصادها في الجوية والوطنية… شيلهم»: الفرق بيتخصم من بند الجوية والوطنية بدل سطر إيرادات أخرى — الربح = لينا − علينا. عرض بس */
         const nagi=natKr;
-        if(nagi){ otherLines.push({ num:num(), label:(gap>0?'(+) ':'')+'فروق تسوية' /* v1376 محمد «الاسم الأدق محاسبياً» */, value:-gap, keepInc:true }); } else { const nl=operatingLines.find(l=>l.label==='رسوم وتراخيص المحجر جوية ووطنية');
+        if(nagi){ /* v1412 محمد 2026-12-10 «والتسوية احطها بإيدي برضوا»: سطر «فروق تسوية» الأوتوماتيك اتشال — محمد بيسجلها بنفسه من تاب الإيرادات. لحد ما يسجلها المركز المالي مش هيتزن بالفرق */ } else { const nl=operatingLines.find(l=>l.label==='رسوم وتراخيص المحجر جوية ووطنية');
         if(nl){ nl.value-=gap; operatingTotal-=gap; netOperatingProfit+=gap; } else otherLines.push({ num:num(), label:'(+) إيرادات أخرى', value:-gap, keepInc:true }); } } }catch(e){} finally{ window.__plPlug=false; } }
     const otherTotal = otherLines.reduce((s,l)=>s+l.value,0);
 
