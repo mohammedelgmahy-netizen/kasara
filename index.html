@@ -9392,6 +9392,21 @@ function salAccrRows(upTo){ const out=[]; try{
         const v=Math.round(salaryOf(n,a.m)-ded-paid); /* محمد 2026-12-03: الـ7,000 بتوع أحمد سعد كانت باقي مرتب شهر 10 — مرتب 11 مستحق كامل */
         if(v>0) out.push({name:n.name, m:a.m, date, v});
     }); }catch(e){ console.warn(e); } return out; }
+/* v1410 محمد 2026-12-10 «لما اجي اخد من شهر 12 يتخصم من شهر 11 … الشهر اللي لسه ما خدتش بقيت فلوسه» (كارت «ارفعها»):
+   أي فلوس (سلفة/مرتب) بتتصرف لموظف في شهر بتسدد الأول باقي الشهور اللي قبله اللي لسه ليه فيها (الأقدم الأول)، واللي يزيد يتخصم من شهر الصرف.
+   عرض بس: الحركات وتواريخها والخزن زي ما هي — بيتغير بس الشهر اللي الفلوس بتتحسب عليه في الرواتب و«مرتبات كل شهر». */
+function payAlloc(n){
+    const E=db.expensesData||[], att=db.attendance||{}, st=payStartMonth(n); if(!st) return {};
+    const recs=E.filter(x=>x && x.name===n.name && !x.prevMonth && isAdvRec(x) && x.date).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+    const base={}, al={}, ms=[];
+    const baseOf=m=>{ if(base[m]!==undefined) return base[m]; let a=0,h=0; Object.keys(att).forEach(d=>{ if(d.startsWith(m)){ const v=(att[d]||{})[n.name]; if(v==='a') a++; else if(v==='h') h++; } });
+        const sal=salaryOf(n,m), ded=Math.round((a+h/2)*(sal/30)), paid=E.filter(x=>x && x.name===n.name && x.category===SAL_CAT && x.salaryMonth===m).reduce((s,x)=>s+(Number(x.paid)||0),0);
+        return base[m]=sal-ded-paid; };
+    recs.forEach(r=>{ const X=r.date.slice(0,7); let amt=Number(r.paid)||0;
+        for(let k=st; k<X && amt>0; k=nextMonth(k)){ const rem=baseOf(k)-(al[k]||0); if(rem>0){ const t=Math.min(rem,amt); al[k]=(al[k]||0)+t; amt-=t; } }
+        if(amt) al[X]=(al[X]||0)+amt; });
+    return al;
+}
 function payMonth(n, m){
     const att = db.attendance||{}; let a=0,h=0;
     Object.keys(att).forEach(d=>{ if(d.startsWith(m)){ const v=att[d][n.name]; if(v==='a') a++; else if(v==='h') h++; } });
@@ -9399,7 +9414,7 @@ function payMonth(n, m){
     const ded = Math.round((a + h/2)*(sal/30));
     const E = db.expensesData||[];
     // بالمتر (عماد): أي فلوس اتصرفت باسمه من أي بند بتتخصم من اللي ليه (محمد 2026-11-08)
-    const adv = E.filter(x=>x.name===n.name && !x.prevMonth && (Number(n.perMeter)>0 ? x.category!==SAL_CAT : isAdvRec(x)) && (x.date||'').startsWith(m)).reduce((s,x)=>s+(Number(x.paid)||0),0);
+    const adv = Number(n.perMeter)>0 ? E.filter(x=>x.name===n.name && !x.prevMonth && x.category!==SAL_CAT && (x.date||'').startsWith(m)).reduce((s,x)=>s+(Number(x.paid)||0),0) : (payAlloc(n)[m]||0);
     const paid = E.filter(x=>x.name===n.name && x.category===SAL_CAT && x.salaryMonth===m).reduce((s,x)=>s+(Number(x.paid)||0),0);
     return {a,h,ded,adv,paid,net:sal-ded-adv-paid};
 }
