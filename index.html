@@ -4492,6 +4492,9 @@ function pmMechRows(m){ /* شهور مجدي (24 يوم) اللي بتخلص ف�
 /* v1348 محمد «والمرتبات ؟»: واتساب صفحة مرتبات كل شهر = صورة (htmlToFiles) بخط كبير */
 /* v1351 محمد 2026-12-04 «والمرتبات كذالك»: «💾 حفظ الشهر» بيحفظ لقطة ثابتة من مرتبات الشهر (كل الموظفين وأرقامهم وقت الحفظ) في db.payStmts.
    لقطة بس: ما بتغيرش أي رصيد ولا سلفة ولا حركة. لو الشهر متحفظ قبل كده بيسأل يحدّثه. */
+/* v1411 محمد 2026-12-10 «حط الارقام دي تحت الاسم» (كارت «ارفعها»): رقم تليفون كل موظف تحت اسمه في «مرتبات كل شهر» وصورتها — عرض بس، ثابت في الكود */
+const PM_PHONES=[[/^\s*[أاإ]حمد\s+سعد/,'01017150659'],[/الجميعي/,'01044574190'],[/^\s*فتح[يى]\s+غانم/,'01005087165'],[/^\s*عل[يى]\s+رمضان/,'01202453689'],[/^\s*داو{1,2}د/,'01012591938']];
+function pmPhone(nm){ const x=PM_PHONES.find(p=>p[0].test(String(nm||''))); return x?x[1]:''; }
 function pmIsMech(nm){ return /^مجدي [عغ]بد الغني$/.test(String(nm||'').trim()); }
 function pmViewRec(){ const id=window.__pmView; return id ? (db.payStmts||[]).find(x=>String(x.id)===String(id))||null : null; }
 function pmSave(){ try{ if(typeof isRO==='function' && isRO()) return; window.__pmView=null; pmRender(); const P=window.__pmData; if(!P||!P.rows.length){ alert('مفيش مرتبات في الشهر ده'); return; }
@@ -4514,7 +4517,7 @@ function pmShareWA(){
     pmRender(); const P=window.__pmData; if(!P||!P.rows.length){ alert('مفيش مرتبات في الشهر ده'); return; }
     const B='border:1px solid #94a3b8;padding:9px 10px;font-size:19px;font-weight:700;white-space:nowrap;', H=B+'background:#1e293b;color:#fff;font-weight:800;', HL='background:#fff7ed;';
     const DS='<span style="color:#94a3b8">—</span>', n=v=>v?nfmt(v):DS, lh=v=>v?`<span style="color:${v<0?'#be123c':'#047857'}">${nfmt(Math.abs(v))} ${v<0?'عليه':'ليه'}</span>`:DS;
-    const body=P.rows.map(r=>`<tr><td style="${B}">${esc(r.name)}${r.sub?`<div style="font-size:13px;color:#475569;font-weight:600">${r.sub}</div>`:''}</td><td style="${B}">${lh(r.o.cr)}</td><td style="${B}">${n(r.o.sal)}</td><td style="${B}color:#be123c">${n(r.o.ded)}</td><td style="${B}">${n(r.o.due)}</td><td style="${B}color:#be123c">${n(r.o.took)}</td><td style="${B}${HL}font-weight:800">${lh(r.o.net)}</td></tr>`).join('');
+    const body=P.rows.map(r=>`<tr><td style="${B}">${esc(r.name)}${pmPhone(r.name)?`<div style="font-size:16px;color:#475569;font-weight:700;direction:ltr;text-align:right">📞 ${pmPhone(r.name)}</div>`:''}${r.sub?`<div style="font-size:13px;color:#475569;font-weight:600">${r.sub}</div>`:''}</td><td style="${B}">${lh(r.o.cr)}</td><td style="${B}">${n(r.o.sal)}</td><td style="${B}color:#be123c">${n(r.o.ded)}</td><td style="${B}">${n(r.o.due)}</td><td style="${B}color:#be123c">${n(r.o.took)}</td><td style="${B}${HL}font-weight:800">${lh(r.o.net)}</td></tr>`).join('');
     const T=P.T, tot=`<tr style="background:#f1f5f9"><td style="${B}font-weight:800">الإجمالي</td><td style="${B}">${nfmt(T.cr)}</td><td style="${B}">${nfmt(T.sal)}</td><td style="${B}">${nfmt(T.ded)}</td><td style="${B}">${nfmt(T.due)}</td><td style="${B}">${nfmt(T.took)}</td><td style="${B}${HL}font-weight:800">${nfmt(T.net)}</td></tr>`;
     const title='مرتبات شهر '+pmMonthName(P.m);
     const html=`<div class="rep-sec">${repHeadTxt(title,'')}<div style="font-size:26px;font-weight:800;text-align:center;margin:8px 0 10px">${title}</div>
@@ -4537,7 +4540,7 @@ function pmRender(){
     const lh=v=>v?`<span class="${v<0?'text-rose-700':'text-emerald-700'}">${nfmt(Math.abs(v))} ${v<0?'عليه':'ليه'}</span>`:'<span class="text-slate-400">—</span>';
     let D=[]; window.__pmData={m, rows:D, T};
     const row=(name,sub,o)=>{ D.push({name,sub,o}); T.cr+=o.cr; T.sal+=o.sal; T.ded+=o.ded; T.due+=o.due; T.took+=o.took; T.net+=o.net;
-        return `<tr style="border-bottom:1px solid #e2e8f0"><td class="p-3 font-bold">${esc(name)}${sub?`<div class="text-slate-500" style="font-size:.85rem">${sub}</div>`:''}</td><td class="p-3 font-bold">${lh(o.cr)}</td><td class="p-3 font-bold">${f(o.sal)}</td><td class="p-3 font-bold">${f(o.ded,1)}</td><td class="p-3 font-bold">${f(o.due)}</td><td class="p-3 font-bold">${f(o.took,1)}</td><td class="p-3 font-extrabold" style="background:#fff7ed">${lh(o.net)}</td></tr>`; };
+        return `<tr style="border-bottom:1px solid #e2e8f0"><td class="p-3 font-bold">${esc(name)}${pmPhone(name)?`<div class="text-slate-600" style="font-size:1rem;direction:ltr;text-align:right">📞 ${pmPhone(name)}</div>`:''}${sub?`<div class="text-slate-500" style="font-size:.85rem">${sub}</div>`:''}</td><td class="p-3 font-bold">${lh(o.cr)}</td><td class="p-3 font-bold">${f(o.sal)}</td><td class="p-3 font-bold">${f(o.ded,1)}</td><td class="p-3 font-bold">${f(o.due)}</td><td class="p-3 font-bold">${f(o.took,1)}</td><td class="p-3 font-extrabold" style="background:#fff7ed">${lh(o.net)}</td></tr>`; };
     const rows=[];
     staff.forEach(n=>{ const st=payStartMonth(n); const sal=salaryOf(n,m); if(!sal && !st) return; if(st && st>m && !(n.openDate && n.openDate.slice(0,7)<=m)) return;
         const {ded,adv,paid}=payMonth(n,m), cr=payCarry(n,m), due=cr+sal-ded, took=adv+paid;
