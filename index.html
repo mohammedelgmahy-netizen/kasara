@@ -159,10 +159,12 @@ header .hdr-actions > *:not(#save-indicator):not(#more-btn):not(#exit-btn){displ
 .rep-sum div{border:1.5px solid #333;border-radius:6px;padding:4px 10px;font-weight:800;}
 /* محمد 2026-12-11: صورة المعلق/الدرج اليومية — الكلام والأرقام كبيرة وغامقة (عرض بس) */
 .rep-acc .rep-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.rep-acc .rep-sum div,#daily-report-print .rep-acc .rep-sum div{font-size:21px;font-weight:900;padding:6px 12px;border-width:2px;}
-.rep-acc .rep-tbl,#daily-report-print .rep-acc .rep-tbl{font-size:19px;font-weight:800;}
-.rep-acc .rep-tbl th{font-size:20px;font-weight:900;}
-.rep-acc .rep-tbl td{padding:6px 8px;}
+.rep-acc .rep-sum div,#daily-report-print .rep-acc .rep-sum div{font-size:25px;font-weight:900;padding:7px 12px;border-width:2.5px;border-color:#000;color:#000;}
+.rep-acc .rep-tbl,#daily-report-print .rep-acc .rep-tbl{font-size:23px;font-weight:900;color:#000;}
+.rep-acc .rep-tbl th{font-size:24px;font-weight:900;}
+.rep-acc .rep-tbl th,.rep-acc .rep-tbl td{padding:6px 8px;border:1.5px solid #000;}
+.rep-acc .rep-head > div:last-child{font-size:20px;font-weight:900;}
+.rep-acc .rep-head div[style*="font-size:11px"]{font-size:16px !important;font-weight:800;color:#000 !important;}
 .dp-sheet{max-width:800px;margin:0 auto;color:#000;font-size:14px;background:#fff;}
 .dp-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
 .dp-top img{width:54px;height:54px;border-radius:8px;object-fit:cover;}
@@ -602,7 +604,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1360</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1361</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
