@@ -3920,7 +3920,7 @@ const __sepFix = t => String(t).replace(/\u066C/g,',').replace(/\u066B/g,'.');
 const __NFm = new Intl.NumberFormat('ar-EG');
 const fmt = n => __sepFix(__NFm.format(Math.round(Number(n)||0))) + ' ج.م';  // الفلوس من غير كسور
 const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const todayISO = () => new Date().toISOString().slice(0,10);
+const todayISO = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }; /* v1420 (محمد 2026-12-13 «بتوقيت مصر»): تاريخ النهارده بتوقيت الجهاز (مصر) مش جرينتش — كان بيفضل على امبارح من 12 لـ2 بالليل */
 
 /* محمد 2026-11-17: تحت كل حركة يتكتب من أنهي خزنة «الدرج» أو «المعلق» (محمد 2026-11-19: «البنك» بقى «المعلق») */
 /* محمد 2026-11-17: السجلات بترتيب التسجيل — الأيام الأحدث فوق، وجوه اليوم الحركات بالترتيب اللي اتسجلت بيه (الأول فوق) */
