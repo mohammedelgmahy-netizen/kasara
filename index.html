@@ -2086,6 +2086,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <button type="button" id="subnav-ledger-mech" class="subnav-btn" style="display:none" onclick="switchSub('ledger','mech');mechPgRender()">🔧 مجدي عبد الغني</button>
                 <button type="button" id="subnav-ledger-ctb" class="subnav-btn" onclick="switchSub('ledger','ctb')">🚜 أصحاب المعدات (ليهم وعليهم)</button>
                 <button type="button" id="subnav-ledger-cx" class="subnav-btn" style="display:none" onclick="switchSub('ledger','cx')">🧾 مستخلص عميل</button>
+                <button type="button" id="subnav-ledger-xfer" class="subnav-btn" style="display:none" onclick="switchSub('ledger','xfer');cxfOpen()">↔️ نقل رصيد عميل لعميل</button>
                 <button type="button" id="subnav-ledger-ctot" class="subnav-btn" style="display:none" onclick="switchSub('ledger','ctot');ctotRender()">🧮 كشف مجمع</button>
             </div>
             <!-- v1294 محمد 2026-11-28 «كل واحد زرار كبير يفتح ببياناته لوحده» + «زرار بالكشوفات المحفوظة»: التاب بيفتح على أزرار كبيرة (عرض بس) -->
@@ -2095,6 +2096,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             <!-- v1345 محمد 2026-12-04: صفحة مجدي عبد الغني — المتبقي له + المستحق هذا الشهر + المسحوب خلال الشهر (عرض بس) -->
             <div id="sub-ledger-mech" class="subpage"><div id="mech-pg" class="mech-pg"></div></div>
             <!-- v1406 محمد 2026-12-09 «كشف لكل عميل لوحده … اللي اخده واللي دفعه والمتبقي» من أول يوم — عرض بس -->
+            <div id="sub-ledger-xfer" class="subpage"><div id="cxf-pg"></div></div>
             <div id="sub-ledger-ctot" class="subpage"><div id="ctot-pg" class="mech-pg"></div></div>
             <div id="sub-ledger-bal" class="subpage"><div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3"><div id="bals-tools" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px"></div><div id="bals-body" style="overflow-x:auto"></div></div></div>
             <div id="sub-ledger-cx" class="subpage">
@@ -15906,13 +15908,10 @@ function cxfBal(n, d){ if(!n) return 0; let b=0; try{ getClientAccountRowsAll(n)
 function cxfTxt(v){ return Math.round(v) ? nfmt(Math.round(Math.abs(v)))+(v>0?' عليه':' ليه') : 'صفر'; }
 function cxfOpen(){
     if(isRO()) return;
-    document.getElementById('cxf-modal')?.remove();
-    const m=document.createElement('div'); m.id='cxf-modal';
-    m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px';
+    const m=document.getElementById('cxf-pg'); if(!m) return; /* v1424 محمد «يفتح لي صفحة… التسجيل ثابت فوق، وتحت منه السجل» — صفحة مش نافذة */
     const names=visClients().map(c=>c.name).sort((a,b)=>a.localeCompare(b,'ar')), opts='<option value="">— اختار —</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
     const inp='border:2px solid #cbd5e1;border-radius:10px;padding:8px 10px;font-weight:800;font-size:18px;width:100%;background:#fff';
-    m.innerHTML=`<div dir="rtl" style="background:#fff;color:#0f172a;border-radius:14px;max-width:760px;width:100%;padding:18px;font-size:18px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:22px">↔️ نقل رصيد عميل لعميل</b><button onclick="document.getElementById('cxf-modal').remove()" style="font-size:22px;font-weight:800;color:#64748b">✕</button></div>
+    m.innerHTML=`<div dir="rtl" style="color:#0f172a;font-size:18px"><div id="cxf-box" style="position:sticky;top:0;z-index:5;background:#fff;border:1px solid #d3dbe6;border-right:5px solid #0f766e;border-radius:6px;padding:14px 16px;box-shadow:0 2px 8px rgba(15,23,42,.08)">
         <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start">
             <label style="flex:1;min-width:200px;font-weight:800">من العميل<br><select id="cxf-from" onchange="cxfPreview()" style="${inp}">${opts}</select><div id="cxf-fb" style="margin-top:4px;font-weight:800;color:#b91c1c"></div></label>
             <div style="align-self:center;font-size:30px;font-weight:800;color:#f0b23e">⬅</div>
@@ -15921,11 +15920,9 @@ function cxfOpen(){
         </div>
         <div id="cxf-prev" style="margin-top:14px"></div>
         <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
-            <button onclick="document.getElementById('cxf-modal').remove()" style="background:#e2e8f0;padding:10px 20px;border-radius:10px;font-weight:800;font-size:18px">إلغاء</button>
             <button id="cxf-go" onclick="cxfApply()" disabled style="background:#1f4b73;color:#fff;padding:10px 20px;border-radius:10px;font-weight:800;font-size:18px;opacity:.5">↔️ نقل الرصيد</button>
         </div>
-        <div id="cxf-list" style="margin-top:16px"></div></div>`;
-    document.body.appendChild(m);
+        </div><div id="cxf-list" style="margin-top:16px;background:#fff;border:1px solid #d3dbe6;border-radius:6px;padding:14px 16px"></div></div>`;
     cxfPreview();
 }
 function cxfPreview(){
@@ -15935,7 +15932,7 @@ function cxfPreview(){
     g('cxf-fb').textContent=f?'رصيده: '+cxfTxt(fb):''; g('cxf-tb').textContent=t?'رصيده: '+cxfTxt(tb):'';
     const L=(db.clientXfers||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
     g('cxf-list').innerHTML=L.length?(()=>{ const H='padding:8px;border:1px solid #cbd5e1;background:#1f4b73;color:#fff;font-weight:800;text-align:center', C='padding:8px;border:1px solid #cbd5e1;text-align:center;font-weight:800';
-        return `<div style="font-weight:800;font-size:19px;margin-bottom:6px">📋 سجل نقل الأرصدة</div><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:15px"><thead><tr><th style="${H}">التاريخ</th><th style="${H}">من العميل</th><th style="${H}">إلى العميل</th><th style="${H}">المبلغ</th><th style="${H}">ليه / عليه</th><th style="${H}"></th></tr></thead><tbody>${L.map((x,k)=>{ const v=Number(x.amount)||0; return `<tr style="background:${k%2?'#f8fafc':'#fff'}"><td style="${C}">${dmy(x.date)}</td><td style="${C}">${esc(x.from)}</td><td style="${C}">${esc(x.to)}</td><td style="${C}">${nfmt(Math.round(Math.abs(v)))}</td><td style="${C};color:${v>0?'#b91c1c':'#15803d'}">${v>0?'عليه':'ليه'}</td><td style="${C}"><button onclick="cxfDel('${esc(String(x.id))}')" style="background:#fee2e2;color:#b91c1c;padding:4px 10px;border-radius:8px;font-weight:800">🗑 حذف</button></td></tr>`; }).join('')}</tbody></table></div>`; })():'';
+        return `<div style="font-weight:800;font-size:19px;margin-bottom:6px">📋 سجل نقل الأرصدة</div><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:15px"><thead><tr><th style="${H}">التاريخ</th><th style="${H}">من العميل</th><th style="${H}">إلى العميل</th><th style="${H}">المبلغ</th><th style="${H}">ليه / عليه</th><th style="${H}"></th></tr></thead><tbody>${L.map((x,k)=>{ const v=Number(x.amount)||0; return `<tr style="background:${k%2?'#f8fafc':'#fff'}"><td style="${C}">${dmy(x.date)}</td><td style="${C}">${esc(x.from)}</td><td style="${C}">${esc(x.to)}</td><td style="${C}">${nfmt(Math.round(Math.abs(v)))}</td><td style="${C};color:${v>0?'#b91c1c':'#15803d'}">${v>0?'عليه':'ليه'}</td><td style="${C}"><button onclick="cxfDel('${esc(String(x.id))}')" style="background:#fee2e2;color:#b91c1c;padding:4px 10px;border-radius:8px;font-weight:800">🗑 حذف</button></td></tr>`; }).join('')}</tbody></table></div>`; })():'<div style="font-weight:800;font-size:19px">📋 سجل نقل الأرصدة</div><div style="color:#64748b;font-weight:700;margin-top:6px">مفيش نقلات لسه</div>';
     const B='border:1px solid #e2e8f0;padding:10px;text-align:center;font-weight:800';
     if(!f || !t || !d){ g('cxf-prev').innerHTML=''; off(); return; }
     if(normName(f)===normName(t)){ g('cxf-prev').innerHTML='<div style="color:#b91c1c;font-weight:800">اختار عميلين مختلفين</div>'; off(); return; }
@@ -15972,7 +15969,7 @@ function cxfDel(id){
 }
 function lgHubHtml(){ return LG_ITEMS.map(([k,ic,nm,c,cn])=>`<button type="button" class="lg-tile" style="--c:${c}" onclick="lgOpen('${k}')"><span class="ic">${ic}</span><span class="tx"><span class="nm">${nm}</span><span class="cn">${cn}</span></span></button>`).join(''); }
 function lgHome(){ try{ const t=document.getElementById('tab-ledger'), h=document.getElementById('lg-hub'); if(!t||!h) return; h.innerHTML=lgHubHtml(); t.classList.remove('lg-saved'); t.classList.add('lg-home'); const m=document.querySelector('main'); if(m){ m.style.overflowY=''; m.scrollTop=0; } try{ deskFix(); }catch(e){} }catch(e){ console.warn(e); } }
-function lgOpen(k){ if(k==='xfer'){ cxfOpen(); return; } try{ const t=document.getElementById('tab-ledger'); if(!t) return; const it=LG_ITEMS.find(x=>x[0]===k)||LG_ITEMS[0];
+function lgOpen(k){ try{ const t=document.getElementById('tab-ledger'); if(!t) return; const it=LG_ITEMS.find(x=>x[0]===k)||LG_ITEMS[0];
     document.getElementById(k==='saved'?'subnav-ledger-form':'subnav-ledger-'+k)?.click();
     t.classList.remove('lg-home'); t.classList.toggle('lg-saved', k==='saved');
     if(k==='saved'){ try{ renderClientStmts(); }catch(e){} }
