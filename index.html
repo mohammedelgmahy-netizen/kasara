@@ -6900,6 +6900,10 @@ function getClientAccountRows(name){
         if(paid>0) rows.push({ date:x.date, desc: x.saleId ? 'تحصيل نقدي مع البون' : ('تحصيل — '+(x.desc||x.notes||'')), debit:0, credit:paid });
         if(paid<0) rows.push({ date:x.date, desc:'رد للعميل — '+(x.desc||x.notes||''), debit:-paid, credit:0 });
     });
+    /* v1422 محمد 2026-12-14 «انقل حساب بشار العمري لأحمد العميري… اهم حاجة الرصيد المتبقي سواء ليه او عليه»: نقل رصيد عميل لعميل = سطر في الكشفين (مش خزنة ولا ربح). amount = رصيد «من» يوم النقل (موجب = كان عليه) */
+    (db.clientXfers||[]).forEach(x=>{ const a=Number(x.amount)||0; if(!a) return;
+        if(normName(x.from)===normName(name)) rows.push({ date:x.date, desc:`رصيد منقول إلى ${x.to}`, debit:a<0?-a:0, credit:a>0?a:0, xfer:true });
+        if(normName(x.to)===normName(name)) rows.push({ date:x.date, desc:`رصيد منقول من ${x.from}`, debit:a>0?a:0, credit:a<0?-a:0, xfer:true }); });
     /* تعديل الرصيد الأولاني للعميل (محمد 2026-11-14، بلال عاشور 9,700 → 3,850): رقم على العميل نفسه بيتجمع في رصيده قبل أي حركة — مش تحصيل ولا خصم، ومش داخل في الخزنة ولا الربح */
     { const c=(db.clients||[]).find(c=>normName(c.name)===normName(name)), adj=Number(c&&c.openAdj)||0; if(adj) rows.unshift({ date:'2000-01-01', desc:'تعديل الرصيد الأولاني', debit:adj>0?adj:0, credit:adj<0?-adj:0, openAdj:true }); }
     const from = document.getElementById('acct-from')?.value || '', to = document.getElementById('acct-to')?.value || '';
@@ -7078,11 +7082,12 @@ function clientSheetData(name){
     const inRange = d => (!start || (d||'')>=start);
     const bonsTotal = bons.reduce((a,r)=>a+(Number(bonValue(r))||0),0); // نفس قيمة البون في الرصيد (عشان التقريب)
     // مديونيات تانية في الفترة (فواتير مش مربوطة ببون)
-    const otherDebit = allRows.filter(r=>!r.bon && !r.openAdj && r.debit>0 && inRange(r.date) && (!to || r.date<=to)).reduce((a,r)=>a+r.debit,0);
-    const credits = allRows.filter(r=>r.credit>0 && !r.openAdj && inRange(r.date)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+    const otherDebit = allRows.filter(r=>!r.bon && !r.openAdj && !r.xfer && r.debit>0 && inRange(r.date) && (!to || r.date<=to)).reduce((a,r)=>a+r.debit,0);
+    const credits = allRows.filter(r=>r.credit>0 && !r.openAdj && !r.xfer && inRange(r.date)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+    const xfers = allRows.filter(r=>r.xfer && inRange(r.date) && (!to || (r.date||'')<=to)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
     const pFrom = from || (bons[0]&&bons[0].date) || '', pTo = to || (bons.length?bons[bons.length-1].date:'') || '';
     const used = sizes.filter(sz=>tot[sz.key] || DL_BASE_SIZES.some(b=>b.key===sz.key) || DL_BUILTIN_EXTRA.some(b=>b.key===sz.key));
-    return {from:pFrom, to:pTo, cars:Object.values(cars), sizes:used, tot, totCnt, amt, priceOf, n:bons.length, prev, bonsTotal, otherDebit, credits};
+    return {from:pFrom, to:pTo, cars:Object.values(cars), sizes:used, tot, totCnt, amt, priceOf, n:bons.length, prev, bonsTotal, otherDebit, credits, xfers};
 }
 function csClosedBefore(name, start){ return (db.clientStmts||[]).filter(x=>normName(x.name)===normName(name) && x.to && x.to<start).sort((a,b)=>b.to.localeCompare(a.to))[0]||null; }
 const CS_BASE_CLOSE='2026-11-11'; /* أرصدة 11/11 اتظبطت على شيت محمد = أول كشف مقفول لكل العملاء */
@@ -7367,11 +7372,12 @@ function clientSheetHtml0(name){
     const req=D.bonsTotal+D.otherDebit, totalReq=req+D.prev;
     const sl=(l,v,bold)=>`<tr${bold?' style="font-weight:800"':''}><td style="${B};width:55%">${l}</td><td style="${B}">${Math.round(v)?nfmt(Math.round(v)):''}</td></tr>`;
     /* ملخص مختصر (محمد 2026-11-13): إجمالي اللي عليه + المسحوب − المحصل = المتبقي */
-    const paid=D.credits.reduce((a,c)=>a+(Number(c.credit)||0),0), bal=totalReq-paid;
+    const paid=D.credits.reduce((a,c)=>a+(Number(c.credit)||0),0), xNet=(D.xfers||[]).reduce((a,c)=>a+(c.debit||0)-(c.credit||0),0), bal=totalReq-paid+xNet;
     const sl2=(l,v,sign,bold)=>`<tr${bold?' style="font-weight:800;background:#f1f5f9"':''}><td style="${B};width:55%">${l}</td><td style="${B}">${sign||''}${nfmt(Math.round(Math.abs(v)))}</td></tr>`;
     let sum=sl2(D.prev<0?'المتبقي له':(Math.round(D.prev)?'المتبقي عليه':'المتبقي'),D.prev,D.prev<0?'− ':'');
     /* محمد 2026-11-14: «امسح المسحوب خلال الفترة… ملهمش لازمة» — السطر اتشال من الكشف (الحساب زي ما هو) */
     if(D.credits.length>1) D.credits.forEach(c=>{ sum+=sl2('محصّل '+dmy(c.date),c.credit,'− '); });
+    (D.xfers||[]).forEach(c=>{ const v=(c.debit||0)-(c.credit||0); sum+=sl2(esc(c.desc)+' '+dmy(c.date),v,v<0?'− ':'+ '); });
     sum+=sl2(D.credits.length>1?'إجمالي المحصّل':('المحصّل'+(D.credits.length===1?' '+dmy(D.credits[0].date):'')),paid,'− ');
     { const base=bal-(Number(D.bonsTotal)||0); /* قيمة البونات زي ما هي في الرصيد، عشان مسح السعر يرجّع المتبقي بالظبط من غير كسور */ sum+=`<tr style="font-weight:800;background:#f1f5f9"><td style="${B};width:55%" data-csbal-l>${bal<0?'المتبقي له':(Math.round(bal)?'المتبقي عليه':'المتبقي')}</td><td style="${B}" data-csbal="${base}">${nfmt(Math.round(Math.abs(bal)))}</td></tr>`; }
     return `<div class="cs-sheet" style="direction:rtl;color:#111;font-size:18px;font-weight:700;min-width:560px">
@@ -7433,7 +7439,7 @@ function cxcData(name, from, to){
     L.forEach(r=>{ const k=cxcKey(r); if(!k) return; let g=G[k]; if(!g){ g=G[k]={key:k, label:(DL_SIZES.find(z=>z.key===k)||{}).label||k, n:0, q:0, val:0, prices:new Set(), list:[]}; order.push(k); }
         g.n++; g.q+=bonQtyTotal(r); g.val+=Number(bonValue(r))||0; g.prices.add(Number(r.price)||0); g.list.push(r); });
     let before=0, work=0, coll=0; const colls=[];
-    getClientAccountRowsAll(name).forEach(x=>{ const d=x.date||''; if(from && d<from){ before+=(x.debit||0)-(x.credit||0); } else if(!to || d<=to){ work+=(x.debit||0); if(x.credit){ coll+=x.credit; colls.push(x); } } });
+    getClientAccountRowsAll(name).forEach(x=>{ const d=x.date||''; if((from && d<from) || x.xfer){ before+=(x.debit||0)-(x.credit||0); } else if(!to || d<=to){ work+=(x.debit||0); if(x.credit){ coll+=x.credit; colls.push(x); } } });
     return {groups:DL_SIZES.filter(z=>G[z.key]).map(z=>G[z.key]), before, work, coll, colls, n:L.length};
 }
 function cxcSheetHtml(name, from, to, edit){
@@ -7973,7 +7979,7 @@ function renderAccountsOverview(){
     const st = document.getElementById('acct-clients-status')?.value || 'ALL';
     /* v1356 محمد 2026-12-04: خانة «سعر الكمية الجديدة» = قيمة البونات بعد آخر كشف (عرض بس). v1304 محمد 2026-11-29: «اسم العميل، عدد البونات الجديدة، الرصيد المرحل، المدفوع، المتبقي» — عرض بس، ولا رقم في الحسابات بيتغير.
        الجديد = بعد آخر كشف محفوظ (أو بعد 11/11 أرصدة البداية). المرحل = رصيده لحد يوم الكشف ده، المدفوع = اللي اتحصّل بعده، المتبقي = الرصيد الحالي زي ما هو (المرحل + الجديد − المدفوع). */
-    const clients = acctNames('client').filter(n=>textMatch([n], term)).map(n=>{ const R=getClientAccountRowsAll(n), t=acctTotals(R), cut=csClosedTo(n)>CS_BASE_CLOSE?csClosedTo(n):CS_BASE_CLOSE, aft=r=>!r.openAdj && (r.date||'')>cut;
+    const clients = acctNames('client').filter(n=>textMatch([n], term)).map(n=>{ const R=getClientAccountRowsAll(n), t=acctTotals(R), cut=csClosedTo(n)>CS_BASE_CLOSE?csClosedTo(n):CS_BASE_CLOSE, aft=r=>!r.openAdj && !r.xfer && (r.date||'')>cut; /* v1422 النقل بيدخل في «المرحل» */
         const nbL=clientBons(n).filter(b=>(b.date||'')>cut), nb=nbL.length, newAmt=R.filter(aft).reduce((a,r)=>a+(r.debit||0)-(r.cashBon?(r.credit||0):0),0), cr=R.filter(r=>aft(r) && r.credit>0 && !r.cashBon).sort((x,y)=>(x.date||'').localeCompare(y.date||'')), paid=cr.reduce((a,r)=>a+r.credit,0);
         return {n, t, b:clientBons(n).length, cut, nb, newAmt, cr, paid, carry:t.balance-newAmt+paid}; }).filter(r=>r.t.debit||r.t.credit||r.b)
         .filter(r=> (st==='ALL' && Math.abs(r.t.balance)>0.5) || (st==='ON' && r.t.balance>0.5) || (st==='FOR' && r.t.balance<-0.5) || (st==='ZERO' && Math.abs(r.t.balance)<=0.5));
@@ -8013,6 +8019,7 @@ function exportAccountStatementExcel(){
         aoa.push([D.prev<0?'ليك حساب سابق':'عليك حساب سابق',r2(Math.abs(D.prev))]);
         aoa.push(['إجمالي المطلوب '+dmy(D.to),r2(req)]);
         D.credits.forEach(c=>{ bal-=c.credit; aoa.push(['تنزيل مبلغ محصل '+dmy(c.date),r2(c.credit)]); });
+        (D.xfers||[]).forEach(c=>{ const v=(c.debit||0)-(c.credit||0); bal+=v; aoa.push([c.desc+' '+dmy(c.date),r2(v)]); });
         aoa.push([bal<0?'إجمالي الرصيد ليك':'إجمالي المطلوب',r2(Math.abs(bal))]);
         xlsxSave(aoa, 'كشف حساب', `كشف-حساب-${name}-${D.to||todayISO()}.xlsx`);
         return;
@@ -12273,7 +12280,10 @@ async function kxBuild(){
     /* ---------- البيانات (من البرنامج نفسه) ---------- */
     const sizes=DL_SIZES.slice(), NS=sizes.length;
     const bons=(db.dailyLog||[]).slice().sort(bonOrder).map(r=>({date:r.date,bon:String(r.bon||''),client:r.client||'',tractor:r.tractor||'',trailer:r.trailer||'',q:sizes.map(s=>Number((r.q||{})[s.key])||0),price:Number(r.price)||0,value:r2(bonValue(r)),cash:!!r.paidCash,tip:Number(r.tip)||0}));
-    const coll=(db.expensesData||[]).filter(x=>x.category==='إيراد').sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>({date:x.date,name:x.name||'',amt:r2(x.paid),acc:accLbl(x.account),notes:x.notes||x.desc||''}));
+    let coll=(db.expensesData||[]).filter(x=>x.category==='إيراد').sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>({date:x.date,name:x.name||'',amt:r2(x.paid),acc:accLbl(x.account),notes:x.notes||x.desc||''}));
+    /* v1422 نقل رصيد عميل لعميل: سطرين في التحصيلات من غير خزنة (موجب للي اتنقل منه، سالب للي اتنقل له) — مش بيدخلوا أي خزنة */
+    (db.clientXfers||[]).forEach(x=>{ const a=r2(x.amount); if(!a) return; coll.push({date:x.date,name:x.from||'',amt:a,acc:'',notes:'رصيد منقول إلى '+(x.to||'')},{date:x.date,name:x.to||'',amt:-a,acc:'',notes:'رصيد منقول من '+(x.from||'')}); });
+    coll=coll.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
     const exp=(db.expensesData||[]).filter(x=>x.category!=='إيراد').sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>({date:x.date,cat:x.category||'',name:x.name||'',amt:r2(x.paid),acc:accLbl(x.account),notes:x.notes||x.desc||''}));
     const proc=(db.procurements||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>({date:x.date,sup:x.supplier||'',item:x.item||'',qty:(x.ret?-1:1)*(Number(x.qty)||0),price:Number(x.price)||0,cash:!!x.payCash,notes:x.notes||''}));
     const pay=(db.payments||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>({date:x.date,sup:x.supplier||'',amt:r2(x.amount),acc:accLbl(x.account),notes:x.notes||''}));
@@ -15889,10 +15899,79 @@ function trvMark(){ const on='px-4 py-2 rounded-lg text-sm font-bold bg-rose-600
 </style>
 <script>
 /* v1294 محمد 2026-11-28: تاب كشف الحساب بيفتح على أزرار كبيرة، وكل زرار بيفتح كشفه لوحده + زرار «الكشوفات المحفوظة». بيستعمل نفس أزرار الشريط القديم (اتخفى) — عرض بس، ولا رقم بيتغير */
-const LG_ITEMS=[['form','📄','كشف حساب العملاء','#4f46e5','كشف عميل بالفترة'],['log','👥','أرصدة العملاء','#0891b2','رصيد كل عميل'],['ppl','👷','حسابات الأفراد','#7c3aed','كشف كل فرد'],['bal','📋','كشف الأرصدة','#059669','لينا وعلينا'],['ctb','🚜','أصحاب المعدات','#d97706','ليهم وعليهم'],['saved','📁','الكشوفات المحفوظة','#475569','كشوفات العملاء المحفوظة'],['mech','🔧','مجدي عبد الغني','#1f4b73','المتبقي والمستحق والمسحوب'],['ctot','🧮','كشف مجمع','#be185d','كل عميل من أول يوم']];
+const LG_ITEMS=[['form','📄','كشف حساب العملاء','#4f46e5','كشف عميل بالفترة'],['log','👥','أرصدة العملاء','#0891b2','رصيد كل عميل'],['ppl','👷','حسابات الأفراد','#7c3aed','كشف كل فرد'],['bal','📋','كشف الأرصدة','#059669','لينا وعلينا'],['ctb','🚜','أصحاب المعدات','#d97706','ليهم وعليهم'],['saved','📁','الكشوفات المحفوظة','#475569','كشوفات العملاء المحفوظة'],['mech','🔧','مجدي عبد الغني','#1f4b73','المتبقي والمستحق والمسحوب'],['ctot','🧮','كشف مجمع','#be185d','كل عميل من أول يوم'],['xfer','↔️','نقل رصيد عميل لعميل','#0f766e','الرصيد المتبقي ليه أو عليه']];
+/* v1422 محمد 2026-12-14: «نقل رصيد عميل لعميل» — بينقل الرصيد المتبقي (ليه أو عليه) يوم النقل من عميل لعميل. سطر في الكشفين بس:
+   مش خزنة ولا ربح، وحركات العميل القديمة زي ما هي. محمد هو اللي بيعمل النقل بإيده. db.clientXfers [{id,date,from,to,amount}] amount موجب = كان عليه */
+function cxfBal(n, d){ if(!n) return 0; let b=0; try{ getClientAccountRowsAll(n).forEach(r=>{ if(r.openAdj || !d || (r.date||'')<=d) b+=(r.debit||0)-(r.credit||0); }); }catch(e){} return Math.round(b*100)/100; }
+function cxfTxt(v){ return Math.round(v) ? nfmt(Math.round(Math.abs(v)))+(v>0?' عليه':' ليه') : 'صفر'; }
+function cxfOpen(){
+    if(isRO()) return;
+    document.getElementById('cxf-modal')?.remove();
+    const m=document.createElement('div'); m.id='cxf-modal';
+    m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px';
+    const names=visClients().map(c=>c.name).sort((a,b)=>a.localeCompare(b,'ar')), opts='<option value="">— اختار —</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    const inp='border:2px solid #cbd5e1;border-radius:10px;padding:8px 10px;font-weight:800;font-size:18px;width:100%;background:#fff';
+    m.innerHTML=`<div dir="rtl" style="background:#fff;color:#0f172a;border-radius:14px;max-width:760px;width:100%;padding:18px;font-size:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:22px">↔️ نقل رصيد عميل لعميل</b><button onclick="document.getElementById('cxf-modal').remove()" style="font-size:22px;font-weight:800;color:#64748b">✕</button></div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start">
+            <label style="flex:1;min-width:200px;font-weight:800">من العميل<br><select id="cxf-from" onchange="cxfPreview()" style="${inp}">${opts}</select><div id="cxf-fb" style="margin-top:4px;font-weight:800;color:#b91c1c"></div></label>
+            <div style="align-self:center;font-size:30px;font-weight:800;color:#f0b23e">⬅</div>
+            <label style="flex:1;min-width:200px;font-weight:800">إلى العميل<br><select id="cxf-to" onchange="cxfPreview()" style="${inp}">${opts}</select><div id="cxf-tb" style="margin-top:4px;font-weight:800;color:#b91c1c"></div></label>
+            <label style="width:180px;font-weight:800">التاريخ<br><input id="cxf-date" type="date" value="${todayISO()}" onchange="cxfPreview()" style="${inp}"></label>
+        </div>
+        <div id="cxf-prev" style="margin-top:14px"></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
+            <button onclick="document.getElementById('cxf-modal').remove()" style="background:#e2e8f0;padding:10px 20px;border-radius:10px;font-weight:800;font-size:18px">إلغاء</button>
+            <button id="cxf-go" onclick="cxfApply()" disabled style="background:#1f4b73;color:#fff;padding:10px 20px;border-radius:10px;font-weight:800;font-size:18px;opacity:.5">↔️ نقل الرصيد</button>
+        </div>
+        <div id="cxf-list" style="margin-top:16px"></div></div>`;
+    document.body.appendChild(m);
+    cxfPreview();
+}
+function cxfPreview(){
+    const g=id=>document.getElementById(id); if(!g('cxf-prev')) return;
+    const f=g('cxf-from').value, t=g('cxf-to').value, d=g('cxf-date').value, go=g('cxf-go'), off=()=>{ go.disabled=true; go.style.opacity='.5'; };
+    const fb=cxfBal(f,d), tb=cxfBal(t,d);
+    g('cxf-fb').textContent=f?'رصيده: '+cxfTxt(fb):''; g('cxf-tb').textContent=t?'رصيده: '+cxfTxt(tb):'';
+    const L=(db.clientXfers||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    g('cxf-list').innerHTML=L.length?`<div style="font-weight:800;margin-bottom:6px">النقلات اللي اتعملت</div><table style="width:100%;border-collapse:collapse;font-size:16px">${L.map(x=>`<tr style="border-top:1px solid #e2e8f0"><td style="padding:6px">${dmy(x.date)}</td><td style="padding:6px;font-weight:800">${esc(x.from)} ⬅ ${esc(x.to)}</td><td style="padding:6px;font-weight:800">${cxfTxt(Number(x.amount)||0)}</td><td style="padding:6px;text-align:left"><button onclick="cxfDel('${esc(String(x.id))}')" style="background:#fee2e2;color:#b91c1c;padding:4px 10px;border-radius:8px;font-weight:800">🗑 حذف</button></td></tr>`).join('')}</table>`:'';
+    const B='border:1px solid #e2e8f0;padding:10px;text-align:center;font-weight:800';
+    if(!f || !t || !d){ g('cxf-prev').innerHTML=''; off(); return; }
+    if(normName(f)===normName(t)){ g('cxf-prev').innerHTML='<div style="color:#b91c1c;font-weight:800">اختار عميلين مختلفين</div>'; off(); return; }
+    if(!Math.round(fb)){ g('cxf-prev').innerHTML=`<div style="color:#b91c1c;font-weight:800">رصيد ${esc(f)} صفر يوم ${dmy(d)} — مفيش حاجة تتنقل</div>`; off(); return; }
+    g('cxf-prev').innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:18px"><tr style="background:#1f4b73;color:#fff"><th style="padding:10px">الكشف</th><th style="padding:10px">السطر الجديد</th><th style="padding:10px">الرصيد بعده</th></tr>
+        <tr><td style="${B}">${esc(f)}</td><td style="${B}">رصيد منقول إلى ${esc(t)}</td><td style="${B};color:#16a34a">صفر ✔</td></tr>
+        <tr><td style="${B}">${esc(t)}</td><td style="${B}">رصيد منقول من ${esc(f)} (${cxfTxt(fb)})</td><td style="${B}">${cxfTxt(tb+fb)}</td></tr></table>`;
+    go.disabled=false; go.style.opacity='1';
+}
+async function cxfApply(){
+    if(isRO()) return;
+    const g=id=>document.getElementById(id), f=g('cxf-from').value, t=g('cxf-to').value, d=g('cxf-date').value;
+    if(!f || !t || !d || normName(f)===normName(t)) return;
+    const a=cxfBal(f,d); if(!Math.round(a)) return;
+    if(db.lockedUntil && currentRole!=='admin' && d<=db.lockedUntil){ alert(`🔒 الحركات لحد ${dmy(db.lockedUntil)} مقفولة. كلّم المدير.`); return; }
+    if(!confirm(`تنقل رصيد ${f} (${cxfTxt(a)}) لـ ${t} بتاريخ ${dmy(d)}؟`)) return;
+    const go=g('cxf-go'); if(go){ go.disabled=true; go.textContent='لحظة…'; }
+    try{ if(SUPABASE_URL && __cloudOK){ const res=await sbFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=key`, {method:'POST', headers:sbHeaders({'Prefer':'resolution=merge-duplicates,return=minimal'}), body: JSON.stringify({key:'kasara-manual::'+STORAGE_KEY+'::before-clientxfer-'+Date.now(), value:JSON.stringify(db), updated_at:new Date().toISOString()})}); if(!res.ok) throw new Error('backup '+res.status); } }
+    catch(e){ alert('ما قدرتش آخد نسخة احتياطية (النت؟) — ما اتغيرش حاجة. جرب تاني.'); if(go){ go.disabled=false; go.textContent='↔️ نقل الرصيد'; } return; }
+    const x={ id:Date.now(), date:d, from:f, to:t, amount:a };
+    (db.clientXfers=db.clientXfers||[]).push(x);
+    logAudit('create','نقل رصيد عميل', `${f} ⬅ ${t}`, null, x);
+    scheduleSave(); try{ renderAll(); }catch(e){}
+    alert(`✅ اتنقل رصيد ${f} (${cxfTxt(a)}) لـ ${t}`);
+    cxfOpen();
+}
+function cxfDel(id){
+    if(isRO()) return;
+    const L=db.clientXfers||[], i=L.findIndex(x=>String(x.id)===String(id)); if(i<0) return; const x=L[i];
+    if(db.lockedUntil && currentRole!=='admin' && (x.date||'')<=db.lockedUntil){ alert(`🔒 الحركات لحد ${dmy(db.lockedUntil)} مقفولة. كلّم المدير.`); return; }
+    if(!confirm(`تحذف نقل رصيد ${x.from} لـ ${x.to} (${cxfTxt(Number(x.amount)||0)})؟ الرصيد هيرجع زي ما كان.`)) return;
+    L.splice(i,1); logAudit('delete','نقل رصيد عميل', `${x.from} ⬅ ${x.to}`, x, null);
+    scheduleSave(); try{ renderAll(); }catch(e){} cxfPreview();
+}
 function lgHubHtml(){ return LG_ITEMS.map(([k,ic,nm,c,cn])=>`<button type="button" class="lg-tile" style="--c:${c}" onclick="lgOpen('${k}')"><span class="ic">${ic}</span><span class="tx"><span class="nm">${nm}</span><span class="cn">${cn}</span></span></button>`).join(''); }
 function lgHome(){ try{ const t=document.getElementById('tab-ledger'), h=document.getElementById('lg-hub'); if(!t||!h) return; h.innerHTML=lgHubHtml(); t.classList.remove('lg-saved'); t.classList.add('lg-home'); const m=document.querySelector('main'); if(m){ m.style.overflowY=''; m.scrollTop=0; } try{ deskFix(); }catch(e){} }catch(e){ console.warn(e); } }
-function lgOpen(k){ try{ const t=document.getElementById('tab-ledger'); if(!t) return; const it=LG_ITEMS.find(x=>x[0]===k)||LG_ITEMS[0];
+function lgOpen(k){ if(k==='xfer'){ cxfOpen(); return; } try{ const t=document.getElementById('tab-ledger'); if(!t) return; const it=LG_ITEMS.find(x=>x[0]===k)||LG_ITEMS[0];
     document.getElementById(k==='saved'?'subnav-ledger-form':'subnav-ledger-'+k)?.click();
     t.classList.remove('lg-home'); t.classList.toggle('lg-saved', k==='saved');
     if(k==='saved'){ try{ renderClientStmts(); }catch(e){} }
@@ -15925,7 +16004,7 @@ function supBalRender(){ try{ const box=document.getElementById('supbal-pg'); if
 function ctotNames(){ const seen=new Set(), L=[]; visClients().forEach(c=>{ const k=normName(c.name); if(!c.name||seen.has(k)) return; seen.add(k); L.push(c.name); }); return L.sort((a,b)=>a.localeCompare(b,'ar')); }
 function ctotData(name){ const bons=clientBons(name,'',''), rows=getClientAccountRowsAll(name), S={}; let bv=0;
     bons.forEach(r=>{ const pr=Number(r.price)||0; DL_SIZES.forEach(sz=>{ const v=Number((r.q||{})[sz.key])||0; if(!v) return; const o=S[sz.key]||(S[sz.key]={l:sz.label||sz.name||sz.key,q:0,v:0,n:0}); o.q+=v; o.v+=v*pr; o.n++; }); bv+=Number(bonValue(r))||0; });
-    let deb=0,paid=0,np=0,open=0,first=''; rows.forEach(r=>{ if(r.openAdj){ open+=(r.debit||0)-(r.credit||0); return; } deb+=r.debit||0; if(r.credit>0){ paid+=r.credit; np++; } if(r.date&&(!first||r.date<first)) first=r.date; });
+    let deb=0,paid=0,np=0,open=0,first=''; rows.forEach(r=>{ if(r.openAdj || r.xfer){ open+=(r.debit||0)-(r.credit||0); return; } deb+=r.debit||0; if(r.credit>0){ paid+=r.credit; np++; } if(r.date&&(!first||r.date<first)) first=r.date; });
     const took=deb+(open>0?open:0), paidT=paid+(open<0?-open:0);
     const adj=Math.round((clientBalAt(name,todayISO())-(took-paidT))*100)/100; /* v1408: فرق الكشوفات المحفوظة عشان الرصيد = أرصدة العملاء */
     return {name, first, S:Object.values(S), nb:bons.length, other:deb-bv, open, adj, took:took+adj, paid:paidT, np, bal:took+adj-paidT}; }
