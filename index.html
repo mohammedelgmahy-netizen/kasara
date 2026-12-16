@@ -2497,7 +2497,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                     <div class="grid grid-cols-2 gap-2">
                         <div><label class="block text-[11px] font-bold text-slate-600">إجمالي حسابه القديم (ليه)</label><input id="master-ctr-open-total" type="number" step="any" min="0" oninput="ctrOpenCalc()" placeholder="0" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm"></div>
                         <div><label class="block text-[11px] font-bold text-slate-600">المدفوع له من القديم</label><input id="master-ctr-open-paid" type="number" step="any" min="0" oninput="ctrOpenCalc()" placeholder="0" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm"></div>
-                        <div><label class="block text-[11px] font-bold text-slate-600">المدفوع اتدفع من خزنة</label><select id="master-ctr-open-acc" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm font-bold"><option value="معلق عماد ناجي">معلق عماد ناجي</option><option value="درج المكتب">درج المكتب</option></select></div>
+                        <div><label class="block text-[11px] font-bold text-slate-600">المدفوع اتدفع من خزنة</label><select id="master-ctr-open-acc" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm font-bold"><option value="معلق عماد ناجي">معلق عماد ناجي</option><option value="درج المكتب">درج المكتب</option><option value="من غير خزنة">من غير خزنة (مش بيأثر على الدرج ولا المعلق)</option></select></div>
                         <input id="master-ctr-open-date" type="date" class="hidden">
                     </div>
                     <div id="master-ctr-open-net" class="text-xs font-bold mt-1 text-slate-700"></div>
@@ -5190,7 +5190,7 @@ function saveMasterItem(e){
             const old=editCode ? (db[type]||[]).find(x=>String(x.code)===String(editCode)) : null;
             const oldSame = old && (old.openAcc||SARI_ACC)===acc ? (Number(old.openPaid)||0) : 0;
             const same = old && (old.openAcc||SARI_ACC)===acc && (Number(old.openPaid)||0)===op; /* من غير تغيير = يتحفظ عادي */
-            if(!same && op>0 && acc && op > accBalance(acc)+oldSame+0.5){ const other = acc===SARI_ACC ? DRAWER_ACC : SARI_ACC;
+            if(!same && op>0 && acc && acc!==NOCASH_OPEN && op > accBalance(acc)+oldSame+0.5){ const other = acc===SARI_ACC ? DRAWER_ACC : SARI_ACC;
                 alert(`❌ مينفعش: «${acc}» فيها ${fmt(accBalance(acc)+oldSame)} بس، والمدفوع ${fmt(op)}.\nاختار «${other}» في خانة «المدفوع اتدفع من خزنة» أو راجع المبلغ.`); return; } } }catch(err){}
 
     // تأكد إن المصفوفة موجودة
@@ -5758,7 +5758,8 @@ function openMechStmt(){ try{ switchTab('ledger'); }catch(e){} try{ switchSub('l
     const nm=(mechPerson()||{}).name||MECH_PERSON, sel=document.getElementById('acct-name'); if(sel){ if(![...sel.options].some(o=>o.value===nm)) sel.insertAdjacentHTML('beforeend',`<option value="${esc(nm)}">${esc(nm)}</option>`); sel.value=nm; }
     ['acct-from','acct-to'].forEach(id=>{ const e=document.getElementById(id); if(e) e.value=''; }); try{ renderAccountStatement(); }catch(e){}
     try{ document.getElementById('acct-card').scrollIntoView({behavior:'smooth'}); }catch(e){} }
-function openPaidCash(c){ try{ if(c && mechAccrualOn() && c===mechPerson()) return MECH_CASH_OLD; }catch(e){} return c && c.openPaidCash!=null ? Number(c.openPaidCash)||0 : Number(c&&c.openPaid)||0; }
+var NOCASH_OPEN='من غير خزنة'; /* v1427 محمد 16/12 «عاوز الرقم ده ميأثرش ع الخزنة ولا المعلق» (لودر سعيد): المدفوع القديم لصاحب المعدة من غير خزنة */
+function openPaidCash(c){ try{ if(c && mechAccrualOn() && c===mechPerson()) return MECH_CASH_OLD; }catch(e){} if(c && c.openAcc===NOCASH_OPEN) return 0; return c && c.openPaidCash!=null ? Number(c.openPaidCash)||0 : Number(c&&c.openPaid)||0; }
 function catPayees(c){ if(!c) return null; if(Array.isArray(c.payees)) return c.payees; return c.code===4011 ? ['موالي الصريحي'] : null; }
 function expPayeeNew(){ const sel=document.getElementById('exp-name'); if(!sel || sel.value!=='__new') return;
     const c=(db.expenses||[]).find(x=>x.name===document.getElementById('exp-category').value); const list=catPayees(c);
@@ -7619,7 +7620,8 @@ function plOpenSettle(D){
     let rec=0; (db.clients||[]).forEach(c=>{ let b=0; try{ getClientAccountRowsAll(c.name).forEach(r=>{ if(!r.openAdj && le(r.date)) b+=(r.debit||0)-(r.credit||0); }); }catch(e){} if(b>0) rec+=b; });
     let recSheet=0; try{ visClients().forEach(c=>{ const b=Math.round(clientBalAt(c.name, D||todayISO())*100)/100; if(b>0) recSheet+=b; }); }catch(e){ recSheet=rec; }
     const recDiff=recSheet-rec;
-    const nc=(db.expensesData||[]).filter(x=>x.noCash && le(x.date) && x.category!=='إيراد').reduce((a,x)=>a+(Number(x.paid)||0),0) + (db.names||[]).filter(x=>x.openDate && le(x.openDate) && (x.openPaidCash!=null || (mechAccrualOn() && x===mechPerson()))).reduce((a,x)=>a+((mechAccrualOn() && x===mechPerson()) ? mechOpenPaid()-MECH_CASH_OLD : (Number(x.openPaid)||0)-(Number(x.openPaidCash)||0)),0);
+    const nc=(db.expensesData||[]).filter(x=>x.noCash && le(x.date) && x.category!=='إيراد').reduce((a,x)=>a+(Number(x.paid)||0),0) + (db.names||[]).filter(x=>x.openDate && le(x.openDate) && (x.openPaidCash!=null || (mechAccrualOn() && x===mechPerson()))).reduce((a,x)=>a+((mechAccrualOn() && x===mechPerson()) ? mechOpenPaid()-MECH_CASH_OLD : (Number(x.openPaid)||0)-(Number(x.openPaidCash)||0)),0)
+      + (db.contractors||[]).filter(x=>x.openAcc===NOCASH_OPEN && x.openDate && le(x.openDate)).reduce((a,x)=>a+(Number(x.openPaid)||0),0); /* v1427 المدفوع القديم لصاحب معدة من غير خزنة */
     return (Math.round(recDiff)?recDiff:0)+nc;
 }
 function balanceSheetData(D){
