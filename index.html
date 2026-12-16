@@ -5064,7 +5064,7 @@ function openEditMasterModal(cat, code){
     const _co = cat==='contractors' && (item.openBal||item.openTotal||item.openPaid) ? _legacy(item) : {t:'',p:''};
     document.getElementById('master-ctr-open-total').value = _co.t; document.getElementById('master-ctr-open-paid').value = _co.p;
     document.getElementById('master-ctr-open-date').value = cat==='contractors' ? (item.openDate||'') : '';
-    document.getElementById('master-ctr-open-acc').value = (cat==='contractors' && item.openAcc) ? item.openAcc : 'معلق عماد ناجي'; ctrOpenCalc();
+    document.getElementById('master-ctr-open-acc').value = (cat==='contractors' && ctrOpenNoCash(item)) ? NOCASH_OPEN : (cat==='contractors' && item.openAcc) ? item.openAcc : 'معلق عماد ناجي'; ctrOpenCalc();
     /* حساب عماد ناجي القديم — بيظهر بس في تكويد حفارات عماد (محمد 2026-11-10) */
     { const isEmad = cat==='names' && (item.name===COM_PERSON || /مجد[يى]/.test(item.name||'') || !!(Number(item.openTotal)||Number(item.openPaid))); /* الحساب القديم لعماد ناجي ومجدي عبد الغني بس (محمد 2026-11-11) */
       document.getElementById('master-emad-wrap').classList.toggle('hidden', !isEmad);
@@ -5190,7 +5190,7 @@ function saveMasterItem(e){
             const old=editCode ? (db[type]||[]).find(x=>String(x.code)===String(editCode)) : null;
             const oldSame = old && (old.openAcc||SARI_ACC)===acc ? (Number(old.openPaid)||0) : 0;
             const same = old && (old.openAcc||SARI_ACC)===acc && (Number(old.openPaid)||0)===op; /* من غير تغيير = يتحفظ عادي */
-            if(!same && op>0 && acc && acc!==NOCASH_OPEN && op > accBalance(acc)+oldSame+0.5){ const other = acc===SARI_ACC ? DRAWER_ACC : SARI_ACC;
+            if(!same && op>0 && acc && acc!==NOCASH_OPEN && !(type==='contractors' && /^لودر\s*سعيد$/.test(name)) && op > accBalance(acc)+oldSame+0.5){ const other = acc===SARI_ACC ? DRAWER_ACC : SARI_ACC;
                 alert(`❌ مينفعش: «${acc}» فيها ${fmt(accBalance(acc)+oldSame)} بس، والمدفوع ${fmt(op)}.\nاختار «${other}» في خانة «المدفوع اتدفع من خزنة» أو راجع المبلغ.`); return; } } }catch(err){}
 
     // تأكد إن المصفوفة موجودة
@@ -5758,8 +5758,9 @@ function openMechStmt(){ try{ switchTab('ledger'); }catch(e){} try{ switchSub('l
     const nm=(mechPerson()||{}).name||MECH_PERSON, sel=document.getElementById('acct-name'); if(sel){ if(![...sel.options].some(o=>o.value===nm)) sel.insertAdjacentHTML('beforeend',`<option value="${esc(nm)}">${esc(nm)}</option>`); sel.value=nm; }
     ['acct-from','acct-to'].forEach(id=>{ const e=document.getElementById(id); if(e) e.value=''; }); try{ renderAccountStatement(); }catch(e){}
     try{ document.getElementById('acct-card').scrollIntoView({behavior:'smooth'}); }catch(e){} }
-var NOCASH_OPEN='من غير خزنة'; /* v1427 محمد 16/12 «عاوز الرقم ده ميأثرش ع الخزنة ولا المعلق» (لودر سعيد): المدفوع القديم لصاحب المعدة من غير خزنة */
-function openPaidCash(c){ try{ if(c && mechAccrualOn() && c===mechPerson()) return MECH_CASH_OLD; }catch(e){} if(c && c.openAcc===NOCASH_OPEN) return 0; return c && c.openPaidCash!=null ? Number(c.openPaidCash)||0 : Number(c&&c.openPaid)||0; }
+var NOCASH_OPEN='من غير خزنة'; /* v1427 محمد 16/12 «عاوز الرقم ده ميأثرش ع الخزنة ولا المعلق» + «انت ثبت المبلغ ده»: المدفوع القديم لـ«لودر سعيد» في دليل الأكواد ثابت من غير خزنة (الحساب بس) */
+function ctrOpenNoCash(c){ return !!c && (c.openAcc===NOCASH_OPEN || /^لودر\s*سعيد$/.test(String(c.name||'').trim())); }
+function openPaidCash(c){ try{ if(c && mechAccrualOn() && c===mechPerson()) return MECH_CASH_OLD; }catch(e){} if(c && (db.contractors||[]).includes(c) && ctrOpenNoCash(c)) return 0; return c && c.openPaidCash!=null ? Number(c.openPaidCash)||0 : Number(c&&c.openPaid)||0; }
 function catPayees(c){ if(!c) return null; if(Array.isArray(c.payees)) return c.payees; return c.code===4011 ? ['موالي الصريحي'] : null; }
 function expPayeeNew(){ const sel=document.getElementById('exp-name'); if(!sel || sel.value!=='__new') return;
     const c=(db.expenses||[]).find(x=>x.name===document.getElementById('exp-category').value); const list=catPayees(c);
@@ -7621,7 +7622,7 @@ function plOpenSettle(D){
     let recSheet=0; try{ visClients().forEach(c=>{ const b=Math.round(clientBalAt(c.name, D||todayISO())*100)/100; if(b>0) recSheet+=b; }); }catch(e){ recSheet=rec; }
     const recDiff=recSheet-rec;
     const nc=(db.expensesData||[]).filter(x=>x.noCash && le(x.date) && x.category!=='إيراد').reduce((a,x)=>a+(Number(x.paid)||0),0) + (db.names||[]).filter(x=>x.openDate && le(x.openDate) && (x.openPaidCash!=null || (mechAccrualOn() && x===mechPerson()))).reduce((a,x)=>a+((mechAccrualOn() && x===mechPerson()) ? mechOpenPaid()-MECH_CASH_OLD : (Number(x.openPaid)||0)-(Number(x.openPaidCash)||0)),0)
-      + (db.contractors||[]).filter(x=>x.openAcc===NOCASH_OPEN && x.openDate && le(x.openDate)).reduce((a,x)=>a+(Number(x.openPaid)||0),0); /* v1427 المدفوع القديم لصاحب معدة من غير خزنة */
+      + (db.contractors||[]).filter(x=>ctrOpenNoCash(x) && x.openDate && le(x.openDate)).reduce((a,x)=>a+(Number(x.openPaid)||0),0); /* v1427 المدفوع القديم لصاحب معدة من غير خزنة */
     return (Math.round(recDiff)?recDiff:0)+nc;
 }
 function balanceSheetData(D){
