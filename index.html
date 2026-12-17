@@ -604,7 +604,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1374</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1375</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -1477,6 +1477,8 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             <div id="sub-inventory-eq" class="subpage"><div id="sub-ledger-eq-in" class="flex flex-col gap-4"></div></div>
 
             <div id="sub-inventory-form" class="subpage active">
+            <!-- v1440 محمد 17/12: الفواتير اللي اتسجلت في المشتريات بتظهر هنا، وجنب كل واحدة زرار «صرف لـ…» -->
+            <div id="inv-lump-card" class="bg-white p-5 rounded-xl border-2 border-amber-300 shadow-sm mb-4"></div>
             <!-- فورم صرف من المخزون -->
             <div class="bg-white p-5 rounded-xl border border-teal-100 shadow-sm">
                 <h3 class="font-bold text-slate-900 mb-1"><i class="fa-solid fa-dolly text-teal-600"></i> تسجيل صرف من المخزون</h3>
@@ -8747,6 +8749,21 @@ function invLumpIssueUI(){ const g=id=>document.getElementById(id); const on=(g(
     const pv=sel.value, L=invLumpOpen();
     sel.innerHTML='<option value="">— اختار الفاتورة —</option>'+L.map(o=>`<option value="${esc(String(o.p.id))}">رقم ${esc(o.p.invoiceNumber||'—')} — ${esc(o.p.supplier||'')} — ${dmy(o.p.date)} — ${nfmt(o.p.price)}</option>`).join('');
     if([...sel.options].some(o=>o.value===pv)) sel.value=pv; invLumpPick(); }
+function renderInvLumpCard(){ const box=document.getElementById('inv-lump-card'); if(!box) return; const L=invLumpOpen().slice().reverse();
+    box.innerHTML='<h3 style="font-size:20px;font-weight:800;margin-bottom:10px">🧾 فواتير مش مصروفة ('+nfmt(L.length)+')</h3>'+(L.length?L.map(o=>{ const p=o.p, id=esc(String(p.id));
+      return `<div style="border-top:1px solid #f1f5f9;padding:10px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:17px;font-weight:700">
+        <div>رقم ${esc(p.invoiceNumber||'—')} — ${esc(p.supplier||'')} — ${dmy(p.date)}<div style="color:#047857;font-weight:800">${nfmt(p.price)} ج.م${p.notes?` <span style="color:#64748b;font-weight:600">(${esc(p.notes)})</span>`:''}</div></div>
+        <button type="button" onclick="invLumpOpenRow('${id}')" style="background:#d97706;color:#fff;border-radius:10px;padding:10px 16px;font-size:17px;font-weight:800;white-space:nowrap">📤 صرف لـ…</button></div>
+        <div id="ilr-${id}" style="display:none;margin-top:8px;gap:8px;flex-wrap:wrap;align-items:center"><select id="ilr-to-${id}" style="flex:1;min-width:200px;font-size:17px;font-weight:700;padding:8px;border:2px solid #fcd34d;border-radius:8px;background:#fffbeb"></select>
+        <input id="ilr-d-${id}" type="date" style="font-size:16px;padding:8px;border:1px solid #cbd5e1;border-radius:8px">
+        <button type="button" onclick="invLumpIssue('${id}')" style="background:#0d9488;color:#fff;border-radius:10px;padding:10px 16px;font-size:17px;font-weight:800">✔ صرف</button></div></div>`; }).join(''):'<p style="color:#94a3b8;font-size:17px">كل الفواتير اتصرفت</p>'); }
+function invLumpOpenRow(id){ const g=x=>document.getElementById(x); const r=g('ilr-'+id); if(!r) return; const on=r.style.display==='none'; r.style.display=on?'flex':'none'; if(!on) return;
+    const src=g('stock-name'), t=g('ilr-to-'+id); if(src&&t){ t.innerHTML=src.innerHTML; t.value=''; if(!t.options[0]||t.options[0].value!==''){ t.insertAdjacentHTML('afterbegin','<option value="">— صرف لمين؟ —</option>'); t.value=''; } } const d=g('ilr-d-'+id); if(d && !d.value) d.value=todayISO(); }
+function invLumpIssue(id){ if(typeof isRO==='function' && isRO()) return; const g=x=>document.getElementById(x); const to=(g('ilr-to-'+id)||{}).value||''; if(!to){ alert('اختار صرف لمين'); return; }
+    const si=g('stock-item'); if(si && ![...si.options].some(o=>o.value===INV_LUMP_ITEM)){ const o=document.createElement('option'); o.value=INV_LUMP_ITEM; o.textContent=INV_LUMP_ITEM; si.appendChild(o); }
+    si.value=INV_LUMP_ITEM; updateStockUnit(); const sv=g('stock-inv'); if(sv && ![...sv.options].some(o=>o.value===String(id))){ alert('الفاتورة دي اتصرفت قبل كده'); renderInvLumpCard(); return; }
+    sv.value=String(id); invLumpPick(); g('stock-name').value=to; try{ stockEquipOpts(); }catch(e){} g('stock-date').value=(g('ilr-d-'+id)||{}).value||todayISO();
+    const fm=si.form; addStockIssue({preventDefault(){}, target:fm}); try{ renderInvLumpCard(); }catch(e){} }
 function invLumpPick(){ const g=id=>document.getElementById(id); const id=(g('stock-inv')||{}).value; const p=(db.procurements||[]).find(x=>String(x.id)===String(id));
     if(g('stock-qty')) g('stock-qty').value=p?1:''; if(g('stock-price')){ g('stock-price').value=p?(Number(p.price)||0):''; g('stock-price').dataset.touched='1'; } try{ stockTotal(); }catch(e){} }
 function updateStockUnit(){
@@ -8809,6 +8826,7 @@ function stockIssuePrice(x){
 
 /* v1425 محمد 14/12 «بيفضل عندي عدد الفاتورة زي ما هو»: قايمة الأصناف (والرصيد اللي جنبها) بتتحدث بعد كل صرف/حذف مش بس لما البرنامج يفتح */
 function stockItemOpts(){
+    try{ renderInvLumpCard(); }catch(e){}
     { const cur=document.getElementById('stock-item')?.value; fillSelect('stock-item', (db.supplies||[]).filter(x=>x.name===cur || stockAvail(x.name)>0));
       /* v1303 محمد «الاصناف مش بتظهر ليه؟»: الأصناف اللي رصيدها صفر بتظهر في آخر القايمة رمادي «رصيده صفر» (مش بتتختار) — عرض بس، والصرف لسه بيترفض لو مفيش رصيد */
       try{ const si=document.getElementById('stock-item'); if(si){ const have=new Set([...si.options].map(o=>o.value)); [...si.options].forEach(o=>{ const it=(db.supplies||[]).find(x=>x.name===o.value); if(it){ const u=it.unit||''; o.textContent= it.name===INV_LUMP_ITEM ? `${it.code} - ${catLabel(it.name)} (${nfmt(stockAvail(it.name))} فاتورة مش مصروفة)` : `${it.code} - ${catLabel(it.name)} (الرصيد ${nfmt(stockAvail(it.name))} ${u})`; } }); (db.supplies||[]).filter(x=>!have.has(x.name)).forEach(it=>{ const o=document.createElement('option'); o.value=it.name; o.disabled=true; o.style.color='#94a3b8'; o.textContent=`${it.code} - ${catLabel(it.name)} — رصيده صفر (سجّل شراء الأول)`; si.appendChild(o); }); } }catch(e){} }
