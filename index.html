@@ -4066,6 +4066,8 @@ window.onload = async function(){
     try{ await fixRamadan1122Once(); }catch(e){ console.warn('ramadan1122', e); }
     try{ await fixBaqala1122Once(); }catch(e){ console.warn('baqala1122', e); }
     try{ await restoreAsaad1124Once(); }catch(e){ console.warn('asaad1124', e); }
+    try{ await fixSaeedOpen1217Once(); }catch(e){ console.warn('saeed1217', e); }
+    { const t=setInterval(async()=>{ if(db && db.imports && db.imports.saeed1217){ clearInterval(t); return; } try{ await fixSaeedOpen1217Once(); }catch(e){} }, 15000); }
     try{ await fixAhmedPlug1124Once(); }catch(e){ console.warn('ahplug1124', e); }
     try{ await fixDrawerBook1124Once(); }catch(e){ console.warn('drbook1124', e); }
     { const t=setInterval(async()=>{ if(db && db.imports && db.imports.drbook1124){ clearInterval(t); return; } try{ await fixDrawerBook1124Once(); }catch(e){} }, 15000); }
@@ -4486,6 +4488,26 @@ async function restoreAsaad1124Once(){
     else db.contractors.push(Object.assign({},REC));
     if(!db.imports) db.imports={}; db.imports.asaad1124=true;
     logAudit(cur?'update':'create','دليل الأكواد (تصحيح بأمر محمد)', 'حفارات اسعد: رجوع الحساب القديم (مدفوع 673,200 من المعلق 11/11)', old, Object.assign({},cur||REC));
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }catch(e){}
+    scheduleSave(); try{ initDropdowns(); renderAll(); }catch(e){}
+}
+/* v1429 محمد 2026-12-17 كارت «عليه 4,450» + «اعملها انت»: لودر سعيد (كود 10004) — إجمالي حسابه القديم 626,969 ← 622,519 (عليه 4,450 زيادة: 182,686 ← 187,136).
+   المدفوع القديم 809,655 وتاريخه وخزنته ما يتلمسوش، فالخزنة والمرحل ما يتحركوش. مرة واحدة، وبس لو الأرقام لسه زي ما هي، ونسخة سحابية الأول. */
+async function fixSaeedOpen1217Once(){
+    if(!db || (db.imports&&db.imports.saeed1217)) return;
+    if(!Array.isArray(db.contractors)) return;
+    const c=db.contractors.find(x=>x && String(x.name||'').trim()==='لودر سعيد');
+    const done=()=>{ if(!db.imports) db.imports={}; db.imports.saeed1217=true; scheduleSave(); };
+    if(!c) return;
+    if(Number(c.openTotal)===622519 && Number(c.openPaid)===809655){ done(); return; }
+    if(!(Number(c.openTotal)===626969 && Number(c.openPaid)===809655)){ console.warn('saeed1217: الأرقام اتغيرت — مفيش تعديل', c.openTotal, c.openPaid); done(); return; }
+    if(!SUPABASE_URL || !__cloudOK) return;
+    const res=await sbFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=key`, {method:'POST', headers:sbHeaders({'Prefer':'resolution=ignore-duplicates,return=minimal'}), body: JSON.stringify({key:'kasara-manual::'+STORAGE_KEY+'::2026-12-17-before-saeed-open', value:JSON.stringify(db), updated_at:new Date().toISOString()}), timeout:120000});
+    if(!res.ok){ console.warn('saeed1217: النسخة الاحتياطية فشلت', res.status); return; }
+    const old=Object.assign({},c);
+    c.openTotal=622519; c.openBal=622519-809655;
+    if(!db.imports) db.imports={}; db.imports.saeed1217=true;
+    logAudit('update','دليل الأكواد (بأمر محمد)','لودر سعيد: إجمالي الحساب القديم 626,969 ← 622,519 (عليه 4,450 زيادة) — المدفوع والخزنة زي ما هما', old, Object.assign({},c));
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }catch(e){}
     scheduleSave(); try{ initDropdowns(); renderAll(); }catch(e){}
 }
