@@ -604,7 +604,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1371</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1372</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -2482,6 +2482,8 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                     </div>
                     <div class="text-[11px] font-bold text-slate-500 mt-1">اللي «متوقف» مش بيظهر في المستخلصات ولا بيتحسب له سن جديد، وكشفه بيفضل موجود. تقدير السن النهائي بينزل في كشفه كتسوية أخيرة بتاريخه.</div>
                 </div>
+                <!-- v1438 محمد 17/12: «اهم حاجة البداية… بدأ شغله من رقم كذا» — صاحب المعدة بيتحسبله السن من رقم البون ده وطالع -->
+                <div class="mb-2"><label class="block text-xs font-bold text-slate-600 mb-1">بيتحاسب من بون (اختياري)</label><input id="master-startbon" type="number" inputmode="numeric" min="0" placeholder="فاضي = زي ما هو" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm font-bold"></div>
                 <input id="master-allsin" type="checkbox" class="hidden">
                 <input id="master-autobill" type="checkbox" class="hidden">
                 <div class="grid grid-cols-2 gap-2 mb-2 hidden">
@@ -5112,6 +5114,7 @@ function openEditMasterModal(cat, code){
     document.getElementById('master-ctr-final').value = (cat==='contractors' && item.finalSin) ? item.finalSin : '';
     document.getElementById('master-ctr-final-date').value = (cat==='contractors' && item.finalSinDate) ? item.finalSinDate : ''; ctrStatusTgl();
     document.getElementById('master-startfrom').value = cat==='contractors' ? (item.startFrom||'') : '';
+    { const e=document.getElementById('master-startbon'); if(e) e.value = cat==='contractors' ? (item.startBon||'') : ''; }
     document.getElementById('master-deductsin').value = cat==='contractors' ? (item.deductSin||'') : '';
     const _legacy = it => ({t: it.openTotal!=null ? it.openTotal : (Number(it.openBal)>0 ? it.openBal : ''), p: it.openPaid!=null ? it.openPaid : (Number(it.openBal)<0 ? -it.openBal : '')});
     const _co = cat==='contractors' && (item.openBal||item.openTotal||item.openPaid) ? _legacy(item) : {t:'',p:''};
@@ -5301,7 +5304,7 @@ function saveMasterItem(e){
         { if(!db.ctrExtracts) db.ctrExtracts=[]; const fid='final-'+item.code, i=db.ctrExtracts.findIndex(x=>String(x.id)===fid);
           if(item.finalSin){ const rec={id:fid, name:item.name, extra:true, final:true, equip:'مستخلص نهائي', date:item.finalSinDate, from:item.finalSinDate, to:item.finalSinDate, qty:1, rate:Number(item.finalSin), amount:Math.round(Number(item.finalSin)), notes:'تقدير السن النهائي — تسوية أخيرة'};
             if(i>=0) db.ctrExtracts[i]=rec; else db.ctrExtracts.push(rec); }
-          else if(i>=0) db.ctrExtracts.splice(i,1); } const sf = document.getElementById('master-startfrom').value; if(sf) item.startFrom = sf; else if(!editCode && !item.startFrom) item.startFrom = todayISO(); /* صاحب معدة جديد: حسابه وسنّه يبدأوا من يوم تكويده (محمد 2026-11-13) */ const ds = Number(document.getElementById('master-deductsin').value)||0; if(ds>0) item.deductSin = ds;
+          else if(i>=0) db.ctrExtracts.splice(i,1); } const sb = Number(document.getElementById('master-startbon')?.value)||0; if(sb) item.startBon = sb; else delete item.startBon; const sf = document.getElementById('master-startfrom').value; if(sf) item.startFrom = sf; else if(!editCode && !item.startFrom && !sb) item.startFrom = todayISO(); if(sb) delete item.startFrom; /* v1438: «من بون» بيحدد البداية بدل يوم التكويد (يوم التكويد كان بيمنع بونات حسام قبل 17/12) */ /* صاحب معدة جديد: حسابه وسنّه يبدأوا من يوم تكويده (محمد 2026-11-13) */ const ds = Number(document.getElementById('master-deductsin').value)||0; if(ds>0) item.deductSin = ds;
         const ot = Number(document.getElementById('master-ctr-open-total').value)||0, op = Number(document.getElementById('master-ctr-open-paid').value)||0;
         if(ot||op){ item.openTotal = ot; item.openPaid = op; item.openBal = ot - op; item.openDate = document.getElementById('master-ctr-open-date').value || todayISO(); item.openAcc = document.getElementById('master-ctr-open-acc').value; }
         }
@@ -13338,7 +13341,8 @@ function renderDashMoves(){
 function contractorBons(name){
     const c=(db.contractors||[]).find(x=>normName(x.name)===normName(name));
     if(c && c.notStarted) return [];
-    return (db.dailyLog||[]).filter(r=> (!c || !c.startFrom || (r.date||'') >= c.startFrom) && (c && c.allSin ? (!Array.isArray(r.shares) || r.shares.some(n=>normName(n)===normName(c.name))) : normName(r.worker)===normName(name)));
+    const SB = c && Number(c.startBon) ? bonRangeFn(c.startBon,'') : null; /* v1438: «بيتحاسب من بون» في دليل الأكواد */
+    return (db.dailyLog||[]).filter(r=> (!SB || SB(r)) && (!c || !c.startFrom || (r.date||'') >= c.startFrom) && (c && c.allSin ? (SB || !Array.isArray(r.shares) || r.shares.some(n=>normName(n)===normName(c.name))) : normName(r.worker)===normName(name)));
 }
 /* اختيار مين يتحاسب على البون (لأصحاب المعدات اللي بيتحاسبوا على كل السن) — بيفتكر آخر اختيار */
 function sharedContractors(){ return (db.contractors||[]).filter(c=>c.allSin); }
@@ -13368,7 +13372,7 @@ function bonRangeFn(bf, bt){ bf=Number(bf)||0; bt=Number(bt)||0; if(!bf && !bt) 
 /* بونات صاحب المعدة في المدى. الموقوف + «من بون» = مستخلص خاص من كومه: كل البونات اللي في المدى */
 function ctrBonsR(name, bf, bt){ const P=bonRangeFn(bf,bt); if(!P) return contractorBons(name); const c=ctrOf(name);
     /* v1437 محمد 17/12 «مش بيحفظ المستخلص بتاع حسام»: بونات 3026 وطالع متعلم عليها الاسم القديم في «بيتحاسب على السن» — مع «من بون/إلى بون» المدى هو اللي بيحدد، مش العلامة */
-    return ((c && (c.allSin || (c.done && Number(bf)))) ? (db.dailyLog||[]).filter(r=>!c.startFrom || (r.date||'')>=c.startFrom) : contractorBons(name)).filter(P); }
+    return ((c && (c.allSin || (c.done && Number(bf)))) ? (db.dailyLog||[]).filter(r=>(!c.startFrom || (r.date||'')>=c.startFrom) && (!Number(c.startBon) || bonRangeFn(c.startBon,'')(r))) : contractorBons(name)).filter(P); }
 function ctrSinIn(name, from, to, bf, bt){ if(bonRangeFn(bf,bt)){ let raw=0; ctrBonsR(name,bf,bt).forEach(r=>{ const d=r.date||''; if((from&&d<from)||(to&&d>to)) return; raw+=bonNetSin(r); }); return {raw, old:0, net:raw}; }
     const {days}=ctrSinDays(name); const D=days.filter(d=>(!from||d.date>=from)&&(!to||d.date<=to)); return {raw:D.reduce((a,d)=>a+d.raw,0), old:D.reduce((a,d)=>a+d.old,0), net:D.reduce((a,d)=>a+d.net,0)}; }
 /* ميزان الأمتار: المستحق فعلاً − اللي اتحاسب عليه في المستخلصات */
