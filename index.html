@@ -604,7 +604,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1373</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1374</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -1329,8 +1329,8 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                     <div id="buy-account-wrap" style="display:none"><label class="block text-xs font-bold text-slate-600 mb-1">من خزينة</label><select id="buy-account" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></select></div>
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">ملاحظات</label><input id="buy-notes" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">الصنف</label><select id="buy-item" required onchange="buyItemChanged()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></select></div>
-                    <div><label class="block text-xs font-bold text-slate-600 mb-1">الكمية</label><input id="buy-qty" type="number" step="any" min="0" required oninput="buyTotal()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
-                    <div><label class="block text-xs font-bold text-slate-600 mb-1">سعر الوحدة</label><input id="buy-price" type="number" step="any" min="0" required oninput="buyTotal()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
+                    <div id="buy-qty-box"><label class="block text-xs font-bold text-slate-600 mb-1">الكمية</label><input id="buy-qty" type="number" step="any" min="0" required oninput="buyTotal()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
+                    <div><label id="buy-price-lbl" class="block text-xs font-bold text-slate-600 mb-1">سعر الوحدة</label><input id="buy-price" type="number" step="any" min="0" required oninput="buyTotal()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                     <div id="buy-extra" class="col-span-2 md:col-span-4 flex flex-col gap-2"></div>
                     <div class="col-span-2 md:col-span-4"><button type="button" onclick="buyAddLine()" class="bg-white border-2 border-dashed border-emerald-500 text-emerald-700 font-bold rounded-lg px-4 py-2 text-sm">＋ صنف تاني في نفس الفاتورة</button></div>
                     <div class="col-span-2 md:col-span-4 flex items-center justify-between gap-3">
@@ -1483,6 +1483,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 
                 <form onsubmit="addStockIssue(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">الصنف</label><select id="stock-item" required onchange="updateStockUnit()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></select></div>
+                    <div id="stock-inv-box" class="md:col-span-2" style="display:none"><label class="block text-xs font-bold text-slate-600 mb-1">اختار الفاتورة</label><select id="stock-inv" onchange="invLumpPick()" class="w-full bg-amber-50 border-2 border-amber-300 rounded-lg p-2 text-sm font-bold"></select></div>
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">الكمية المصروفة</label><input id="stock-qty" type="number" step="any" required oninput="stockTotal()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">سعر الوحدة</label><input id="stock-price" type="number" step="any" min="0" oninput="stockTotal()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">الإجمالي</label><div id="stock-total" class="font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-sm">—</div></div>
@@ -8723,10 +8724,36 @@ function exportSalesExcel(){
 }
 
 /* ================= INVENTORY (المخزون) ================= */
+/* v1440 محمد 17/12 «الفاتورة تدخل كفاتورة كلية… رقم بالفاتورة»: صنف «فاتورة» بيتشترى بمبلغ واحد (من غير كمية × سعر)،
+   وفي الصرف بتختار الفاتورة نفسها برقمها (كل فاتورة مش مصروفة بتظهر لوحدها) — من غير حساب رصيد بالجرد */
+const INV_LUMP_ITEM='فاتورة';
+function invLumpOpen(skipId){
+    const P=(db.procurements||[]).filter(p=>p && !p.ret && p.item===INV_LUMP_ITEM && Number(p.qty)>0).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||((a.id||0)-(b.id||0)));
+    const left=new Map(P.map(p=>[p, Number(p.qty)||0]));
+    const I=(db.stockIssues||[]).filter(x=>x && x.item===INV_LUMP_ITEM && String(x.id)!==String(skipId));
+    I.filter(x=>x.procId!=null).forEach(x=>{ const p=P.find(q=>String(q.id)===String(x.procId)); if(p) left.set(p, left.get(p)-(Number(x.qty)||1)); });
+    /* الصرف القديم (قبل v1440) ملوش رقم فاتورة: بيتقفل على فاتورة بنفس المبلغ الأول، وبعدين الأقدم */
+    I.filter(x=>x.procId==null).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{ let q=Number(x.qty)||1;
+        const same=P.filter(p=>left.get(p)>0 && Math.abs((Number(p.price)||0)-(Number(x.price)||0))<1 && (p.date||'')<=(x.date||'9'));
+        for(const p of same.concat(P.filter(p=>left.get(p)>0 && !same.includes(p) && (p.date||'')<=(x.date||'9')))){ /* صرف قديم ما ياكلش فاتورة اتسجلت بعده */ if(q<=0) break; const t=Math.min(q,left.get(p)); left.set(p,left.get(p)-t); q-=t; } });
+    return P.filter(p=>left.get(p)>0).map(p=>({p, left:left.get(p)}));
+}
+function invLumpBuyUI(){ const g=id=>document.getElementById(id); const on=(g('buy-item')||{}).value===INV_LUMP_ITEM;
+    const b=g('buy-qty-box'), l=g('buy-price-lbl'); if(b) b.style.display=on?'none':''; if(on && g('buy-qty')) g('buy-qty').value=1; if(l) l.textContent=on?'مبلغ الفاتورة':'سعر الوحدة'; }
+function invLumpIssueUI(){ const g=id=>document.getElementById(id); const on=(g('stock-item')||{}).value===INV_LUMP_ITEM, box=g('stock-inv-box'), sel=g('stock-inv'); if(!box||!sel) return;
+    box.style.display=on?'':'none'; const qb=g('stock-qty')&&g('stock-qty').closest('div'), pb=g('stock-price')&&g('stock-price').closest('div'), ub=g('stock-unit')&&g('stock-unit').closest('div');
+    [qb,pb,ub].forEach(d=>{ if(d) d.style.display=on?'none':''; });
+    if(!on){ sel.innerHTML=''; return; }
+    const pv=sel.value, L=invLumpOpen();
+    sel.innerHTML='<option value="">— اختار الفاتورة —</option>'+L.map(o=>`<option value="${esc(String(o.p.id))}">رقم ${esc(o.p.invoiceNumber||'—')} — ${esc(o.p.supplier||'')} — ${dmy(o.p.date)} — ${nfmt(o.p.price)}</option>`).join('');
+    if([...sel.options].some(o=>o.value===pv)) sel.value=pv; invLumpPick(); }
+function invLumpPick(){ const g=id=>document.getElementById(id); const id=(g('stock-inv')||{}).value; const p=(db.procurements||[]).find(x=>String(x.id)===String(id));
+    if(g('stock-qty')) g('stock-qty').value=p?1:''; if(g('stock-price')){ g('stock-price').value=p?(Number(p.price)||0):''; g('stock-price').dataset.touched='1'; } try{ stockTotal(); }catch(e){} }
 function updateStockUnit(){
     const name = document.getElementById('stock-item').value;
     const item = db.supplies.find(s=>s.name===name);
     document.getElementById('stock-unit').value = item ? item.unit : '';
+    try{ invLumpIssueUI(); }catch(e){}
     // سعر البيع للمعدة = آخر سعر شراء من البنزينة (تقدر تغيّره)
     const pe=document.getElementById('stock-price');
     if(pe && !pe.dataset.touched){ const P=(db.procurements||[]).filter(p=>p.item===name && Number(p.price)>0).sort((a,b)=>(a.date||'').localeCompare(b.date||'')); const L=(db.stockIssues||[]).filter(i=>i.item===name&&Number(i.price)>0).sort((a,b)=>(a.date||'').localeCompare(b.date||'')); /* محمد 2026-11-17: «السعر اللي أنا اكتبه» — مفيش ملء أوتوماتيك */ if(!pe.oninput) pe.oninput=()=>pe.dataset.touched='1'; }
@@ -8735,6 +8762,7 @@ function updateStockUnit(){
 /* محمد 2026-11-17: الصرف بيطلع بسعر فاتورة الشراء نفسها (الأقدم الأول): بنمشي على الجرد ثم الفواتير بالترتيب ونطرح اللي اتصرف قبل كده، والسعر = سعر أول فاتورة لسه فيها رصيد */
 /* محمد 2026-11-17: «ما يطلعش حاجة من المخزن طالما مفيش فيه شراء» — الرصيد المتاح للصرف (الجرد + المشتريات − اللي اتصرف) */
 function stockAvail(item){
+    if(item===INV_LUMP_ITEM){ try{ return invLumpOpen().length; }catch(e){ return 0; } }
     try{ const c=(stockCountAt('')||{items:[]}).items.find(x=>x.item===item); if(c) return Number(c.qty)||0; }catch(e){}
     try{ return Math.max(itemStockBalance(item).balance,0); }catch(e){ return 0; }
 }
@@ -8783,12 +8811,14 @@ function stockIssuePrice(x){
 function stockItemOpts(){
     { const cur=document.getElementById('stock-item')?.value; fillSelect('stock-item', (db.supplies||[]).filter(x=>x.name===cur || stockAvail(x.name)>0));
       /* v1303 محمد «الاصناف مش بتظهر ليه؟»: الأصناف اللي رصيدها صفر بتظهر في آخر القايمة رمادي «رصيده صفر» (مش بتتختار) — عرض بس، والصرف لسه بيترفض لو مفيش رصيد */
-      try{ const si=document.getElementById('stock-item'); if(si){ const have=new Set([...si.options].map(o=>o.value)); [...si.options].forEach(o=>{ const it=(db.supplies||[]).find(x=>x.name===o.value); if(it){ const u=it.unit||''; o.textContent=`${it.code} - ${catLabel(it.name)} (الرصيد ${nfmt(stockAvail(it.name))} ${u})`; } }); (db.supplies||[]).filter(x=>!have.has(x.name)).forEach(it=>{ const o=document.createElement('option'); o.value=it.name; o.disabled=true; o.style.color='#94a3b8'; o.textContent=`${it.code} - ${catLabel(it.name)} — رصيده صفر (سجّل شراء الأول)`; si.appendChild(o); }); } }catch(e){} }
+      try{ const si=document.getElementById('stock-item'); if(si){ const have=new Set([...si.options].map(o=>o.value)); [...si.options].forEach(o=>{ const it=(db.supplies||[]).find(x=>x.name===o.value); if(it){ const u=it.unit||''; o.textContent= it.name===INV_LUMP_ITEM ? `${it.code} - ${catLabel(it.name)} (${nfmt(stockAvail(it.name))} فاتورة مش مصروفة)` : `${it.code} - ${catLabel(it.name)} (الرصيد ${nfmt(stockAvail(it.name))} ${u})`; } }); (db.supplies||[]).filter(x=>!have.has(x.name)).forEach(it=>{ const o=document.createElement('option'); o.value=it.name; o.disabled=true; o.style.color='#94a3b8'; o.textContent=`${it.code} - ${catLabel(it.name)} — رصيده صفر (سجّل شراء الأول)`; si.appendChild(o); }); } }catch(e){} }
 }
 function __addStockIssueCore(e){
     if(!db.stockIssues) db.stockIssues = [];
     const item = document.getElementById('stock-item').value;
     const qty = Number(document.getElementById('stock-qty').value)||0;
+    const invPick = item===INV_LUMP_ITEM ? (document.getElementById('stock-inv')||{}).value||'' : '';
+    if(item===INV_LUMP_ITEM && !invPick){ return stockMsg(false,'ما اتسجلتش: اختار الفاتورة.'); }
     if(!item||!qty){ return stockMsg(false,'ما اتسجلتش: اختار الصنف واكتب الكمية.'); }
     { const av=stockAvail(item); if(qty>av+1e-9){ const u=((db.supplies||[]).find(x=>x.name===item)||{}).unit||''; alert(`مفيش رصيد ${item} في المخزن يكفي.\nالموجود: ${nfmt(av)} ${u} — وانت بتصرف ${nfmt(qty)}.\nسجّل فاتورة الشراء الأول.`); return stockMsg(false,`ما اتسجلتش: الموجود في المخزن ${nfmt(av)} ${u} بس — سجّل فاتورة الشراء الأول.`); } }
     let recipientRaw = document.getElementById('stock-name').value || '';
@@ -8812,6 +8842,7 @@ function __addStockIssueCore(e){
         notes: document.getElementById('stock-notes').value.trim(),
         equip: crEquip || (document.getElementById('stock-equip')?.value||'').trim()
     };
+    if(invPick){ const pp=(db.procurements||[]).find(x=>String(x.id)===String(invPick)); rec.procId=pp?pp.id:invPick; if(pp && pp.invoiceNumber) rec.invoiceNumber=pp.invoiceNumber; }
     db.stockIssues.push(rec);
     try{ logAudit('create','صرف مخزون', rec.item+' '+rec.qty+' - '+(rec.name==='-'?(rec.equip||'الكسارة'):rec.name), null, rec); }catch(x){}
     e.target.reset();
@@ -9704,6 +9735,7 @@ function renderQuickPurchases(){
 /* لما تختار صنف: آخر مورد اشترينا منه وآخر سعر */
 function buyItemChanged(){
     const g = id=>document.getElementById(id), item = g('buy-item').value;
+    try{ invLumpBuyUI(); }catch(e){}
     const last = (db.procurements||[]).filter(p=>p.item===item).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.id-a.id))[0];
     if(last){ if(!g('buy-supplier').value && last.supplier) g('buy-supplier').value = last.supplier; if(!g('buy-price').value) g('buy-price').value = last.price; buyTotal(); }
 }
