@@ -604,7 +604,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1365</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1366</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -1323,6 +1323,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <form onsubmit="addQuickPurchase(event)" class="grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label><input id="buy-date" type="date" required class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">المورد</label><select id="buy-supplier" required class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm font-bold"></select></div>
+                    <div><label class="block text-xs font-bold text-slate-600 mb-1">رقم الفاتورة</label><input id="buy-invno" type="text" autocomplete="off" placeholder="اكتب رقم الفاتورة" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm font-bold"></div><!-- v1432 محمد 2026-12-17 «عاوز وانا بسجل فاتورة اكتب رقمها» — لو سابها فاضية الرقم بيطلع أوتوماتيك PO- زي الأول -->
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">الدفع</label><select id="buy-pay" style="display:none" onchange="buyPaySync(); document.getElementById('buy-account-wrap').style.display=this.value==='cash'?'':'none'" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm font-bold"><option value="credit" selected>آجل على المورد</option><option value="cash">نقدي</option></select><div class="flex gap-1"><button type="button" id="buy-pay-credit" onclick="setBuyPay('credit')" class="flex-1 rounded-lg p-2 text-sm font-bold border">آجل</button><button type="button" id="buy-pay-cash" onclick="setBuyPay('cash')" class="flex-1 rounded-lg p-2 text-sm font-bold border">نقدي</button></div></div>
                     <div id="buy-account-wrap" style="display:none"><label class="block text-xs font-bold text-slate-600 mb-1">من خزينة</label><select id="buy-account" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></select></div>
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">ملاحظات</label><input id="buy-notes" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
@@ -4493,7 +4494,7 @@ async function restoreAsaad1124Once(){
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }catch(e){}
     scheduleSave(); try{ initDropdowns(); renderAll(); }catch(e){}
 }
-/* v1429 محمد 2026-12-17 كارت «عليه 4,450» + «اعملها انت»: لودر سعيد (كود 10004) — إجمالي حسابه القديم 626,969 ← 622,519 (عليه 4,450 زيادة: 182,686 ← 187,136).
+/* v1432 محمد 2026-12-17 كارت «عليه 4,450» + «اعملها انت»: لودر سعيد (كود 10004) — إجمالي حسابه القديم 626,969 ← 622,519 (عليه 4,450 زيادة: 182,686 ← 187,136).
    المدفوع القديم 809,655 وتاريخه وخزنته ما يتلمسوش، فالخزنة والمرحل ما يتحركوش. مرة واحدة، وبس لو الأرقام لسه زي ما هي، ونسخة سحابية الأول. */
 async function fixSaeedOpen1217Once(){
     if(!db || (db.imports&&db.imports.saeed1217)) return;
@@ -9651,7 +9652,8 @@ function addQuickPurchase(e){
     const unit = ((db.supplies||[]).find(s=>s.name===item)||{}).unit || '';
     if(!db.nextId.purchaseInvoiceNo) db.nextId.purchaseInvoiceNo = 1;
     if(!db.nextId.proc) db.nextId.proc = (db.procurements||[]).reduce((m,p)=>Math.max(m,p.id||0),0)+1;
-    const groupId = Date.now(), invoiceNumber = 'PO-' + String(db.nextId.purchaseInvoiceNo++).padStart(5,'0');
+    const invTyped = ((g('buy-invno')||{}).value||'').trim(); /* v1432 رقم الفاتورة بإيد محمد */
+    const groupId = Date.now(), invoiceNumber = invTyped || ('PO-' + String(db.nextId.purchaseInvoiceNo++).padStart(5,'0'));
     L.forEach(l=>{ const u=((db.supplies||[]).find(s=>s.name===l.item)||{}).unit || ''; db.procurements.push({id:db.nextId.proc++, groupId, invoiceNumber, item:l.item, supplier, project:(db.projects[0]&&db.projects[0].name)||'', qty:l.qty, unit:u, price:l.price, date, notes, quick:true, payCash:cash}); });
     if(cash){
         if(!db.nextId.pay) db.nextId.pay = (db.payments||[]).reduce((m,p)=>Math.max(m,p.id||0),0)+1;
@@ -9659,7 +9661,7 @@ function addQuickPurchase(e){
         if(buySari) addLinkedSariLoan(date, Math.round(qty*price), `شراء ${item} ${supplier} ${nfmt(qty)} × ${nfmt(price)}`, buyAcc, {procGroupId:groupId});
     }
     logAudit('create','شراء صنف',L.map(l=>`${l.item} - ${nfmt(l.qty)} × ${nfmt(l.price)}`).join(' ، ')+` (${cash?'نقدي':'آجل'})`,null,{groupId,lines:L});
-    g('buy-qty').value=''; g('buy-price').value=''; g('buy-notes').value=''; { const bx=g('buy-extra'); if(bx) bx.innerHTML=''; } buyTotal();
+    g('buy-qty').value=''; g('buy-price').value=''; g('buy-notes').value=''; if(g('buy-invno')) g('buy-invno').value=''; { const bx=g('buy-extra'); if(bx) bx.innerHTML=''; } buyTotal();
     scheduleSave(); renderAll();
 }
 function deleteQuickPurchase(groupId){
@@ -14507,7 +14509,7 @@ function startEdit(kind, id){
         const pay = (db.payments||[]).find(p=>p.procGroupId===id);
         window.__editBuyRest = (db.procurements||[]).filter(p=>p.groupId===id && p!==x).map(p=>({item:p.item, qty:p.qty, price:p.price})); /* فاتورة فيها أكتر من صنف: باقي الأصناف بترجع سطور زيادة */
         silentDelete(()=>deleteQuickPurchase(id)); tab='purchases'; formAnchor='buy-qty';
-        setVal('buy-date', x.date); setVal('buy-item', x.item); setVal('buy-qty', x.qty); setVal('buy-price', x.price); setVal('buy-supplier', x.supplier);
+        setVal('buy-date', x.date); setVal('buy-item', x.item); setVal('buy-qty', x.qty); setVal('buy-price', x.price); setVal('buy-supplier', x.supplier); setVal('buy-invno', x.invoiceNumber||'');
         setVal('buy-pay', x.payCash?'cash':'credit'); try{ buyPaySync(); }catch(e){} if(pay) setVal('buy-account', pay.account); setVal('buy-notes', x.notes||''); try{ buyTotal(); }catch(e){}
         try{ const bx=document.getElementById('buy-extra'); if(bx) bx.innerHTML=''; (window.__editBuyRest||[]).forEach(l=>{ buyAddLine(); const r=[...document.querySelectorAll('#buy-extra .buy-line')].pop(); r.querySelector('.bl-item').value=l.item; r.querySelector('.bl-qty').value=l.qty; r.querySelector('.bl-price').value=l.price; }); window.__editBuyRest=null; buyTotal(); }catch(e){}
     } else if(kind==='extract'){
