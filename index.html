@@ -604,7 +604,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1367</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1368</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -1312,7 +1312,8 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         <div id="tab-purchases" class="tab-content flex-col gap-6">
             <div class="subnav-bar">
                 <button type="button" id="subnav-purchases-form" class="subnav-btn active" onclick="switchSub('purchases','form')">🛒 فواتير الشراء</button>
-                <button type="button" id="subnav-purchases-log" class="subnav-btn" onclick="switchSub('purchases','log')">💳 مدفوعات وكشف الموردين</button>
+                <button type="button" id="subnav-purchases-log" class="subnav-btn" onclick="switchSub('purchases','log')">💳 سجل مدفوعات الموردين</button>
+                <button type="button" id="subnav-purchases-swk" class="subnav-btn" onclick="switchSub('purchases','swk');swkRender()">📒 كشف حساب مورد</button>
                 <button type="button" id="subnav-purchases-ret" class="subnav-btn" onclick="switchSub('purchases','ret')">↩️ مرتجعات مشتريات</button>
                 <button type="button" id="subnav-purchases-sbal" class="subnav-btn" onclick="switchSub('purchases','sbal');supBalRender()">🏭 أرصدة الموردين</button>
             </div>
@@ -1378,7 +1379,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             </div>
 
             <!-- PAYMENTS LOG -->
-            <div id="supplier-stmt-card" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div id="supplier-stmt-card" style="display:none" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-4 border-b border-slate-100 bg-amber-50/60 flex flex-wrap items-center gap-2">
                     <h3 class="font-bold text-slate-900 ml-2">📒 كشف حساب مورد</h3>
                     <select id="ss-supplier" onchange="renderSupplierStmt()" class="bg-white border border-amber-200 rounded px-2 py-1 text-xs min-w-[10rem]"></select>
@@ -1456,6 +1457,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             </div>
             </div><!-- /sub-purchases-ret -->
             <!-- v1347 محمد 2026-12-04: أرصدة الموردين جوه تاب الموردين (عرض بس — نفس حساب كشف الموردين allSuppliersStmtData) -->
+            <div id="sub-purchases-swk" class="subpage"><div id="swk-pg" class="mech-pg"></div></div>
             <div id="sub-purchases-sbal" class="subpage"><div id="supbal-pg" class="mech-pg"></div></div>
 
 
@@ -11717,7 +11719,7 @@ function quickSearch(){
     const R=[]; const has=v=>normName(String(v||'')).includes(q);
     visClients().filter(c=>has(c.name)).slice(0,6).forEach(c=>R.push(['عميل',c.name,`qsGo('client',${JSON.stringify(c.name)})`]));
     (db.contractors||[]).filter(c=>has(c.name)).slice(0,4).forEach(c=>R.push(['مقاول',c.name,`qsGo('ctr',${JSON.stringify(c.name)})`]));
-    (db.suppliers||[]).filter(c=>has(c.name)).slice(0,4).forEach(c=>R.push(['مورد',c.name,`switchTab('purchases');try{switchSub('purchases',(typeof dfxDesk==='function'&&dfxDesk())?'stmt':'log')}catch(e){}setTimeout(()=>{try{document.getElementById('ss-supplier').value=${JSON.stringify(c.name)};renderSupplierStmt();document.getElementById('supplier-stmt-card').scrollIntoView({behavior:'smooth'})}catch(e){}},50)`]));
+    (db.suppliers||[]).filter(c=>has(c.name)).slice(0,4).forEach(c=>R.push(['مورد',c.name,`switchTab('purchases');window.__swkName=${JSON.stringify(c.name)};try{switchSub('purchases','swk');swkRender()}catch(e){}`]));
     (db.names||[]).filter(c=>has(c.name)).slice(0,4).forEach(c=>R.push(['فرد',c.name,`switchTab('ledger')`]));
     (db.dailyLog||[]).filter(r=>String(r.bon||'')===q.replace(/[^\d]/g,'')&&q.replace(/[^\d]/g,'') || has(r.tractor) || has(r.trailer)).slice(-8).reverse().forEach(r=>R.push(['بون',`${r.bon||'-'} — ${r.client} — ${dmy(r.date)}${r.tractor?' — '+r.tractor:''}`,`qsGo('bon',${JSON.stringify(r.date)})`]));
     box.innerHTML = `<div style="background:#fff;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);overflow:hidden;max-height:340px;overflow-y:auto">${R.length?R.map(([t,l,on])=>`<button type="button" onclick="${esc(on)}" style="display:flex;gap:8px;align-items:center;width:100%;text-align:right;padding:10px 12px;border-bottom:1px solid #f1f5f9;color:#0f172a"><span style="font-size:11px;font-weight:800;background:#e0f2fe;color:#0369a1;border-radius:999px;padding:1px 8px">${t}</span><span style="font-weight:700">${esc(l)}</span></button>`).join(''):'<div style="padding:10px 12px;color:#94a3b8">—</div>'}</div>`;
@@ -15905,7 +15907,7 @@ function dfxSticky(){ try{ document.querySelectorAll('.dfx-stk').forEach(x=>{ x.
 /* محمد 2026-11-27: «كشف الحساب ده حطه جنب الزراير اللي فوق» + «سجل حركات التحصيل خليه جنب تحصيلات العملاء فوق»:
    على اللابتوب «كشف حساب مورد» و«سجل التحصيلات» بقوا زرارين في شريط الزراير اللي فوق، كل واحد بيفتح صفحته لوحده.
    الموبايل زي ما هو (الكارت بيرجع مكانه). عرض بس. */
-const DFX_SPLIT=[{tab:'purchases',key:'stmt',from:'log',label:'📒 كشف حساب مورد',card:'supplier-stmt-card'},{tab:'dailylog',key:'colllog',from:'coll',label:'📒 سجل التحصيلات',card:'coll-log-card'}];
+const DFX_SPLIT=[{tab:'dailylog',key:'colllog',from:'coll',label:'📒 سجل التحصيلات',card:'coll-log-card'}];
 function dfxSplit(){ try{ const desk=dfxDesk();
     DFX_SPLIT.forEach(o=>{ const T=document.getElementById('tab-'+o.tab), c=document.getElementById(o.card), ref=document.getElementById('subnav-'+o.tab+'-'+o.from); if(!T||!c||!ref) return;
         let sp=document.getElementById('sub-'+o.tab+'-'+o.key); if(!sp){ sp=document.createElement('div'); sp.id='sub-'+o.tab+'-'+o.key; sp.className='subpage'; T.appendChild(sp); }
@@ -16090,6 +16092,51 @@ function ctotRender(){ try{ const box=document.getElementById('ctot-pg'); if(!bo
   }catch(e){ console.warn('ctot', e); } }
 function ctotShare(){ const n=window.__ctotName; if(!n) return; shareImagesModal('كشف مجمع — '+n, htmlToFiles([['كشف-مجمع-'+n+'-'+todayISO(), ctotHtml(ctotData(n))]])); }
 function ctotPrint(){ const n=window.__ctotName; if(!n) return; printHtml(ctotHtml(ctotData(n))); }
+/* v1430 محمد 17/12 «كشف حساب للموردين، اطلعه كل اسبوع اشوف جبت منه ايه ودفعت له ايه» — عرض بس، نفس حسابات كشف المورد (renderSupplierStmt) */
+function swkNames(){ return [...new Set([...(db.suppliers||[]).map(x=>x.name), ...(db.procurements||[]).map(p=>p.supplier), ...(db.payments||[]).map(p=>p.supplier)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar')); }
+function swkWeek(off){ const d=new Date(todayISO()+'T12:00:00'); d.setDate(d.getDate()-((d.getDay()-4+7)%7)+7*(off||0)); const f=d.toISOString().slice(0,10); d.setDate(d.getDate()+6); return [f, d.toISOString().slice(0,10)]; }
+function swkData(name, from, to){ const {ob:sOB, od:sOD}=supOpen(name); const after=d=>!sOD || (d||'')>=sOD; const ev=[];
+    (db.procurements||[]).filter(p=>p.supplier===name && after(p.date)).forEach(p=>{ const v=Math.round((Number(p.qty)||0)*(Number(p.price)||0)); ev.push({k:p.ret?'ret':'buy', date:p.date, id:p.id, item:p.item, inv:p.invoiceNumber||'', notes:p.notes||'', qty:Math.abs(Number(p.qty)||0), unit:p.unit||'', price:Number(p.price)||0, v:Math.abs(v), d:v}); });
+    (db.payments||[]).filter(p=>p.supplier===name && after(p.date)).forEach(p=>{ const a=Math.round(Number(p.amount)||0); ev.push({k:p.retRefund?'ref':'pay', date:p.date, id:p.id+0.5, desc:p.notes||(p.retRefund?'فلوس مرتجع':'دفعة'), v:Math.abs(a), d:-a}); });
+    const _s=(db.suppliers||[]).find(x=>x.name===name)||{}, oT=Number(_s.openTotal)||0, oP=Number(_s.openPaid)||0;
+    if(sOD && (oT||oP)){ if(oT) ev.push({k:'buy', date:sOD, id:-1, item:'إجمالي فواتيره القديمة', inv:'', notes:'', qty:null, v:Math.round(oT), d:Math.round(oT)}); if(oP) ev.push({k:'pay', date:sOD, id:-0.5, desc:'المدفوع له من القديم', v:Math.round(oP), d:-Math.round(oP)}); }
+    else if(sOB && sOD) ev.push({k:sOB>0?'buy':'pay', date:sOD, id:-1, item:'رصيد افتتاحي', desc:'رصيد افتتاحي', inv:'', notes:'', qty:null, v:Math.abs(Math.round(sOB)), d:Math.round(sOB)});
+    ev.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.id-b.id));
+    let open=0; const R=[]; ev.forEach(e=>{ if(from && (e.date||'')<from){ open+=e.d; return; } if(to && (e.date||'')>to) return; R.push(e); });
+    const S=k=>R.filter(e=>e.k===k).reduce((a,e)=>a+e.v,0);
+    const buy=S('buy'), ret=S('ret'), pay=S('pay'), ref=S('ref');
+    return {name, from, to, open, R, buy, ret, pay, ref, bal:open+buy-ret-pay+ref}; }
+function swkHtml(D){ const B='border:1px solid #111;padding:8px 10px;text-align:center;', H='font-weight:800;background:#f1f5f9', E=v=>nfmt(Math.round(v)), esc=escapeHtmlSafe;
+ const td=(t,x)=>`<td style="${B}${x||''}">${t}</td>`;
+ const buys=D.R.filter(e=>e.k==='buy'||e.k==='ret'), pays=D.R.filter(e=>e.k==='pay'||e.k==='ref');
+ const bRows=buys.map(e=>`<tr>${td(dmy(e.date))}${td(esc(e.inv))}${td((e.k==='ret'?'مرتجع: ':'')+esc(e.item||'')+(e.notes&&!e.inv?'<div style="font-size:14px">'+esc(e.notes)+'</div>':''))}${td(e.qty!=null?nfmt(e.qty)+' '+esc(e.unit):'')}${td(e.qty!=null?nfmt(e.price):'')}${td((e.k==='ret'?'− ':'')+E(e.v))}</tr>`).join('')||`<tr><td style="${B}" colspan="6">مفيش مشتريات في الفترة</td></tr>`;
+ const pRows=pays.map(e=>`<tr>${td(dmy(e.date))}${td(esc(e.desc||''))}${td((e.k==='ref'?'− ':'')+E(e.v))}</tr>`).join('')||`<tr><td style="${B}" colspan="3">مفيش مدفوعات في الفترة</td></tr>`;
+ const sl=(l,v,bg)=>`<tr style="font-weight:800${bg?';background:#f1f5f9':''}"><td style="${B};width:60%">${l}</td><td style="${B}">${v}</td></tr>`;
+ const bal=Math.round(D.bal);
+ return sheetDark(`<div class="cs-sheet" style="direction:rtl;color:#111;font-size:18px;font-weight:700;min-width:560px;max-width:900px;margin:0 auto">
+  <table style="width:100%;border-collapse:collapse;margin-bottom:-1px"><tr>
+   <td style="${B};font-size:22px;font-weight:800;padding:14px">${ctotNameHtml(D.name)}<div style="font-size:17px;margin-top:6px">كشف حساب مورد</div></td>
+   <td style="${B};width:24%;font-weight:800">${brandLogoSrc()?`<img src="${brandLogoSrc()}" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:8px;display:block;margin:0 auto 4px">`:''}كسارة الديار</td></tr>
+   <tr><td colspan="2" style="${B};font-weight:700">من ${D.from?dmy(D.from):'البداية'} إلى ${D.to?dmy(D.to):dmy(todayISO())}</td></tr></table>
+  <div style="font-size:19px;font-weight:800;margin:14px 0 6px">المشتريات منه</div>
+  <table style="width:100%;border-collapse:collapse"><tr style="${H}">${td('التاريخ')}${td('رقم الفاتورة')}${td('الصنف')}${td('الكمية')}${td('السعر')}${td('القيمة')}</tr>${bRows}
+  <tr style="${H}"><td style="${B}" colspan="5">إجمالي المشتريات${D.ret?' (بعد المرتجع)':''}</td>${td(E(D.buy-D.ret))}</tr></table>
+  <div style="font-size:19px;font-weight:800;margin:14px 0 6px">المدفوع له</div>
+  <table style="width:100%;border-collapse:collapse"><tr style="${H}">${td('التاريخ')}${td('البيان')}${td('المبلغ')}</tr>${pRows}
+  <tr style="${H}"><td style="${B}" colspan="2">إجمالي المدفوع</td>${td(E(D.pay-D.ref))}</tr></table>
+  <div style="height:14px"></div>
+  <table style="width:100%;border-collapse:collapse">${sl('رصيد أول المدة',(D.open<0?'− ':'')+E(Math.abs(D.open)))}${sl('+ إجمالي المشتريات',E(D.buy-D.ret))}${sl('− إجمالي المدفوع',E(D.pay-D.ref))}${sl(bal<0?'الرصيد المستحق لنا عنده':'الرصيد المستحق له',E(Math.abs(bal)),1)}</table></div>`,1.1); }
+function swkRender(){ try{ const box=document.getElementById('swk-pg'); if(!box) return; const N=swkNames(); if(!N.length){ box.innerHTML='<div class="mp-bar">مفيش موردين</div>'; return; }
+    const sel=N.includes(window.__swkName)?window.__swkName:N[0]; window.__swkName=sel;
+    if(!window.__swkFrom){ const w=swkWeek(0); window.__swkFrom=w[0]; window.__swkTo=w[1]; }
+    const f=window.__swkFrom, t=window.__swkTo, o=escapeHtmlSafe;
+    box.innerHTML=`<div class="mp-bar">المورد: <select onchange="window.__swkName=this.value;swkRender()">${N.map(n=>`<option value="${o(n)}"${n===sel?' selected':''}>${o(n)}</option>`).join('')}</select>
+      من <input type="date" value="${f}" onchange="window.__swkFrom=this.value;swkRender()" style="font-size:18px;font-weight:800;border:2px solid #1f4b73;border-radius:8px;padding:4px 8px"> إلى <input type="date" value="${t}" onchange="window.__swkTo=this.value;swkRender()" style="font-size:18px;font-weight:800;border:2px solid #1f4b73;border-radius:8px;padding:4px 8px">
+      <div class="mp-btns"><button type="button" style="background:#475569" onclick="swkShift(-1)">→ الأسبوع اللي قبله</button><button type="button" style="background:#475569" onclick="swkShift(1)">الأسبوع اللي بعده ←</button><button type="button" style="background:#16a34a" onclick="swkShare()"><i class="fa-brands fa-whatsapp"></i> واتساب</button><button type="button" style="background:#1f4b73" onclick="swkPrint()">🖨 طباعة</button></div></div>`+swkHtml(swkData(sel,f,t));
+  }catch(e){ console.warn('swk', e); } }
+function swkShift(n){ const d=new Date((window.__swkFrom||swkWeek(0)[0])+'T12:00:00'); d.setDate(d.getDate()+7*n); window.__swkFrom=d.toISOString().slice(0,10); d.setDate(d.getDate()+6); window.__swkTo=d.toISOString().slice(0,10); swkRender(); }
+function swkShare(){ const n=window.__swkName; if(!n) return; shareImagesModal('كشف حساب مورد — '+n, htmlToFiles([['كشف-مورد-'+n+'-'+(window.__swkTo||todayISO()), swkHtml(swkData(n,window.__swkFrom,window.__swkTo))]])); }
+function swkPrint(){ const n=window.__swkName; if(!n) return; printHtml(swkHtml(swkData(n,window.__swkFrom,window.__swkTo))); }
 function supBalShare(){ shareImagesModal('أرصدة الموردين', htmlToFiles([['أرصدة-الموردين-'+todayISO(), mechPgCss()+supBalHtml(supBalData(),true)]])); }
 function supBalPrint(){ printHtml(mechPgCss()+supBalHtml(supBalData(),true)); }
 </script>
