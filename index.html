@@ -4068,6 +4068,8 @@ window.onload = async function(){
     try{ await restoreAsaad1124Once(); }catch(e){ console.warn('asaad1124', e); }
     try{ await fixSaeedOpen1217Once(); }catch(e){ console.warn('saeed1217', e); }
     { const t=setInterval(async()=>{ if(db && db.imports && db.imports.saeed1217){ clearInterval(t); return; } try{ await fixSaeedOpen1217Once(); }catch(e){} }, 15000); }
+    try{ await fixTamerOpen1217Once(); }catch(e){ console.warn('tamer1217', e); }
+    { const t=setInterval(async()=>{ if(db && db.imports && db.imports.tamer1217){ clearInterval(t); return; } try{ await fixTamerOpen1217Once(); }catch(e){} }, 15000); }
     try{ await fixAhmedPlug1124Once(); }catch(e){ console.warn('ahplug1124', e); }
     try{ await fixDrawerBook1124Once(); }catch(e){ console.warn('drbook1124', e); }
     { const t=setInterval(async()=>{ if(db && db.imports && db.imports.drbook1124){ clearInterval(t); return; } try{ await fixDrawerBook1124Once(); }catch(e){} }, 15000); }
@@ -4508,6 +4510,29 @@ async function fixSaeedOpen1217Once(){
     c.openTotal=622519; c.openBal=622519-809655;
     if(!db.imports) db.imports={}; db.imports.saeed1217=true;
     logAudit('update','دليل الأكواد (بأمر محمد)','لودر سعيد: إجمالي الحساب القديم 626,969 ← 622,519 (عليه 4,450 زيادة) — المدفوع والخزنة زي ما هما', old, Object.assign({},c));
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }catch(e){}
+    scheduleSave(); try{ initDropdowns(); renderAll(); }catch(e){}
+}
+/* v1431 محمد 2026-12-17 «عاوز الرقم ده يكون المتبقي ل تامر محروس» (444,740): تامر محروس (مورد 3008) — إجمالي حسابه القديم بيزيد بالفرق عشان المتبقي (كشف المورد) يبقى 444,740.
+   المدفوع القديم 260,000 وتاريخه ما يتلمسوش، فالخزنة والمرحل ما يتحركوش. مرة واحدة، وبس لو الأرقام القديمة لسه 543,370 / 260,000، ونسخة سحابية الأول. */
+async function fixTamerOpen1217Once(){
+    if(!db || (db.imports&&db.imports.tamer1217)) return;
+    if(!Array.isArray(db.suppliers)) return;
+    const NAME='تامر محروس', TARGET=444740;
+    const s=db.suppliers.find(x=>x && String(x.name||'').trim()===NAME);
+    const done=()=>{ if(!db.imports) db.imports={}; db.imports.tamer1217=true; scheduleSave(); };
+    if(!s) return;
+    if(!(Number(s.openTotal)===543370 && Number(s.openPaid)===260000)){ console.warn('tamer1217: الأرقام اتغيرت — مفيش تعديل', s.openTotal, s.openPaid); done(); return; }
+    const cur=Math.round(supBalAt(NAME,''));
+    const diff=TARGET-cur;
+    if(!diff){ done(); return; }
+    if(!SUPABASE_URL || !__cloudOK) return;
+    const res=await sbFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=key`, {method:'POST', headers:sbHeaders({'Prefer':'resolution=ignore-duplicates,return=minimal'}), body: JSON.stringify({key:'kasara-manual::'+STORAGE_KEY+'::2026-12-17-before-tamer-open', value:JSON.stringify(db), updated_at:new Date().toISOString()}), timeout:120000});
+    if(!res.ok){ console.warn('tamer1217: النسخة الاحتياطية فشلت', res.status); return; }
+    const old=Object.assign({},s);
+    s.openTotal=543370+diff; s.openBal=s.openTotal-260000;
+    if(!db.imports) db.imports={}; db.imports.tamer1217=true;
+    logAudit('update','دليل الأكواد (بأمر محمد)',`تامر محروس: إجمالي الحساب القديم 543,370 ← ${nfmt(s.openTotal)} — المتبقي ${nfmt(cur)} ← ${nfmt(TARGET)}؛ المدفوع والخزنة زي ما هما`, old, Object.assign({},s));
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }catch(e){}
     scheduleSave(); try{ initDropdowns(); renderAll(); }catch(e){}
 }
