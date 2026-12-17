@@ -604,7 +604,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1375</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1376</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -1498,6 +1498,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">المستلم (اختار صاحب المعدة)</label><select id="stock-name" class="w-full bg-amber-50 border-2 border-amber-300 rounded-lg p-2 text-sm font-bold"></select></div>
                     <div class="hidden"><label class="block text-xs font-bold text-slate-600 mb-1">المعدة</label><select id="stock-equip" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm font-bold"><option value="">—</option><option value="لودر محجر">لودر محجر</option><option value="لودر أرضية">لودر أرضية</option><option value="سيارات تغذية">سيارات تغذية</option></select></div>
                     <div class="hidden"><label class="block text-xs font-bold text-slate-600 mb-1">المشروع/الجهة (اختياري)</label><select id="stock-project" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></select></div>
+                    <div id="stock-bon-box"><label class="block text-xs font-bold text-slate-600 mb-1">رقم بون السولار (اختياري)</label><input id="stock-bon" type="text" inputmode="numeric" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label><input id="stock-date" type="date" required class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                     <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-600 mb-1">ملاحظات</label><input id="stock-notes" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                     <div><button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold p-2.5 rounded-lg text-sm">تسجيل الصرف</button></div>
@@ -8744,7 +8745,7 @@ function invLumpBuyUI(){ const g=id=>document.getElementById(id); const on=(g('b
     const b=g('buy-qty-box'), l=g('buy-price-lbl'); if(b) b.style.display=on?'none':''; if(on && g('buy-qty')) g('buy-qty').value=1; if(l) l.textContent=on?'مبلغ الفاتورة':'سعر الوحدة'; }
 function invLumpIssueUI(){ const g=id=>document.getElementById(id); const on=(g('stock-item')||{}).value===INV_LUMP_ITEM, box=g('stock-inv-box'), sel=g('stock-inv'); if(!box||!sel) return;
     box.style.display=on?'':'none'; const qb=g('stock-qty')&&g('stock-qty').closest('div'), pb=g('stock-price')&&g('stock-price').closest('div'), ub=g('stock-unit')&&g('stock-unit').closest('div');
-    [qb,pb,ub].forEach(d=>{ if(d) d.style.display=on?'none':''; });
+    [qb,pb,ub,g('stock-bon-box')].forEach(d=>{ if(d) d.style.display=on?'none':''; });
     if(!on){ sel.innerHTML=''; return; }
     const pv=sel.value, L=invLumpOpen();
     sel.innerHTML='<option value="">— اختار الفاتورة —</option>'+L.map(o=>`<option value="${esc(String(o.p.id))}">رقم ${esc(o.p.invoiceNumber||'—')} — ${esc(o.p.supplier||'')} — ${dmy(o.p.date)} — ${nfmt(o.p.price)}</option>`).join('');
@@ -8764,6 +8765,10 @@ function invLumpIssue(id){ if(typeof isRO==='function' && isRO()) return; const 
     si.value=INV_LUMP_ITEM; updateStockUnit(); const sv=g('stock-inv'); if(sv && ![...sv.options].some(o=>o.value===String(id))){ alert('الفاتورة دي اتصرفت قبل كده'); renderInvLumpCard(); return; }
     sv.value=String(id); invLumpPick(); g('stock-name').value=to; try{ stockEquipOpts(); }catch(e){} g('stock-date').value=(g('ilr-d-'+id)||{}).value||todayISO();
     const fm=si.form; addStockIssue({preventDefault(){}, target:fm}); try{ renderInvLumpCard(); }catch(e){} }
+/* v1441 محمد 17/12 «رقم الفاتورة عاوزه يظهر ف المستخلص» + «بون السولار يظهر ف المستخلص» — عرض بس */
+function stkRef(x){ if(!x) return ''; let inv=x.invoiceNumber; if(!inv && x.procId!=null){ const p=(db.procurements||[]).find(q=>String(q.id)===String(x.procId)); inv=p&&p.invoiceNumber; }
+    return inv ? 'فاتورة رقم '+inv : (x.bonNo ? 'بون رقم '+x.bonNo : ''); }
+function stkRefHtml(x){ const r=stkRef(x); return r ? `<div style="font-size:.85em;font-weight:700;color:#475569">${esc(r)}</div>` : ''; }
 function invLumpPick(){ const g=id=>document.getElementById(id); const id=(g('stock-inv')||{}).value; const p=(db.procurements||[]).find(x=>String(x.id)===String(id));
     if(g('stock-qty')) g('stock-qty').value=p?1:''; if(g('stock-price')){ g('stock-price').value=p?(Number(p.price)||0):''; g('stock-price').dataset.touched='1'; } try{ stockTotal(); }catch(e){} }
 function updateStockUnit(){
@@ -8860,6 +8865,7 @@ function __addStockIssueCore(e){
         notes: document.getElementById('stock-notes').value.trim(),
         equip: crEquip || (document.getElementById('stock-equip')?.value||'').trim()
     };
+    { const bn=((document.getElementById('stock-bon')||{}).value||'').trim(); if(bn && !invPick) rec.bonNo=bn; }
     if(invPick){ const pp=(db.procurements||[]).find(x=>String(x.id)===String(invPick)); rec.procId=pp?pp.id:invPick; if(pp && pp.invoiceNumber) rec.invoiceNumber=pp.invoiceNumber; }
     db.stockIssues.push(rec);
     try{ logAudit('create','صرف مخزون', rec.item+' '+rec.qty+' - '+(rec.name==='-'?(rec.equip||'الكسارة'):rec.name), null, rec); }catch(x){}
@@ -13450,7 +13456,7 @@ function contractorStmtRows(name){
     }
     const ctrCats = (db.expenses||[]).filter(c=>c.nameType==='contractors').map(c=>c.name);
     (db.expensesData||[]).filter(x=>ctrCats.includes(x.category) && normName(x.name)===normName(name)).forEach(x=>ev.push({date:x.date, ord:1, desc:(x.payType==='settle'?'سداد — ':'عهدة — ')+(x.desc||x.notes||''), acc:x.account||'', debit:Number(x.paid)||0, credit:0}));
-    (db.stockIssues||[]).filter(s=>normName(s.name)===normName(name)).forEach(s=>ev.push({date:s.date, ord:2, item:s.item, rq:Number(s.qty)||0, rp:Number(s.price)||0, qtyTxt:`${nfmt(Number(s.qty)||0)} ${s.unit||''}`, price:Number(s.price)||0, desc:`${s.item} ${nfmt(s.qty)} ${s.unit||''} × ${nfmt(s.price)}${s.equip?' — '+s.equip:''}${s.notes?' — '+s.notes:''}`, debit:Math.round((Number(s.qty)||0)*(Number(s.price)||0)), credit:0}));
+    (db.stockIssues||[]).filter(s=>normName(s.name)===normName(name)).forEach(s=>ev.push({date:s.date, ord:2, item:s.item, sref:stkRef(s), rq:Number(s.qty)||0, rp:Number(s.price)||0, qtyTxt:`${nfmt(Number(s.qty)||0)} ${s.unit||''}`, price:Number(s.price)||0, desc:`${s.item} ${nfmt(s.qty)} ${s.unit||''} × ${nfmt(s.price)}${s.equip?' — '+s.equip:''}${s.notes?' — '+s.notes:''}`, debit:Math.round((Number(s.qty)||0)*(Number(s.price)||0)), credit:0}));
     (db.equipmentRepayments||[]).filter(r=>!r.deduct && normName(r.name)===normName(name)).forEach(r=>ev.push({date:r.date, ord:3, desc:'سداد سولار نقدي — '+(r.notes||''), debit:0, credit:Number(r.amount)||0}));
     ev.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.ord-b.ord);
     /* رصيد افتتاحي من التكويد: حسابه يبدأ من openDate بالرصيد المكتوب، وأي حركات قبل اليوم ده بتتشال (محمد 2026-11-09) */
@@ -13802,7 +13808,7 @@ function cxPreview(resetQty){
         if(DX.length>1) h+=sub('إجمالي العمل الإضافي', mfmt(dxv), 'bg-amber-50');
         h+=SN.map(x=>`<tr class="border-t border-slate-100" style="background:${x.k==='ded'?'#fff1f2':'#ecfdf5'}"><td class="p-2 font-bold ${x.k==='ded'?'text-rose-700':'text-emerald-700'}">${x.k==='ded'?'خصم':'إضافي'} كميات سن${x.d?' — '+esc(x.d):''}</td><td class="p-2" style="${NW}">${nfmt(x.q)} متر</td><td class="p-2">${nfmt(x.rt)}</td><td class="p-2 font-extrabold ${x.k==='ded'?'text-rose-700':'text-emerald-700'}" style="${NW}">${mfmt(x.q*x.rt)}${x.k==='ded'?'-':''}</td></tr>`).join('');
         if(xt-snv) h+=sub('أعمال إضافية', mfmt(xt-snv), 'bg-amber-50');
-        h+=sol.map(r=>`<tr class="border-t border-slate-100"><td class="p-2 font-bold text-rose-700">خصم ${esc(r.item||'')}</td><td class="p-2" style="${NW}">${esc(r.qtyTxt||'')}</td><td class="p-2">${nfmt(r.price||0)}</td><td class="p-2 font-extrabold text-rose-700" style="${NW}">${mfmt(r.debit)}-</td></tr>`).join('');
+        h+=sol.map(r=>`<tr class="border-t border-slate-100"><td class="p-2 font-bold text-rose-700">خصم ${esc(r.item||'')}${r.sref?`<div class="text-xs text-slate-600">${esc(r.sref)}</div>`:''}</td><td class="p-2" style="${NW}">${esc(r.qtyTxt||'')}</td><td class="p-2">${nfmt(r.price||0)}</td><td class="p-2 font-extrabold text-rose-700" style="${NW}">${mfmt(r.debit)}-</td></tr>`).join('');
         if(sol.length) h+=sub('إجمالي خصم السولار والأصناف', mfmt(dv)+'-', 'bg-rose-50 text-rose-700');
         h+=paid.map(r=>`<tr class="border-t border-slate-100"><td class="p-2 font-bold text-rose-700" colspan="3">${esc(r.desc||'')}</td><td class="p-2 font-extrabold text-rose-700" style="${NW}">${mfmt(r.debit)}-</td></tr>`).join('');
         if(paid.length) h+=sub('إجمالي العهد والمدفوع له', mfmt(pv)+'-', 'bg-rose-50 text-rose-700');
@@ -14003,7 +14009,7 @@ function ctrWeeklySheetHtml0(name, from, to, bf, bt){
         <tr style="background:#ecfdf5;font-weight:800"><td style="${B}text-align:right" colspan="3">إجمالي شغل الأسبوع</td><td style="${B}">${n0(tw)}</td></tr></table>
       ${sec('٢) سولار وأصناف اتصرفت له في الأسبوع')}
       <table style="width:100%;border-collapse:collapse"><tr><th style="${TH}">التاريخ</th><th style="${TH}">الصنف</th><th style="${TH}">الكمية</th><th style="${TH}">السعر</th><th style="${TH}">القيمة</th></tr>
-        ${sol.length ? sol.map(r=>`<tr><td style="${B}white-space:nowrap">${r.date?dmy(r.date):''}</td><td style="${B}">${esc(r.item)}</td><td style="${B}white-space:nowrap">${esc(r.qtyTxt||'')}</td><td style="${B}">${nfmt(r.price||0)}</td><td style="${B}">${n0(r.debit)}</td></tr>`).join('') : none('مفيش صرف مسجل في الأسبوع ده',5)}
+        ${sol.length ? sol.map(r=>`<tr><td style="${B}white-space:nowrap">${r.date?dmy(r.date):''}</td><td style="${B}">${esc(r.item)}${r.sref?`<div style="font-size:16px;font-weight:700;color:#475569">${esc(r.sref)}</div>`:''}</td><td style="${B}white-space:nowrap">${esc(r.qtyTxt||'')}</td><td style="${B}">${nfmt(r.price||0)}</td><td style="${B}">${n0(r.debit)}</td></tr>`).join('') : none('مفيش صرف مسجل في الأسبوع ده',5)}
         <tr style="background:#fff1f2;font-weight:800"><td style="${B}text-align:right" colspan="4">إجمالي السولار والأصناف</td><td style="${B}">${n0(ts)}</td></tr></table>
       ${sec('٣) اللي اتدفع له في الأسبوع (عهد ودفعات)')}
       <table style="width:100%;border-collapse:collapse"><tr><th style="${TH}">التاريخ</th><th style="${TH}">البيان</th><th style="${TH}">المبلغ</th></tr>
@@ -14027,7 +14033,7 @@ function openCtrExtractView(id){
     const DK=Object.keys(days).sort(); let tn=0,tq=0;
     const sinTbl=DK.length?`<div style="font-weight:800;margin:14px 0 6px">السن اليومي (من البونات)</div><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#f1f5f9"><th style="${T}">اليوم</th><th style="${T}">التاريخ</th><th style="${T}">عدد البونات</th><th style="${T}">صافي السن</th></tr></thead><tbody>${DK.map(d=>{ tn+=days[d].n; tq+=days[d].q; return `<tr><td style="${T}">${dayNameAr(d)}</td><td style="${T}">${dmy(d)}</td><td style="${T}">${days[d].n}</td><td style="${T};font-weight:700">${nfmt(days[d].q)}</td></tr>`; }).join('')}<tr style="background:#fef3c7;font-weight:800"><td style="${T}" colspan="2">الإجمالي</td><td style="${T}">${tn}</td><td style="${T}">${nfmt(tq)}</td></tr></tbody></table>`:'';
     const iss=(db.stockIssues||[]).filter(i=>normName(i.name)===normName(x.name) && (i.date||'')>=from && (i.date||'')<=to).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-    const issTbl=iss.length?`<div style="font-weight:800;margin:14px 0 6px">السولار والأصناف المصروفة</div><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#f1f5f9"><th style="${T}">التاريخ</th><th style="${T}">الصنف</th><th style="${T}">المعدة</th><th style="${T}">الكمية</th><th style="${T}">القيمة</th></tr></thead><tbody>${iss.map(i=>`<tr><td style="${T}">${dmy(i.date)}</td><td style="${T}">${esc(i.item||'')}</td><td style="${T}">${esc(ctrEqName(x.name,i.equip))}</td><td style="${T}">${nfmt(i.qty)} ${esc(i.unit||'')}</td><td style="${T}">${mfmt((Number(i.qty)||0)*(Number(i.price)||0))}</td></tr>`).join('')}</tbody></table>`:'';
+    const issTbl=iss.length?`<div style="font-weight:800;margin:14px 0 6px">السولار والأصناف المصروفة</div><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#f1f5f9"><th style="${T}">التاريخ</th><th style="${T}">الصنف</th><th style="${T}">المعدة</th><th style="${T}">الكمية</th><th style="${T}">القيمة</th></tr></thead><tbody>${iss.map(i=>`<tr><td style="${T}">${dmy(i.date)}</td><td style="${T}">${esc(i.item||'')}${stkRefHtml(i)}</td><td style="${T}">${esc(ctrEqName(x.name,i.equip))}</td><td style="${T}">${nfmt(i.qty)} ${esc(i.unit||'')}</td><td style="${T}">${mfmt((Number(i.qty)||0)*(Number(i.price)||0))}</td></tr>`).join('')}</tbody></table>`:'';
 }
 /* الشكل الموحد لكل المستخلصات (محمد 2026-11-13 «عمم الشكل ده»): المحفوظ، وواتساب/طباعة من شاشة مستخلص جديد */
 function openCtrWeekView(name, from, to, bf, bt){
@@ -14478,7 +14484,7 @@ function printExtractFull(id){
       ${rows.length?`<div class="rep-sec">${repHeadTxt('البونات — '+esc(x.name), period)}${bonsTableHtml(rows,true)}</div>`:''}
       ${(issues.length || (x.advItems||[]).length)?`<div class="rep-sec">${repHeadTxt('الخصومات بالتفصيل — '+esc(x.name), period)}
         ${issues.length?`<div style="font-weight:800;margin-top:6px">السولار والأصناف المصروفة</div><table class="rep-tbl"><thead><tr><th>التاريخ</th><th>الصنف</th><th>الكمية</th><th>السعر</th><th>القيمة</th></tr></thead><tbody>
-            ${issues.map(s=>`<tr><td>${dmy(s.date)}</td><td>${esc(s.item)}</td><td>${nfmt(s.qty)} ${esc(s.unit||'')}</td><td>${nfmt(s.price)}</td><td>${mfmt((Number(s.qty)||0)*(Number(s.price)||0))}</td></tr>`).join('')}</tbody></table>`:''}
+            ${issues.map(s=>`<tr><td>${dmy(s.date)}</td><td>${esc(s.item)}${stkRefHtml(s)}</td><td>${nfmt(s.qty)} ${esc(s.unit||'')}</td><td>${nfmt(s.price)}</td><td>${mfmt((Number(s.qty)||0)*(Number(s.price)||0))}</td></tr>`).join('')}</tbody></table>`:''}
         ${(x.advItems||[]).length?`<div style="font-weight:800;margin-top:10px">العهد المخصومة</div><table class="rep-tbl"><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>
             ${x.advItems.map(a=>`<tr><td>${dmy(a.date)}</td><td>${esc(a.desc)}</td><td>${mfmt(a.paid)}</td></tr>`).join('')}</tbody></table>`:''}</div>`:''}`;
     printHtml(`<div class="rep-sec">${contractorSheetHtml(x.name, x.from||'', x.to||x.date)}</div>`+html);
