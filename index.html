@@ -606,7 +606,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1383</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1384</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -17051,10 +17051,9 @@ function ohdaDelItem(id){
     db.expensesData=db.expensesData.filter(e=>e.id!==id); scheduleSave(); renderAll();
 }
 function ohdaSettle(){
-    if(isRO()) return; const D=ohdaSettleData(); if(!D){ alert('اختار العهدة'); return; }
+    if(isRO()) return; let D=ohdaSettleData(); if(!D){ alert('اختار العهدة'); return; }
     const sd=document.getElementById('ohda-s-date').value; if(!sd){ alert('اكتب تاريخ التصفية'); return; }
-    const pend=(()=>{ const a=Number(document.getElementById('ohda-i-amt')?.value)||0; return a>0; })();
-    if(pend){ alert('فيه بند مكتوب ولسه ما اتضافش — دوس ➕ الأول'); return; }
+    if((Number(document.getElementById('ohda-i-amt')?.value)||0)>0){ ohdaAddItem(); D=ohdaSettleData(); } /* v1449 محمد: البند المكتوب يتضاف لوحده مع الحفظ */
     if(!confirm(`حفظ تصفية عهدة ${D.c.name} بتاريخ ${dmy(sd)}؟`)) return;
     if(!db.nextId) db.nextId={}; if(!db.nextId.exp) db.nextId.exp=(db.expensesData||[]).reduce((m,x)=>Math.max(m,Number(x.id)||0),0)+1;
     D.draft.forEach(x=>{ const rec={id:db.nextId.exp++, custodyId:D.c.id, category:x.category, activity:'', name:D.c.name, project:D.c.project||'-', total:x.amount, paid:x.amount, remaining:0, account:D.c.account||'', date:sd, notes:x.desc, desc:x.desc};
