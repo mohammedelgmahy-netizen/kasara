@@ -17187,27 +17187,34 @@ function chrWatch(){ CHATREG.forEach(id=>{ const b=document.getElementById(id); 
     b.__chrObs=ob; ob.observe(b,{childList:true}); if(b.rows && b.rows.length){ try{ chrApply(b); }catch(e){} } }); }
 function chrShown(){ CHATREG.forEach(id=>{ const b=document.getElementById(id); if(b && b.offsetParent) chrBottom(b); }); }
 document.addEventListener('DOMContentLoaded',()=>setTimeout(chrWatch,0)); window.addEventListener('load',()=>setTimeout(chrWatch,50));
-{ const _sb=switchSub; switchSub=function(){ const r=_sb.apply(this,arguments); setTimeout(()=>{ chrWatch(); chrShown(); pinFit(); },160); return r; };
-  const _st=switchTab; switchTab=function(){ const r=_st.apply(this,arguments); setTimeout(()=>{ chrWatch(); chrShown(); pinFit(); },160); return r; }; }
+{ const _sb=switchSub; switchSub=function(){ const r=_sb.apply(this,arguments); setTimeout(()=>{ chrWatch(); chrShown(); pinFit(true); },160); return r; };
+  const _st=switchTab; switchTab=function(){ const r=_st.apply(this,arguments); setTimeout(()=>{ chrWatch(); chrShown(); pinFit(true); },160); return r; }; }
 /* v1458 محمد «الشاشة ثابتة زي ما هي… السجل يتحرك لفوق»: في شاشة التسجيل الفورم ثابت فوق، وصندوق السجل اللي تحته بياخد باقي الشاشة
    وهو بس اللي بيتمرر (لفوق للقديم). مفيش تحريك للصفحة: الصفحة بتفضل عند أولها. */
-function pinFit(){ try{ const m=document.querySelector('main'), t=document.querySelector('main .tab-content.active'); if(!m||!t) return;
+function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.querySelector('main .tab-content.active'); if(!m||!t) return;
     const sub=t.querySelector(':scope > .subpage.active')||t;
     if(m.dataset.pinLock){ m.style.overflowY='auto'; delete m.dataset.pinLock; } document.querySelectorAll('[data-pin]').forEach(w=>{ w.style.removeProperty('max-height'); w.style.removeProperty('overflow-y'); delete w.dataset.pin; });
-    if(!sub.querySelector('form, input:not([type=search]):not([type=date]), select')) return;
-    const ws=[...sub.querySelectorAll('.overflow-x-auto, #exp-sap-day')].filter(w=>w.offsetParent && w.querySelector('tbody tr, table tr td'));
-    const w=ws.find(x=>CHATREG.some(id=>x.querySelector('#'+id))) || (sub.id==='sub-expenses-form' && document.getElementById('exp-sap-day')) || null; if(!w || !w.offsetParent) return;
+    const tid=(t.id||'').replace('tab-','');
+    if(['ledger','pl','bs','tb','treasury','dashboard','home','audit','zakat','investors'].includes(tid)) return;
+    if(!sub.querySelector('form') && ![...sub.querySelectorAll('button')].some(b=>b.offsetParent && /حفظ|تكويد|تسجيل|إضافة|سجّل/.test(b.textContent))) return;
+    /* صندوق السجل: سجل من سجلات الشات، وإلا آخر جدول كبير تحت الفورم (زي «السيارات المكودة» في دليل الأكواد) */
+    const ws=[...sub.querySelectorAll('.overflow-x-auto, .overflow-auto, #exp-sap-day')].filter(w=>w.offsetParent && w.querySelector('table') && !(w.parentElement && w.parentElement.closest('.overflow-x-auto, .overflow-auto')));
+    const big=ws.filter(w=>w.querySelectorAll('tr').length>=4).sort((a,b)=>a.getBoundingClientRect().bottom-b.getBoundingClientRect().bottom);
+    const w=ws.find(x=>CHATREG.some(id=>x.querySelector('#'+id))) || (sub.id==='sub-expenses-form' && document.getElementById('exp-sap-day')) || big[big.length-1] || null;
+    if(!w || !w.offsetParent){ const a=document.activeElement; if(m.scrollHeight<=m.clientHeight+1 && !(a && m.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))){ m.scrollTop=0; m.style.overflowY='hidden'; m.dataset.pinLock='1'; } return; }
     const z=Number(getComputedStyle(t).zoom)||Number(t.style.zoom)||1;
-    if(m.scrollHeight<=m.clientHeight+1) return;
+    if(m.scrollHeight<=m.clientHeight+1){ const a=document.activeElement; if(!(a && m.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))){ m.scrollTop=0; m.style.overflowY='hidden'; m.dataset.pinLock='1'; } w.scrollTop=w.scrollHeight; return; }
     const excess=m.scrollHeight-m.clientHeight, h=w.getBoundingClientRect().height;
     const nh=Math.max(220, Math.floor((h-excess-6)/z));
     w.dataset.pin='1'; w.style.setProperty('max-height',nh+'px','important'); w.style.setProperty('overflow-y','auto','important'); w.style.overscrollBehavior='contain';
     w.scrollTop=w.scrollHeight;
     /* وانت بتكتب (الكيبورد مفتوح) ما نشدّش الصفحة لفوق عشان الخانة اللي بتكتب فيها تفضل ظاهرة */
     const a=document.activeElement, typing=a && m.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName);
-    if(m.scrollHeight<=m.clientHeight+1){ if(!typing){ m.scrollTop=0; m.style.overflowY='hidden'; m.dataset.pinLock='1'; } } else if(!typing) m.scrollTop=0;
+    if(m.scrollHeight<=m.clientHeight+1){ if(!typing){ m.scrollTop=0; m.style.overflowY='hidden'; m.dataset.pinLock='1'; } } else if(!typing && reset) m.scrollTop=0;
 }catch(e){ console.warn('pinFit',e); } }
-{ const _cb=chrBottom; chrBottom=function(tb){ _cb(tb); setTimeout(pinFit,60); }; window.addEventListener('resize',()=>setTimeout(pinFit,150)); }
+{ const _cb=chrBottom; chrBottom=function(tb){ _cb(tb); setTimeout(pinFit,60); }; window.addEventListener('resize',()=>setTimeout(pinFit,150));
+  { let pt=0; const kick=()=>{ clearTimeout(pt); pt=setTimeout(()=>pinFit(false),90); }; ['click','change','input'].forEach(ev=>document.addEventListener(ev,e=>{ if(e.target && e.target.closest && e.target.closest('main') && !e.target.closest('[data-pin]')) kick(); },true)); }
+  const _ra=renderAll; renderAll=function(){ const r=_ra.apply(this,arguments); setTimeout(pinFit,200); return r; }; }
 </script>
 </body>
 </html>
