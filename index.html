@@ -17111,6 +17111,7 @@ function ohdaRenderSaved(){ /* v1452 محمد: «اعمل السجل زي ساب
     L=L.filter(x=>(!fs||!fs.value||x.name===fs.value) && (!fr||x.date>=fr) && (!to||x.date<=to) && (!qv || z(x.no+' '+x.name+' '+dmy(x.date)).includes(z(qv))));
     const T=L.reduce((a,x)=>({amt:a.amt+x.amt, spent:a.spent+x.spent}),{amt:0,spent:0});
     box.innerHTML=`<table class="ohsv-grid"><thead><tr><th>#</th><th>رقم المستند</th><th>تاريخ التسوية</th><th>المستلم</th><th>الخزينة</th><th>رصيد سابق</th><th>العهدة المصروفة</th><th>المصروفات</th><th>رصيد العهدة المتبقي</th><th>الحالة</th></tr></thead><tbody>${L.length?L.map((x,i)=>`<tr data-n="${esc(x.name)}" onclick="ohdaViewSaved(this.dataset.n,${x.no})"><td class="c">${i+1}</td><td class="c lnk">➜ ${x.no}</td><td>${dmy(x.date)}</td><td>${esc(x.name)}</td><td>${esc(x.acc||'')}</td><td class="n">${nfmt(x.prev)}</td><td class="n">${nfmt(x.amt)}</td><td class="n" style="color:#be123c">${nfmt(x.spent)}</td><td class="n" style="color:${x.rem<0?'#be123c':'#047857'}">${nfmt(x.rem)}</td><td class="c"><span class="ohsv-st">مُسوّاة</span></td></tr>`).join(''):'<tr><td colspan="10" class="c" style="color:#94a3b8">مفيش مستندات</td></tr>'}</tbody><tfoot><tr><td colspan="6">الإجمالي — ${L.length} مستند</td><td class="n">${nfmt(T.amt)}</td><td class="n">${nfmt(T.spent)}</td><td colspan="2"></td></tr></tfoot></table>`;
+    requestAnimationFrame(()=>{ box.scrollTop=box.scrollHeight; }); /* زي ساب: آخر مستند ظاهر */
 }
 function ohdaViewSaved(name,no){
     const el=document.getElementById('ohda-s-cid'), pv=el?el.value:'', pV=window.__ohdaView, pD=window.__ohdaDraft;
@@ -17148,6 +17149,8 @@ function ohdaDayBox(d){ return ''; } /* v1446: بنود التصفية بقت س
 #tab-ohda .ohsv-flt label{display:flex;flex-direction:column;gap:3px;font-size:16px;font-weight:700;color:#334155;margin:0;min-width:150px}
 #tab-ohda .ohsv-flt input,#tab-ohda .ohsv-flt select{font-size:17px;padding:6px 10px;border:1px solid #b7c3d0;border-radius:3px;background:#fffde7}
 #tab-ohda .ohsv-grid{width:100%;border-collapse:collapse}
+#tab-ohda #ohda-saved{max-height:62vh;overflow:auto}
+#tab-ohda .ohsv-grid thead th{position:sticky;top:0;z-index:1}#tab-ohda .ohsv-grid tfoot td{position:sticky;bottom:0}
 #tab-ohda .ohsv-grid th{background:#dfe6ee !important;color:#1e293b !important;font-weight:800;font-size:17px !important;padding:8px !important;border:1px solid #c9d3df;white-space:nowrap}
 #tab-ohda .ohsv-grid td{border:1px solid #dde3ea;padding:8px !important;font-size:18px;font-weight:700;white-space:nowrap}
 #tab-ohda .ohsv-grid tbody tr{cursor:pointer}#tab-ohda .ohsv-grid tbody tr:nth-child(even){background:#f7f9fc}#tab-ohda .ohsv-grid tbody tr:hover{background:#fff6d6}
