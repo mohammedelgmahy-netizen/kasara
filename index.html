@@ -17162,7 +17162,7 @@ html body .ohda-sheet table tr th,html body .ohda-sheet table tr td,html body ma
 <script>
 /* v1458 محمد 2026-12-19 «زي الشات»: كل سجلات البيانات اللي بتتسجل — الأقدم فوق والأحدث آخر سطر تحت،
    والسجل بيفتح نازل على آخر سطر جوه صندوقه بس (الصفحة وشاشات التسجيل ما بتتحركش). ترتيب بس: الأعمدة والفلاتر والقلم والسلة والشكل زي ما هم. */
-const CHATREG=['tbody-dailylog','tbody-collections','tbody-inc','tbody-xfer','tbody-expenses','tbody-quick-buy','tbody-payments','tbody-ret','tbody-stock-issues','tbody-equipment-repayments','tbody-adv-recent','tbody-cx','tbody-eq-extracts','tbody-treasury'];
+const CHATREG=['tbody-dailylog','tbody-collections','tbody-inc','tbody-xfer','tbody-expenses','tbody-quick-buy','tbody-payments','tbody-ret','tbody-stock-issues','tbody-equipment-repayments','tbody-adv-recent','tbody-cx','tbody-eq-extracts','tbody-treasury','tbody-advances'];
 function chrDate(t){ t=String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)); let m=t.match(/(\d{4})-(\d{2})-(\d{2})/); if(m) return m[0]; m=t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0') : ''; }
 function chrKind(r,n){ const c=r.cells; if(!c.length) return 'empty'; const t=(c[0].textContent||'').trim();
     if(/^الإجمالي|^إجمالي/.test(t)) return 'total'; if(c.length===1 && /لا توجد|لا يوجد|مفيش|ظاهر/.test(t)) return 'empty';
@@ -17247,6 +17247,11 @@ function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.
 #master-lists .md-pin tbody td:first-child,#master-lists .md-pin thead th:first-child{text-align:center;font-weight:800;color:#334155}
 #master-lists .md-pin tbody td:last-child{white-space:nowrap;text-align:center}
 #master-lists .md-pin tbody td:nth-last-child(2),#master-lists .md-pin thead th:nth-last-child(2){text-align:center}
+</style>
+<style>
+/* v1465 محمد «عاوز دي تاخد نفس مقاس الشاشة»: كشف الرواتب على قد عرض الشاشة من غير سحب يمين وشمال (الطباعة زي ما هي) */
+@media screen{ #payroll-card table{min-width:0 !important;width:100% !important} #payroll-card th,#payroll-card td{padding:6px 4px !important} #payroll-card th{white-space:normal !important;line-height:1.25} #payroll-card td{white-space:normal !important}
+  #pm-card table{min-width:0 !important;width:100% !important;font-size:1.05rem !important} #pm-card th,#pm-card td{padding:6px 4px !important} #pm-card th{white-space:normal !important;line-height:1.25} #pm-card td{white-space:normal !important} }
 </style>
 </body>
 </html>
