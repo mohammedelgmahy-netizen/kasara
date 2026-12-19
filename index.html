@@ -17193,7 +17193,7 @@ document.addEventListener('DOMContentLoaded',()=>setTimeout(chrWatch,0)); window
    وهو بس اللي بيتمرر (لفوق للقديم). مفيش تحريك للصفحة: الصفحة بتفضل عند أولها. */
 function pinFit(){ try{ const m=document.querySelector('main'), t=document.querySelector('main .tab-content.active'); if(!m||!t) return;
     const sub=t.querySelector(':scope > .subpage.active')||t;
-    document.querySelectorAll('[data-pin]').forEach(w=>{ w.style.removeProperty('max-height'); w.style.removeProperty('overflow-y'); delete w.dataset.pin; });
+    if(m.dataset.pinLock){ m.style.overflowY='auto'; delete m.dataset.pinLock; } document.querySelectorAll('[data-pin]').forEach(w=>{ w.style.removeProperty('max-height'); w.style.removeProperty('overflow-y'); delete w.dataset.pin; });
     if(!sub.querySelector('form, input:not([type=search]):not([type=date]), select')) return;
     const ws=[...sub.querySelectorAll('.overflow-x-auto, #exp-sap-day')].filter(w=>w.offsetParent && w.querySelector('tbody tr, table tr td'));
     const w=ws.find(x=>CHATREG.some(id=>x.querySelector('#'+id))) || (sub.id==='sub-expenses-form' && document.getElementById('exp-sap-day')) || null; if(!w || !w.offsetParent) return;
@@ -17201,8 +17201,11 @@ function pinFit(){ try{ const m=document.querySelector('main'), t=document.query
     if(m.scrollHeight<=m.clientHeight+1) return;
     const excess=m.scrollHeight-m.clientHeight, h=w.getBoundingClientRect().height;
     const nh=Math.max(220, Math.floor((h-excess-6)/z));
-    w.dataset.pin='1'; w.style.setProperty('max-height',nh+'px','important'); w.style.setProperty('overflow-y','auto','important');
-    w.scrollTop=w.scrollHeight; m.scrollTop=0;
+    w.dataset.pin='1'; w.style.setProperty('max-height',nh+'px','important'); w.style.setProperty('overflow-y','auto','important'); w.style.overscrollBehavior='contain';
+    w.scrollTop=w.scrollHeight;
+    /* وانت بتكتب (الكيبورد مفتوح) ما نشدّش الصفحة لفوق عشان الخانة اللي بتكتب فيها تفضل ظاهرة */
+    const a=document.activeElement, typing=a && m.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName);
+    if(m.scrollHeight<=m.clientHeight+1){ if(!typing){ m.scrollTop=0; m.style.overflowY='hidden'; m.dataset.pinLock='1'; } } else if(!typing) m.scrollTop=0;
 }catch(e){ console.warn('pinFit',e); } }
 { const _cb=chrBottom; chrBottom=function(tb){ _cb(tb); setTimeout(pinFit,60); }; window.addEventListener('resize',()=>setTimeout(pinFit,150)); }
 </script>
