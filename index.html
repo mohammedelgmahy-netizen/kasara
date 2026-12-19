@@ -1584,9 +1584,9 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-4 bg-teal-50 border-b border-teal-100 flex flex-wrap justify-between items-center gap-2">
                     <h3 class="font-bold text-slate-900"><i class="fa-solid fa-boxes-stacked text-teal-600"></i> أرصدة المخزون الحالية</h3>
-                    
+                    <button type="button" onclick="invToggle(this)" class="inv-tg bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-4 py-1.5 text-sm">▼ عرض</button>
                 </div>
-                <div class="overflow-x-auto max-h-96">
+                <div class="overflow-x-auto max-h-96 inv-coll" style="display:none">
                     <table class="w-full text-sm text-right">
                         <thead class="bg-slate-800 text-white sticky top-0"><tr>
                             <th class="p-3">الصنف</th>
@@ -1604,9 +1604,9 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             <div class="bg-white rounded-xl border border-teal-200 shadow-sm overflow-hidden">
                 <div class="p-4 bg-teal-50 border-b border-teal-100 flex flex-wrap justify-between items-center gap-2">
                     <span class="font-bold text-slate-800">⚙️ استهلاك الكسارة</span>
-                    <input id="cc-month" type="month" onchange="renderCrusherCons()" class="bg-white border border-slate-200 rounded px-2 py-1 text-xs">
+                    <div class="flex items-center gap-2"><input id="cc-month" type="month" onchange="renderCrusherCons()" class="bg-white border border-slate-200 rounded px-2 py-1 text-xs"><button type="button" onclick="invToggle(this)" class="inv-tg bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-4 py-1.5 text-sm">▼ عرض</button></div>
                 </div>
-                <div id="crusher-cons" class="p-3"></div>
+                <div id="crusher-cons" class="p-3 inv-coll" style="display:none"></div>
             </div>
             <!-- سجل حركات الصرف -->
             <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
@@ -17201,9 +17201,11 @@ document.addEventListener('DOMContentLoaded',()=>setTimeout(chrWatch,0)); window
   const _st=switchTab; switchTab=function(){ const r=_st.apply(this,arguments); setTimeout(()=>{ chrWatch(); chrShown(); pinFit(true); },160); return r; }; }
 /* v1458 محمد «الشاشة ثابتة زي ما هي… السجل يتحرك لفوق»: في شاشة التسجيل الفورم ثابت فوق، وصندوق السجل اللي تحته بياخد باقي الشاشة
    وهو بس اللي بيتمرر (لفوق للقديم). مفيش تحريك للصفحة: الصفحة بتفضل عند أولها. */
+/* v1465 محمد 19/12 «سجل الحركات صغير… ارصدة المخزون نعملها زرار»: أرصدة المخزون واستهلاك الكسارة مقفولين بزرار «عرض»، والسجل بياخد المساحة */
+function invToggle(btn){ const card=btn.closest('.rounded-xl'), body=card && card.querySelector('.inv-coll'); if(!body) return; const open=body.style.display==='none'; body.style.display=open?'':'none'; btn.textContent=open?'▲ إخفاء':'▼ عرض'; setTimeout(()=>{ try{ pinFit(false); }catch(e){} },30); }
 function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.querySelector('main .tab-content.active'); if(!m||!t) return;
     const sub=t.querySelector(':scope > .subpage.active')||t;
-    if(m.dataset.pinLock){ m.style.overflowY='auto'; delete m.dataset.pinLock; } document.querySelectorAll('[data-pin]').forEach(w=>{ w.style.removeProperty('max-height'); w.style.removeProperty('overflow-y'); delete w.dataset.pin; });
+    if(m.dataset.pinLock){ m.style.overflowY='auto'; delete m.dataset.pinLock; } document.querySelectorAll('[data-pin]').forEach(w=>{ w.style.removeProperty('max-height'); w.style.removeProperty('height'); w.style.removeProperty('overflow-y'); delete w.dataset.pin; });
     const tid=(t.id||'').replace('tab-','');
     if(['ledger','pl','bs','tb','dashboard','home','audit','zakat','investors'].includes(tid)) return;
     const hasReg=CHATREG.some(id=>{ const e=document.getElementById(id); return e && sub.contains(e) && e.offsetParent; });
@@ -17216,6 +17218,8 @@ function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.
     const w=mdBox ? mdBox : (tid==='treasury') ? ws.find(x=>x.querySelector('#tbody-treasury')) : ws.find(x=>CHATREG.some(id=>x.querySelector('#'+id))) || (sub.id==='sub-expenses-form' && document.getElementById('exp-sap-day')) || (tid==='treasury' ? null : big[big.length-1]) || null;
     if(!w || !w.offsetParent){ const a=document.activeElement; if(m.scrollHeight<=m.clientHeight+1 && !(a && m.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))){ m.scrollTop=0; m.style.overflowY='hidden'; m.dataset.pinLock='1'; } return; }
     const z=Number(getComputedStyle(t).zoom)||Number(t.style.zoom)||1;
+    /* v1465 محمد «دي مصغر مساحتها ليه؟»: الصندوق ياخد طوله الطبيعي الأول، ولو الصفحة طولت بنصغره على قد اللي فاضل من الشاشة بس */
+    w.dataset.pin='1'; w.style.setProperty('max-height','none','important'); w.style.setProperty('height','auto','important');
     if(m.scrollHeight<=m.clientHeight+1){ const a=document.activeElement; if(!(a && m.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))){ m.scrollTop=0; m.style.overflowY='hidden'; m.dataset.pinLock='1'; } chrStick(w); return; }
     const excess=m.scrollHeight-m.clientHeight, h=w.getBoundingClientRect().height;
     const nh=Math.max(220, Math.floor((h-excess-6)/z));
@@ -17232,8 +17236,10 @@ function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.
 <style>
 /* v1464 محمد «هندمها»: قايمة دليل الأكواد مترتبة — رأس ثابت، صفوف متبادلة، الأرقام والزراير في النص */
 /* v1464: رأس الجدول ثابت فوق جوه صندوق السجل */
-[data-pin] table > thead{position:sticky;top:0;z-index:3}
-[data-pin] table > thead:not([class*="bg-"]) th{background:#f1f5f9}
+[data-pin] table > thead{position:sticky;top:0;z-index:30}
+[data-pin] table{border-spacing:0 !important}
+[data-pin] table > thead th{background-color:#f1f5f9}
+[data-pin] table > thead[class*="bg-slate-8"] th,[data-pin] table > thead[class*="bg-slate-9"] th{background-color:#1e293b}
 #master-lists .md-pin table{border-collapse:separate;border-spacing:0}
 #master-lists .md-pin thead th{position:sticky;top:-1px;box-shadow:0 -4px 0 #e2e8f0;z-index:2;background:#e2e8f0 !important;color:#1e293b !important;font-weight:800;border-bottom:2px solid #94a3b8}
 #master-lists .md-pin tbody tr:nth-child(even){background:#f8fafc}
