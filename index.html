@@ -17162,7 +17162,7 @@ html body .ohda-sheet table tr th,html body .ohda-sheet table tr td,html body ma
 <script>
 /* v1458 محمد 2026-12-19 «زي الشات»: كل سجلات البيانات اللي بتتسجل — الأقدم فوق والأحدث آخر سطر تحت،
    والسجل بيفتح نازل على آخر سطر جوه صندوقه بس (الصفحة وشاشات التسجيل ما بتتحركش). ترتيب بس: الأعمدة والفلاتر والقلم والسلة والشكل زي ما هم. */
-const CHATREG=['tbody-dailylog','tbody-collections','tbody-inc','tbody-xfer','tbody-expenses','tbody-quick-buy','tbody-payments','tbody-ret','tbody-stock-issues','tbody-equipment-repayments','tbody-adv-recent','tbody-cx','tbody-eq-extracts'];
+const CHATREG=['tbody-dailylog','tbody-collections','tbody-inc','tbody-xfer','tbody-expenses','tbody-quick-buy','tbody-payments','tbody-ret','tbody-stock-issues','tbody-equipment-repayments','tbody-adv-recent','tbody-cx','tbody-eq-extracts','tbody-treasury'];
 function chrDate(t){ t=String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)); let m=t.match(/(\d{4})-(\d{2})-(\d{2})/); if(m) return m[0]; m=t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0') : ''; }
 function chrKind(r,n){ const c=r.cells; if(!c.length) return 'empty'; const t=(c[0].textContent||'').trim();
     if(/^الإجمالي|^إجمالي/.test(t)) return 'total'; if(c.length===1 && /لا توجد|لا يوجد|مفيش|ظاهر/.test(t)) return 'empty';
@@ -17195,12 +17195,12 @@ function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.
     const sub=t.querySelector(':scope > .subpage.active')||t;
     if(m.dataset.pinLock){ m.style.overflowY='auto'; delete m.dataset.pinLock; } document.querySelectorAll('[data-pin]').forEach(w=>{ w.style.removeProperty('max-height'); w.style.removeProperty('overflow-y'); delete w.dataset.pin; });
     const tid=(t.id||'').replace('tab-','');
-    if(['ledger','pl','bs','tb','treasury','dashboard','home','audit','zakat','investors'].includes(tid)) return;
-    if(!sub.querySelector('form') && ![...sub.querySelectorAll('button')].some(b=>b.offsetParent && /حفظ|تكويد|تسجيل|إضافة|سجّل/.test(b.textContent))) return;
+    if(['ledger','pl','bs','tb','dashboard','home','audit','zakat','investors'].includes(tid)) return;
+    if(tid!=='treasury' && !sub.querySelector('form') && ![...sub.querySelectorAll('button')].some(b=>b.offsetParent && /حفظ|تكويد|تسجيل|إضافة|سجّل/.test(b.textContent))) return;
     /* صندوق السجل: سجل من سجلات الشات، وإلا آخر جدول كبير تحت الفورم (زي «السيارات المكودة» في دليل الأكواد) */
     const ws=[...sub.querySelectorAll('.overflow-x-auto, .overflow-auto, #exp-sap-day')].filter(w=>w.offsetParent && w.querySelector('table') && !(w.parentElement && w.parentElement.closest('.overflow-x-auto, .overflow-auto')));
     const big=ws.filter(w=>w.querySelectorAll('tr').length>=4).sort((a,b)=>a.getBoundingClientRect().bottom-b.getBoundingClientRect().bottom);
-    const w=ws.find(x=>CHATREG.some(id=>x.querySelector('#'+id))) || (sub.id==='sub-expenses-form' && document.getElementById('exp-sap-day')) || big[big.length-1] || null;
+    const w=(tid==='treasury') ? ws.find(x=>x.querySelector('#tbody-treasury')) : ws.find(x=>CHATREG.some(id=>x.querySelector('#'+id))) || (sub.id==='sub-expenses-form' && document.getElementById('exp-sap-day')) || (tid==='treasury' ? null : big[big.length-1]) || null;
     if(!w || !w.offsetParent){ const a=document.activeElement; if(m.scrollHeight<=m.clientHeight+1 && !(a && m.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))){ m.scrollTop=0; m.style.overflowY='hidden'; m.dataset.pinLock='1'; } return; }
     const z=Number(getComputedStyle(t).zoom)||Number(t.style.zoom)||1;
     if(m.scrollHeight<=m.clientHeight+1){ const a=document.activeElement; if(!(a && m.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))){ m.scrollTop=0; m.style.overflowY='hidden'; m.dataset.pinLock='1'; } w.scrollTop=w.scrollHeight; return; }
