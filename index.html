@@ -594,6 +594,9 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             <button onclick="switchTab('ledger');lgHome()" id="btn-ledger" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white">
                 <i class="fa-solid fa-file-invoice nav-ic" style="--c:#6366f1"></i><span>كشف الحساب</span>
             </button>
+            <button onclick="switchTab('docreg')" id="btn-docreg" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white">
+                <i class="fa-solid fa-folder-open nav-ic" style="--c:#1f6fb5"></i><span>سجل المستندات</span>
+            </button>
                         <button onclick="switchTab('audit')" id="btn-audit" style="display:none" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white">
                 <i class="fa-solid fa-clock-rotate-left nav-ic" style="--c:#94a3b8"></i><span>سجل التعديلات</span>
             </button>
@@ -2395,6 +2398,20 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         <!-- tab-balance اتشال (كان متخفي) -->
 
         <!-- AUDIT LOG TAB -->
+        <!-- v1456 محمد 2026-12-19: سجل المستندات والعمليات (Document Register) — قراءة بس -->
+        <div id="tab-docreg" class="tab-content flex-col">
+            <div class="dcr-top">📄 سجل المستندات والعمليات</div>
+            <div class="dcr-card"><div class="dcr-flt">
+                <label>بحث سريع<input id="dcr-q" class="q" type="search" placeholder="رقم المستند / العميل / المورد / الحساب / البيان" oninput="dcrFilter()"></label>
+                <label>نوع المستند<select id="dcr-ty" onchange="dcrFilter()"><option value="">جميع الأنواع</option><option>فاتورة مبيعات (بون)</option><option>فاتورة مبيعات</option><option>فاتورة مشتريات</option><option>سند صرف لمورد</option><option>سند قبض (تحصيل)</option><option>سند صرف (مصروف)</option><option>سند قبض (إيراد)</option><option>تحويل بين الخزائن</option><option>صرف من المخزن</option><option>تسوية مخزون (جرد)</option><option>مستخلص مقاول</option><option>سلفة / رد سلفة</option><option>نقل رصيد عميل</option><option>صرف عهدة</option><option>رصيد أول المدة</option></select></label>
+                <label>من تاريخ<input id="dcr-fr" type="date" onchange="dcrFilter()"></label>
+                <label>إلى تاريخ<input id="dcr-to" type="date" onchange="dcrFilter()"></label>
+                <label>الحالة<select id="dcr-st" onchange="dcrFilter()"><option value="">جميع الحالات</option><option value="open">مفتوح</option><option value="closed">مغلق</option><option value="posted">مرحّل</option><option value="void">ملغي</option></select></label>
+                <label>المستخدم<select id="dcr-us" onchange="dcrFilter()"><option value="">كل المستخدمين</option></select></label>
+            <div class="dcr-btns"><button type="button" class="dcr-b p" onclick="dcrFilter()">🔍 بحث</button><button type="button" class="dcr-b" onclick="dcrClear()">✖ مسح</button><button type="button" class="dcr-b" onclick="dcrOpen()">🔄 تحديث</button><button type="button" class="dcr-b x" onclick="dcrExcel()">📗 Excel</button><button type="button" class="dcr-b" onclick="dcrPrint()">🖨️ طباعة</button></div></div></div>
+            <div class="dcr-card"><div id="dcr-grid" style="overflow-x:auto"></div><div id="dcr-pg" class="dcr-pg"></div></div>
+            <div class="dcr-card"><h4 class="dcr-dh">تفاصيل المستند</h4><div id="dcr-det"></div></div>
+        </div>
         <div id="tab-audit" class="tab-content flex-col gap-6">
             <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
@@ -3698,6 +3715,7 @@ function permObj(u, tab){
     if(x==null && tab==='bs' && u && u.perms) x = u.perms.pl;
     if(x==null && tab==='tb' && u && u.perms) x = u.perms.pl; // ميزان المراجعة ياخد صلاحية قائمة الدخل
     if(x==null && tab==='zakat' && u && u.perms) x = u.perms.pl;
+    if(x==null && tab==='docreg' && u && u.perms) x = u.perms.pl; /* v1456 سجل المستندات ياخد صلاحية قائمة الدخل (قراءة بس) */
     if(x==null && tab==='dash' && u && u.perms) x = u.perms.dashboard || u.perms.dailylog || u.perms.pl; /* v1326: الداشبورد بتاخد صلاحية مؤشر الكسارة (أو المبيعات/قائمة الدخل) */
     if(x==null && tab==='ohda' && u && u.perms) x = u.perms.expenses; /* v1445 العهد تاخد صلاحية المصروفات */
     if(x==null && tab==='commission' && u && u.perms) x = u.perms.expenses; // العمولة تاخد صلاحية المصروفات // المركز المالي ياخد نفس صلاحية قائمة الدخل
@@ -8046,7 +8064,7 @@ document.addEventListener('DOMContentLoaded', ()=>{ const f=document.getElementB
 /* ===== v260.9: كل شاشة تسجيل تدخل في الشاشة من غير تمرير (زي فورم البون) — الكشوف الطويلة بس هي اللي بتتمرر لتحت ===== */
 function fitPage(){ try{ const m=document.querySelector('main'), t=document.querySelector('main .tab-content.active')||document.getElementById('tab-'+activeTab); if(!m||!t) return;
     const dc=document.getElementById('exp-sap-day-card'), box=document.getElementById('exp-sap-day');
-    if(innerWidth<901 || activeTab==='dailylog' || (activeTab==='ledger' && document.getElementById('sub-ledger-form')?.classList.contains('active')) /* كشف الحساب بيظبط نفسه (acctFitSheet) */ || activeTab==='pl' || activeTab==='bs' || activeTab==='dash' || activeTab==='ohda' /* v1445 العهد بخط كبير من غير تصغير */ || (activeTab==='home' && window.__dsHome) /* قائمة الدخل والمركز المالي بحجمهم الكامل من غير تصغير — بتتمرر لتحت (محمد 2026-11-20، نظره ضعيف) */ || (window.matchMedia && matchMedia('(pointer:coarse)').matches)){ t.style.zoom=''; m.style.overflowY=''; if(dc) dc.style.display=''; if(box) box.style.height=''; return; }
+    if(innerWidth<901 || activeTab==='dailylog' || (activeTab==='ledger' && document.getElementById('sub-ledger-form')?.classList.contains('active')) /* كشف الحساب بيظبط نفسه (acctFitSheet) */ || activeTab==='pl' || activeTab==='bs' || activeTab==='dash' || activeTab==='docreg' /* v1456 سجل المستندات بخط كبير */ || activeTab==='ohda' /* v1445 العهد بخط كبير من غير تصغير */ || (activeTab==='home' && window.__dsHome) /* قائمة الدخل والمركز المالي بحجمهم الكامل من غير تصغير — بتتمرر لتحت (محمد 2026-11-20، نظره ضعيف) */ || (window.matchMedia && matchMedia('(pointer:coarse)').matches)){ t.style.zoom=''; m.style.overflowY=''; if(dc) dc.style.display=''; if(box) box.style.height=''; return; }
     /* الحجم بيتثبت لكل شاشة: يصغر لو احتاج، وعمره ما يكبر تاني وانت شغال فيها؛ ولو الشاشة دخلت كلها التمرير بيتقفل خالص (محمد 2026-11-13) */
     const F=window.__fitZ||(window.__fitZ={}), sub=t.querySelector(':scope > .subpage.active'), key=activeTab+'|'+(sub?sub.id:'')+'|'+innerWidth+'x'+innerHeight, prev=F[key]||1, st=m.scrollTop;
     const fits=()=>m.scrollHeight<=m.clientHeight, useDay=!!(dc && box && activeTab==='expenses' && sub && sub.id==='sub-expenses-form');
@@ -17158,6 +17176,122 @@ function ohdaDayBox(d){ return ''; } /* v1446: بنود التصفية بقت س
 #tab-ohda .ohsv-grid tfoot td{background:#e9eef4;font-weight:800;border-top:2px solid #1f4b73}
 #tab-ohda .ohsv-st{background:#dcfce7;color:#166534;border-radius:3px;padding:2px 10px;font-size:15px}
 html body .ohda-sheet table tr th,html body .ohda-sheet table tr td,html body main #tab-ohda .ohda-sheet table tr td,html body main #tab-ohda .ohda-sheet table tr th{font-size:19px !important;padding:8px 10px !important;line-height:1.5 !important}
+</style>
+<script>
+/* v1456 محمد 2026-12-19: «سجل المستندات والعمليات – Document Register» زي SAP Business One — شاشة واحدة بتجمع كل المستندات الحقيقية المسجلة.
+   قراءة بس: مفيش ولا رقم بيتغير ولا حاجة بتتحفظ أو تتمسح («مفيش ارقام تتغير ولا اي حاجة تتضيع»). مش مربوطة بأي شاشة تانية؛ بتترسم لما التاب يتفتح أو زرار «تحديث». */
+const DCR={docs:[], page:1, size:10, sort:'date', dir:1, sel:null, auditIdx:null};
+const DCR_TYPES=['فاتورة مبيعات (بون)','فاتورة مبيعات','فاتورة مشتريات','سند صرف لمورد','سند قبض (تحصيل)','سند صرف (مصروف)','سند قبض (إيراد)','تحويل بين الخزائن','صرف من المخزن','تسوية مخزون (جرد)','مستخلص مقاول','سلفة / رد سلفة','نقل رصيد عميل','صرف عهدة','رصيد أول المدة'];
+const DCR_ST={open:['مفتوح','#dcfce7','#166534'], closed:['مغلق','#dbeafe','#1e40af'], posted:['مرحّل','#e0e7ff','#3730a3'], void:['ملغي','#fee2e2','#991b1b']};
+function dcrAcc(a){ a=String(a||''); if(/معلق|عماد|بنك|9501/.test(a)) return 'المعلق (البنك)'; if(/درج|9502/.test(a)) return 'درج المكتب'; return a||'—'; }
+function dcrBonVal(r){ if(r.total!=null) return Number(r.total)||0; if(!r.price) return 0; try{ return DL_SIZES.reduce((a,s)=>a+(Number((r.q||{})[s.key])||0),0)*r.price; }catch(e){ return 0; } }
+function dcrBonQty(r){ try{ return DL_SIZES.filter(s=>Number((r.q||{})[s.key])).map(s=>({item:s.label||s.key, qty:Number(r.q[s.key])||0, price:Number(r.price)||0})); }catch(e){ return []; } }
+function dcrBuild(){ const D=[], seq={}; const S=(p)=>{ seq[p]=(seq[p]||0)+1; return seq[p]; };
+    const add=o=>{ o.amount=Math.round((Number(o.amount)||0)*100)/100; D.push(o); };
+    const by=x=>x._by||x.by||'', at=x=>x._at||'';
+    const sortD=(L)=>(L||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.id||'').localeCompare(String(b.id||''),undefined,{numeric:true}));
+    sortD(db.dailyLog).forEach(r=>{ const v=dcrBonVal(r); add({no:'بون '+(r.bon||'-'), k:'bon', id:r.id, date:r.date, type:'فاتورة مبيعات (بون)', party:r.client||'', desc:(r.notes||'')||('جرار '+(r.tractor||'')+' / مقطورة '+(r.trailer||'')), amount:v, user:by(r), at:at(r), status:r.paidCash?'closed':'open', stNote:r.paidCash?'نقدي (مسدد)':(v?'آجل على حساب العميل':'آجل — من غير سعر'), lines:dcrBonQty(r), dr:r.paidCash?'الخزينة':r.client, cr:'إيراد المبيعات', nav:['dailylog','log'], src:r}); });
+    (db.cancelledBons||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||(Number(a.n)-Number(b.n))).forEach(c=>add({no:'بون '+c.n, k:'cbon', id:'c'+c.n, date:c.date, type:'فاتورة مبيعات (بون)', party:'—', desc:'بون لاغي'+(c.note?' — '+c.note:''), amount:0, user:c.by||'', at:'', status:'void', stNote:'لاغي', lines:[], dr:'—', cr:'—', nav:['dailylog','log'], src:c}));
+    const SG={}; (db.sales||[]).filter(s=>!s.dailyLogId).forEach(s=>{ const g=s.groupId||s.id; (SG[g]=SG[g]||[]).push(s); });
+    Object.values(SG).sort((a,b)=>String(a[0].date||'').localeCompare(String(b[0].date||''))).forEach(L=>{ const s=L[0]; add({no:s.invoiceNumber||('SI-'+String(S('SI')).padStart(5,'0')), k:'sale', id:s.id, date:s.date, type:'فاتورة مبيعات', party:s.client||'', desc:L.map(x=>x.item).join(' + '), amount:L.reduce((a,x)=>a+(Number(x.total)||(Number(x.qty)||0)*(Number(x.price)||0)),0), user:by(s), at:at(s), status:s.payMethod==='cash'?'closed':'open', stNote:s.payMethod==='cash'?'نقدي':'آجل', lines:L.map(x=>({item:x.item,qty:Number(x.qty)||0,price:Number(x.price)||0})), dr:s.payMethod==='cash'?'الخزينة':s.client, cr:'إيراد المبيعات', nav:['dailylog','log'], src:s}); });
+    const PG={}; (db.procurements||[]).forEach(p=>{ const g=p.groupId||p.invoiceNumber||p.id; (PG[g]=PG[g]||[]).push(p); });
+    Object.values(PG).sort((a,b)=>String(a[0].date||'').localeCompare(String(b[0].date||''))||String(a[0].id).localeCompare(String(b[0].id),undefined,{numeric:true})).forEach(L=>{ const p=L[0]; add({no:p.invoiceNumber||('PI-'+String(S('PI')).padStart(5,'0')), k:'proc', id:p.id, date:p.date, type:'فاتورة مشتريات', party:p.supplier||'', desc:(p.notes||'')||L.map(x=>x.item).join(' + '), amount:L.reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.price)||0),0), user:by(p), at:at(p), status:p.payCash?'closed':'open', stNote:p.payCash?'نقدي (مسدد)':'آجل على حساب المورد', lines:L.map(x=>({item:x.item,qty:Number(x.qty)||0,price:Number(x.price)||0,unit:x.unit||''})), dr:'المخزون — '+L.map(x=>x.item).join(' + '), cr:p.payCash?'الخزينة':p.supplier, nav:['purchases','form'], src:p}); });
+    sortD(db.payments).forEach(p=>add({no:'PV-'+String(S('PV')).padStart(5,'0'), k:'pay', id:p.id, date:p.date, type:'سند صرف لمورد', party:p.supplier||'', desc:p.notes||'', amount:p.amount, user:by(p), at:at(p), status:'posted', stNote:'مرحّل', acc:dcrAcc(p.account), lines:[], dr:p.supplier, cr:dcrAcc(p.account), nav:['purchases','log'], src:p}));
+    sortD(db.expensesData).forEach(e=>{ const inc=e.category==='إيراد'; const rem=Number(e.remaining)||0;
+        add({no:(inc?'RC-':'EX-')+String(S(inc?'RC':'EX')).padStart(5,'0'), k:'exp', id:e.id, date:e.date, type:inc?'سند قبض (تحصيل)':'سند صرف (مصروف)', party:e.name||e.category||'', desc:e.desc||e.notes||'', amount:inc?(Number(e.total)||Number(e.paid)||0):e.total, user:by(e), at:at(e), status:(!inc&&rem>0)?'open':'posted', stNote:(!inc&&rem>0)?('متبقي '+nfmt(rem)):'مرحّل', acc:dcrAcc(e.account), lines:[], dr:inc?dcrAcc(e.account):(e.category+(e.name?' — '+e.name:'')), cr:inc?(e.name||'إيرادات'):dcrAcc(e.account), nav:inc?['dailylog','colllog']:['expenses','log'], src:e}); });
+    sortD(db.incomes).forEach(x=>add({no:'RV-'+String(S('RV')).padStart(5,'0'), k:'inc', id:x.id, date:x.date, type:'سند قبض (إيراد)', party:x.type||'', desc:x.notes||'', amount:x.amount, user:by(x), at:at(x), status:'posted', stNote:'مرحّل', acc:dcrAcc(x.account), lines:[], dr:dcrAcc(x.account), cr:x.type||'إيرادات أخرى', nav:['incomes'], src:x}));
+    sortD(db.cashTransfers).forEach(x=>add({no:'TR-'+String(S('TR')).padStart(5,'0'), k:'tr', id:x.id, date:x.date, type:'تحويل بين الخزائن', party:dcrAcc(x.from)+' ← '+dcrAcc(x.to), desc:x.notes||'', amount:x.amount, user:by(x), at:at(x), status:'posted', stNote:'مرحّل', lines:[], dr:dcrAcc(x.to), cr:dcrAcc(x.from), nav:['incomes'], src:x}));
+    sortD(db.stockIssues).forEach(x=>add({no:'GI-'+String(S('GI')).padStart(5,'0'), k:'si', id:x.id, date:x.date, type:'صرف من المخزن', party:(x.equip||x.name||'')+'', desc:x.notes||'', amount:(Number(x.qty)||0)*(Number(x.price)||0), user:by(x), at:at(x), status:'posted', stNote:'مرحّل', lines:[{item:x.item,qty:Number(x.qty)||0,price:Number(x.price)||0,unit:x.unit||''}], dr:(x.equip||x.name||'المستلم'), cr:'المخزون — '+(x.item||''), nav:['inventory','form'], src:x}));
+    sortD(db.stockCounts).forEach(x=>add({no:'SC-'+String(S('SC')).padStart(5,'0'), k:'sc', id:x.id, date:x.date, type:'تسوية مخزون (جرد)', party:x.item||'', desc:x.notes||'', amount:x.value, user:by(x), at:at(x), status:'posted', stNote:'مرحّل', lines:[{item:x.item,qty:Number(x.qty)||0,price:x.qty?(Number(x.value)||0)/x.qty:0,unit:x.unit||''}], dr:x.add?'المخزون':'تسوية الجرد', cr:x.add?'تسوية الجرد':'المخزون', nav:['inventory','log'], src:x}));
+    sortD(db.ctrExtracts).forEach(x=>add({no:'CE-'+String(S('CE')).padStart(5,'0'), k:'ce', id:x.id, date:x.date, type:'مستخلص مقاول', party:x.name||'', desc:'من '+dmy(x.from)+' إلى '+dmy(x.to)+(x.notes?' — '+x.notes:''), amount:x.amount, user:by(x), at:at(x), status:'posted', stNote:'مرحّل', lines:x.qty?[{item:'صافي السن',qty:Number(x.qty)||0,price:Number(x.rate)||0,unit:'متر'}]:[], dr:'تكلفة التشغيل', cr:x.name, nav:['extracts','log'], src:x}));
+    sortD(db.ownerLoans).forEach(x=>add({no:'LN-'+String(S('LN')).padStart(5,'0'), k:'ln', id:x.id, date:x.date, type:'سلفة / رد سلفة', party:x.lender||'', desc:x.notes||'', amount:x.amount, user:by(x), at:at(x), status:'posted', stNote:'مرحّل', lines:[], dr:x.type==='out'?(x.lender||''):dcrAcc(x.account), cr:x.type==='out'?dcrAcc(x.account):(x.lender||''), nav:['incomes'], src:x}));
+    sortD(db.clientXfers).forEach(x=>add({no:'XF-'+String(S('XF')).padStart(5,'0'), k:'xf', id:x.id, date:x.date, type:'نقل رصيد عميل', party:(x.from||'')+' ← '+(x.to||''), desc:x.notes||'', amount:Math.abs(Number(x.amount)||0), user:by(x), at:at(x), status:'posted', stNote:'مرحّل', lines:[], dr:Number(x.amount)<0?x.from:x.to, cr:Number(x.amount)<0?x.to:x.from, nav:['ledger'], src:x}));
+    sortD((db.custodies||[]).filter(c=>c&&c.type==='ohda')).forEach(x=>add({no:'CU-'+String(S('CU')).padStart(5,'0'), k:'cu', id:x.id, date:x.date, type:'صرف عهدة', party:x.name||'', desc:x.purpose||'', amount:x.amount, user:by(x), at:at(x), status:x.status==='settled'?'closed':'open', stNote:x.status==='settled'?'تم التسوية':'لسه مفتوحة', acc:dcrAcc(x.account), lines:[], dr:'عهدة — '+(x.name||''), cr:dcrAcc(x.account), nav:['ohda','form'], src:x}));
+    (db.contractors||[]).filter(c=>Number(c.openTotal)||Number(c.openPaid)).forEach(c=>add({no:'OB-'+String(S('OB')).padStart(5,'0'), k:'ob', id:'ctr'+c.code, date:c.openDate||'', type:'رصيد أول المدة', party:c.name, desc:'أعمال قديمة '+nfmt(Number(c.openTotal)||0)+' — المسحوب '+nfmt(Number(c.openPaid)||0), amount:Number(c.openBal)||((Number(c.openTotal)||0)-(Number(c.openPaid)||0)), user:'', at:'', status:'posted', stNote:'مرحّل', lines:[], dr:'أرصدة أول المدة', cr:c.name, nav:['masterdata'], src:c}));
+    (db.accounts||[]).filter(a=>Number(a.openingBalance)).forEach(a=>add({no:'OB-'+String(S('OB')).padStart(5,'0'), k:'ob', id:'acc'+a.code, date:(db.sariSettings&&db.sariSettings.startDate)||'', type:'رصيد أول المدة', party:dcrAcc(a.name), desc:'رصيد افتتاحي للخزينة', amount:a.openingBalance, user:'', at:'', status:'posted', stNote:'مرحّل', lines:[], dr:dcrAcc(a.name), cr:'رأس المال / أول المدة', nav:['masterdata'], src:a}));
+    DCR.docs=D; DCR.auditIdx=null; }
+function dcrAudit(id){ if(!DCR.auditIdx){ const M={}; (db.auditLog||[]).forEach(a=>{ [a.newValue,a.oldValue].forEach(v=>{ if(v&&typeof v==='object'&&v.id!=null){ const k=String(v.id); (M[k]=M[k]||[]); if(!M[k].includes(a)) M[k].push(a); } }); }); DCR.auditIdx=M; }
+    return (DCR.auditIdx[String(id)]||[]).slice().sort((a,b)=>String(a.timestamp||'').localeCompare(String(b.timestamp||''))); }
+function dcrNorm(t){ return String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase(); }
+function dcrF(){ const g=id=>(document.getElementById(id)||{}).value||''; return {q:dcrNorm(g('dcr-q')).trim(), fr:g('dcr-fr'), to:g('dcr-to'), ty:g('dcr-ty'), st:g('dcr-st'), us:g('dcr-us')}; }
+function dcrList(){ const f=dcrF(); let L=DCR.docs.filter(d=>(!f.fr||(d.date||'')>=f.fr)&&(!f.to||(d.date||'')<=f.to)&&(!f.ty||d.type===f.ty)&&(!f.st||d.status===f.st)&&(!f.us||d.user===f.us)&&(!f.q||dcrNorm(d.no+' '+d.party+' '+d.desc+' '+dmy(d.date)).includes(f.q)));
+    const k=DCR.sort, s=DCR.dir; L=L.map((d,i)=>[d,i]).sort((A,B)=>{ const a=A[0],b=B[0]; let c=0; if(k==='amount') c=(a.amount-b.amount); else if(k==='no') c=String(a.no).localeCompare(String(b.no),undefined,{numeric:true}); else c=String(a.date||'').localeCompare(String(b.date||'')); return (c||(A[1]-B[1]))*s; }).map(x=>x[0]); return L; }
+function dcrOpen(){ try{ dcrBuild(); const us=document.getElementById('dcr-us'); if(us){ const v=us.value, U=[...new Set(DCR.docs.map(d=>d.user).filter(Boolean))]; us.innerHTML='<option value="">كل المستخدمين</option>'+U.map(u=>`<option>${esc(u)}</option>`).join(''); us.value=U.includes(v)?v:''; }
+    const n=dcrList().length; DCR.page=Math.max(1,Math.ceil(n/DCR.size)); DCR.sel=null; dcrRender(); }catch(e){ console.warn('docreg',e); } }
+function dcrGo(p){ DCR.page=p; dcrRender(); }
+function dcrFilter(){ const n=dcrList().length; DCR.page=Math.max(1,Math.ceil(n/DCR.size)); DCR.sel=null; dcrRender(); }
+function dcrClear(){ ['dcr-q','dcr-fr','dcr-to','dcr-ty','dcr-st','dcr-us'].forEach(id=>{ const e=document.getElementById(id); if(e) e.value=''; }); DCR.sort='date'; DCR.dir=1; dcrFilter(); }
+function dcrSort(k){ if(DCR.sort===k) DCR.dir=-DCR.dir; else { DCR.sort=k; DCR.dir=1; } dcrFilter(); }
+function dcrSize(v){ DCR.size=Number(v)||10; dcrFilter(); }
+function dcrStBadge(s){ const x=DCR_ST[s]||DCR_ST.posted; return `<span class="dcr-st" style="background:${x[1]};color:${x[2]}">${x[0]}</span>`; }
+function dcrRender(){ const box=document.getElementById('dcr-grid'); if(!box) return; const L=dcrList(), pages=Math.max(1,Math.ceil(L.length/DCR.size)); DCR.page=Math.min(Math.max(1,DCR.page),pages);
+    const st=Math.max(0, L.length-(pages-DCR.page+1)*DCR.size), P=L.slice(st, L.length-(pages-DCR.page)*DCR.size) /* الصفحات من الآخر: آخر صفحة دايماً فيها آخر ${DCR.size} مستند */, ar=k=>DCR.sort===k?(DCR.dir>0?' ▲':' ▼'):'';
+    const tot=L.reduce((a,d)=>a+(d.status==='void'?0:d.amount),0);
+    box.innerHTML=`<table class="dcr-tbl"><thead><tr><th>#</th><th class="s" onclick="dcrSort('no')">رقم المستند${ar('no')}</th><th class="s" onclick="dcrSort('date')">التاريخ${ar('date')}</th><th>نوع المستند</th><th>اسم الحساب / العميل / المورد</th><th>البيان</th><th class="s" onclick="dcrSort('amount')">القيمة الإجمالية${ar('amount')}</th><th>المستخدم</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${P.length?P.map((d,i)=>{ const gi=DCR.docs.indexOf(d); return `<tr class="${DCR.sel===gi?'sel':''}" onclick="dcrPick(${gi})"><td>${st+i+1}</td><td><a class="dcr-no">${esc(d.no)}</a></td><td>${d.date?dmy(d.date):'—'}</td><td>${esc(d.type)}</td><td class="t dcr-bn" style="max-width:200px">${esc(d.party||'—')}</td><td class="t dcr-bn">${esc(String(d.desc||'').slice(0,40))}</td><td class="n">${nfmt(d.amount)}</td><td>${esc(d.user||'—')}</td><td>${dcrStBadge(d.status)}</td><td><button type="button" class="dcr-vw" onclick="event.stopPropagation();dcrPick(${gi})">📄 عرض</button></td></tr>`; }).join(''):'<tr><td colspan="10" style="color:#94a3b8;padding:18px">لا توجد مستندات</td></tr>'}</tbody></table>`;
+    const nav=document.getElementById('dcr-pg'); if(nav){ const b=(p,t,on)=>`<button type="button" class="${on?'on':''}" ${p<1||p>pages?'disabled':''} onclick="dcrGo(${p})">${t}</button>`;
+        let nums=''; for(let p=Math.max(1,DCR.page-2); p<=Math.min(pages,DCR.page+2); p++) nums+=b(p,p,p===DCR.page);
+        nav.innerHTML=`<span>عدد السجلات في الصفحة: <select onchange="dcrSize(this.value)">${[10,20,50,100].map(n=>`<option ${n===DCR.size?'selected':''}>${n}</option>`).join('')}</select></span><span class="dcr-nav">${b(1,'«')}${b(DCR.page-1,'‹')}${nums}${b(DCR.page+1,'›')}${b(pages,'»')}</span><span>إجمالي السجلات: ${L.length}${dcrF().ty?` — القيمة: ${nfmt(tot)} ج.م`:''}</span>`; }
+    dcrDetail(); }
+function dcrPick(i){ DCR.sel=i; dcrRender(); }
+function dcrDiff(o,n){ if(!o||!n||typeof o!=='object'||typeof n!=='object') return ''; const skip=/^(_|id$|groupId|html)/; const K=[...new Set([...Object.keys(o),...Object.keys(n)])].filter(k=>!skip.test(k));
+    const v=x=>x==null?'—':typeof x==='object'?JSON.stringify(x):String(x);
+    const AR={category:'نوع المصروف',activity:'النشاط',name:'الاسم',total:'الإجمالي',paid:'المدفوع',remaining:'المتبقي',account:'الخزينة',date:'التاريخ',notes:'ملاحظات',desc:'البيان',amount:'المبلغ',price:'السعر',qty:'الكمية',unit:'الوحدة',client:'العميل',supplier:'المورد',item:'الصنف',bon:'رقم البون',tractor:'الجرار',trailer:'المقطورة',tip:'الإكرامية',paidCash:'نقدي',q:'الكميات',disc:'الخصم',movedFrom:'منقول من',project:'المشروع',place:'المكان',invoiceNumber:'رقم الفاتورة',payCash:'نقدي',equip:'المعدة',from:'من',to:'إلى',rate:'السعر',type:'النوع',status:'الحالة',purpose:'البيان'};
+    return K.filter(k=>v(o[k])!==v(n[k])).map(k=>`<div class="dcr-df"><b>${esc(AR[k]||k)}:</b> <s>${esc(v(o[k]).slice(0,60))}</s> ← <ins>${esc(v(n[k]).slice(0,60))}</ins></div>`).join(''); }
+function dcrDetail(){ const box=document.getElementById('dcr-det'); if(!box) return; const d=DCR.docs[DCR.sel];
+    if(!d){ box.innerHTML='<div class="dcr-hint">دوس على أي مستند في الجدول تظهر تفاصيله هنا</div>'; return; }
+    const A=dcrAudit(d.id), mod=A.filter(a=>a.action==='update').pop();
+    const lines=d.lines&&d.lines.length?`<table class="dcr-sub"><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>القيمة</th></tr></thead><tbody>${d.lines.map(l=>`<tr><td>${esc(l.item)}</td><td>${nfmt(l.qty)} ${esc(l.unit||'')}</td><td>${l.price?nfmt(l.price):'—'}</td><td>${l.price?nfmt(l.qty*l.price):'—'}</td></tr>`).join('')}</tbody></table>`:'';
+    const aud=A.length?`<table class="dcr-sub"><thead><tr><th>العملية</th><th>المستخدم</th><th>التاريخ والوقت</th><th>البيانات اللي اتغيرت (قبل ← بعد)</th></tr></thead><tbody>${A.map(a=>`<tr><td>${a.action==='create'?'إنشاء':a.action==='update'?'تعديل':a.action==='delete'?'حذف':esc(a.action)}</td><td>${esc(a.user||'—')}</td><td>${a.timestamp?new Date(a.timestamp).toLocaleString('ar-EG',{timeZone:'Africa/Cairo'}):'—'}</td><td class="t">${a.action==='update'?dcrDiff(a.oldValue,a.newValue)||'—':'—'}</td></tr>`).join('')}</tbody></table>`:'<div class="dcr-hint" style="padding:6px">مفيش تعديلات متسجلة على المستند ده</div>';
+    box.innerHTML=`<div class="dcr-dg"><div><b>رقم المستند:</b> ${esc(d.no)}</div><div><b>الحساب / الطرف:</b> ${esc(d.party||'—')}</div><div><b>الحالة:</b> ${dcrStBadge(d.status)} <span style="color:#475569">${esc(d.stNote||'')}</span></div>
+      <div><b>التاريخ:</b> ${d.date?dmy(d.date):'—'}</div><div><b>البيان:</b> ${esc(d.desc||'—')}</div><div><b>المستخدم:</b> ${esc(d.user||'—')}</div>
+      <div><b>نوع المستند:</b> ${esc(d.type)}</div><div><b>القيمة الإجمالية:</b> ${nfmt(d.amount)} ج.م</div><div><b>تاريخ الإنشاء:</b> ${d.at?new Date(d.at).toLocaleString('ar-EG',{timeZone:'Africa/Cairo'}):'—'}${mod?` — <b>آخر تعديل:</b> ${new Date(mod.timestamp).toLocaleString('ar-EG',{timeZone:'Africa/Cairo'})}`:''}</div></div>
+      <div class="dcr-je"><div><b>مدين:</b> ${esc(d.dr||'—')}</div><div><b>دائن:</b> ${esc(d.cr||'—')}</div><div><b>المبلغ:</b> ${nfmt(d.amount)}</div></div>
+      ${lines}<div class="dcr-h5">🕘 سجل المراجعة والتعديلات</div>${aud}
+      <div class="dcr-act"><button type="button" class="dcr-b" onclick="dcrGoSrc()">↗️ فتح المستند الأصلي</button><button type="button" class="dcr-b" onclick="dcrPrintDoc()">🖨️ طباعة</button></div>`; }
+function dcrGoSrc(){ const d=DCR.docs[DCR.sel]; if(!d||!d.nav) return; try{ switchTab(d.nav[0]); if(d.nav[1]) switchSub(d.nav[0],d.nav[1]); }catch(e){} }
+function dcrPrintDoc(){ const b=document.getElementById('dcr-det'); if(!b) return; const c=b.cloneNode(true); c.querySelectorAll('.dcr-act').forEach(x=>x.remove()); printHtml(`<div class="rep-sec dcr-print"><h2 style="font-size:22px;font-weight:800">سجل المستندات — ${esc((DCR.docs[DCR.sel]||{}).no||'')}</h2>${c.innerHTML}</div>`); }
+function dcrPrint(){ const L=dcrList(); printHtml(`<div class="rep-sec dcr-print"><h2 style="font-size:22px;font-weight:800">سجل المستندات والعمليات (${L.length})</h2><table class="dcr-tbl"><thead><tr><th>رقم المستند</th><th>التاريخ</th><th>النوع</th><th>الحساب</th><th>البيان</th><th>القيمة</th><th>المستخدم</th><th>الحالة</th></tr></thead><tbody>${L.map(d=>`<tr><td>${esc(d.no)}</td><td>${d.date?dmy(d.date):''}</td><td>${esc(d.type)}</td><td>${esc(d.party||'')}</td><td>${esc(String(d.desc||'').slice(0,40))}</td><td>${nfmt(d.amount)}</td><td>${esc(d.user||'')}</td><td>${(DCR_ST[d.status]||DCR_ST.posted)[0]}</td></tr>`).join('')}</tbody></table></div>`); }
+async function dcrExcel(){ try{ if(typeof XLSX==='undefined') await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'); const L=dcrList();
+    const ws=XLSX.utils.aoa_to_sheet([['رقم المستند','التاريخ','نوع المستند','الحساب / العميل / المورد','البيان','القيمة الإجمالية','المستخدم','الحالة'],...L.map(d=>[d.no,d.date?dmy(d.date):'',d.type,d.party||'',d.desc||'',d.amount,d.user||'',(DCR_ST[d.status]||DCR_ST.posted)[0]])]);
+    ws['!cols']=[{wch:14},{wch:12},{wch:22},{wch:28},{wch:40},{wch:14},{wch:12},{wch:10}]; const wb=XLSX.utils.book_new(); wb.Workbook={Views:[{RTL:true}]}; XLSX.utils.book_append_sheet(wb,ws,'سجل المستندات'); XLSX.writeFile(wb,'سجل-المستندات-'+todayISO()+'.xlsx'); }catch(e){ alert('مقدرتش أعمل ملف الإكسيل'); } }
+{ const _sw=switchTab; switchTab=function(t){ const r=_sw.apply(this,arguments); if(t==='docreg') setTimeout(dcrOpen,0); return r; }; }
+</script>
+<style>
+#tab-docreg{gap:12px}
+#tab-docreg .dcr-top{background:#1f3b57;color:#fff;border-radius:6px;padding:8px 16px;font-size:23px;font-weight:800}
+#tab-docreg .dcr-card{background:#fff;border:1px solid #c9d3df;border-radius:6px}
+#tab-docreg .dcr-flt{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;align-items:flex-end}
+#tab-docreg .dcr-flt label{display:flex;flex-direction:column;gap:4px;font-size:17px;font-weight:800;color:#1e293b;margin:0}
+#tab-docreg .dcr-flt input,#tab-docreg .dcr-flt select{font-size:17px;font-weight:700;padding:7px 10px;border:1px solid #b7c3d0;border-radius:4px;background:#fff;min-width:120px}
+#tab-docreg .dcr-flt .q{min-width:230px}
+#tab-docreg .dcr-btns{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto}
+#tab-docreg .dcr-b{font-size:17px;font-weight:800;padding:7px 14px;border-radius:5px;border:1px solid #1f4b73;background:#fff;color:#1f4b73}
+#tab-docreg .dcr-b.p{background:#1f6fb5;color:#fff;border-color:#1f6fb5}#tab-docreg .dcr-b.x{color:#047857;border-color:#047857}
+#tab-docreg .dcr-tbl{width:100%;border-collapse:collapse}
+#tab-docreg .dcr-tbl th{background:#dfe6ee;color:#1e293b;font-size:16px;font-weight:800;padding:7px 4px;border:1px solid #c9d3df;white-space:nowrap}
+#tab-docreg .dcr-tbl th.s{cursor:pointer;text-decoration:underline dotted}
+#tab-docreg .dcr-tbl td{font-size:17px;font-weight:700;padding:6px 5px;border:1px solid #e2e8f0;text-align:center;white-space:nowrap}
+#tab-docreg .dcr-tbl td.t{text-align:right}#tab-docreg .dcr-tbl td.n{direction:ltr;text-align:left}
+#tab-docreg .dcr-tbl .dcr-bn{max-width:210px;overflow:hidden;text-overflow:ellipsis}
+#tab-docreg .dcr-tbl tbody tr{cursor:pointer}#tab-docreg .dcr-tbl tbody tr:hover td{background:#fff6d6}#tab-docreg .dcr-tbl tbody tr.sel td{background:#dbeafe}
+#tab-docreg .dcr-no{color:#1d4ed8;text-decoration:underline;font-weight:800}
+#tab-docreg .dcr-st{display:inline-block;padding:2px 14px;border-radius:12px;font-size:15px;font-weight:800}
+#tab-docreg .dcr-vw{font-size:15px;font-weight:800;color:#1d4ed8;background:#fff;border:1px solid #93c5fd;border-radius:5px;padding:2px 8px}
+#tab-docreg .dcr-pg{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:10px 14px;font-size:17px;font-weight:800}
+#tab-docreg .dcr-pg select{font-size:16px;padding:3px 6px;border:1px solid #b7c3d0;border-radius:4px}
+#tab-docreg .dcr-nav button{border:1px solid #b7c3d0;border-radius:4px;padding:4px 12px;margin:0 2px;background:#fff;font-weight:800;font-size:16px}
+#tab-docreg .dcr-nav button.on{background:#1f6fb5;color:#fff;border-color:#1f6fb5}#tab-docreg .dcr-nav button:disabled{opacity:.4}
+#tab-docreg .dcr-dh{margin:0;background:#1f3b57;color:#fff;padding:9px 14px;font-size:20px;font-weight:800;border-radius:6px 6px 0 0}
+#tab-docreg .dcr-dg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 24px;padding:12px 14px;font-size:17px;font-weight:700}
+#tab-docreg .dcr-dg b,#tab-docreg .dcr-je b{color:#475569}
+#tab-docreg .dcr-je{display:flex;flex-wrap:wrap;gap:30px;margin:0 14px 10px;padding:8px 12px;background:#f4f6f9;border:1px solid #dde3ea;border-radius:4px;font-size:17px;font-weight:700}
+#tab-docreg .dcr-sub{width:calc(100% - 28px);margin:0 14px 10px;border-collapse:collapse}
+#tab-docreg .dcr-sub th{background:#eef2f7;font-size:15px;font-weight:800;padding:6px;border:1px solid #dde3ea}
+#tab-docreg .dcr-sub td{font-size:15px;font-weight:700;padding:6px;border:1px solid #e2e8f0;text-align:center}#tab-docreg .dcr-sub td.t{text-align:right}
+#tab-docreg .dcr-h5{font-size:17px;font-weight:800;color:#1f3b57;padding:2px 14px 6px}
+#tab-docreg .dcr-df{font-size:14px}#tab-docreg .dcr-df s{color:#b91c1c}#tab-docreg .dcr-df ins{color:#047857;text-decoration:none}
+#tab-docreg .dcr-act{display:flex;gap:10px;justify-content:flex-end;padding:0 14px 12px}
+#tab-docreg .dcr-hint{padding:14px;color:#64748b;font-size:17px;font-weight:700}
 </style>
 </body>
 </html>
