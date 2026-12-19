@@ -606,7 +606,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1388</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1471</span><span class="text-emerald-400 font-bold">الإصدار 1471</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -12372,7 +12372,7 @@ function renderDailyLog(){
             out.push(rowHtml[i]);
         });
         while(ci<cx.length) out.push(cxHtml(cx[ci++]));
-        tbody.innerHTML = out.join('');
+        if(typeof dlSetRows==='function') dlSetRows(tbody,out); else tbody.innerHTML = out.join('');
         if(!rows.length && !cx.length) tbody.innerHTML = '<tr><td colspan="15" class="p-4 text-center text-slate-400">لا توجد بونات</td></tr>';
     }
     const sinBox = document.getElementById('dl-sin-summary');
@@ -17183,7 +17183,8 @@ function chrApply(tb){ const T=tb.closest('table'); if(!T) return; const hr=T.tH
     chrBottom(tb);
 }
 /* بينزل صندوق السجل بس (scrollTop) — مفيش scrollIntoView ولا تحريك للصفحة */
-function chrBottom(tb){ const w=tb.closest('.overflow-x-auto, .overflow-auto, .overflow-y-auto'); if(w) chrStick(w); }
+/* v1471: الرسم من جديد (مزامنة/فلتر) ما بيشدكش لآخر السجل لو انت ساحب لفوق تقرا — فتح التاب/السجل بس هو اللي بينزلك لآخر سطر */
+function chrBottom(tb,force){ const w=tb.closest('.overflow-x-auto, .overflow-auto, .overflow-y-auto'); if(!w) return; if(force || !w.__stickOn || w.__stick!==false) chrStick(w); }
 /* زي الشات: الصندوق بيفضل لازق في آخره لحد ما انت تسحبه — لو الجدول كبر بعد الفتح (خط/بيانات/سطر الإجمالي) بيرجع ينزل لآخره تاني */
 function chrStick(w){ w.__stick=true; w.__user=0; w.__touch=0;
     const key=()=>w.scrollHeight+'x'+w.clientHeight;
@@ -17204,7 +17205,7 @@ function chrStick(w){ w.__stick=true; w.__user=0; w.__touch=0;
 function chrWatch(){ CHATREG.forEach(id=>{ const b=document.getElementById(id); if(!b || b.__chrObs) return;
     let busy=false; const ob=new MutationObserver(()=>{ if(busy) return; busy=true; ob.disconnect(); try{ chrApply(b); }catch(e){ console.warn('chatreg',id,e); } ob.observe(b,{childList:true}); busy=false; });
     b.__chrObs=ob; ob.observe(b,{childList:true}); if(b.rows && b.rows.length){ try{ chrApply(b); }catch(e){} } }); }
-function chrShown(){ CHATREG.forEach(id=>{ const b=document.getElementById(id); if(b && b.offsetParent) chrBottom(b); }); }
+function chrShown(){ CHATREG.forEach(id=>{ const b=document.getElementById(id); if(b && b.offsetParent) chrBottom(b,true); }); }
 document.addEventListener('DOMContentLoaded',()=>setTimeout(chrWatch,0)); window.addEventListener('load',()=>setTimeout(chrWatch,50));
 { const _sb=switchSub; switchSub=function(){ const r=_sb.apply(this,arguments); setTimeout(()=>{ chrWatch(); chrShown(); pinFit(true); },160); return r; };
   const _st=switchTab; switchTab=function(){ const r=_st.apply(this,arguments); setTimeout(()=>{ chrWatch(); chrShown(); pinFit(true); },160); return r; }; }
@@ -17212,7 +17213,7 @@ document.addEventListener('DOMContentLoaded',()=>setTimeout(chrWatch,0)); window
    وهو بس اللي بيتمرر (لفوق للقديم). مفيش تحريك للصفحة: الصفحة بتفضل عند أولها. */
 /* v1465 محمد 19/12 «سجل الحركات صغير… ارصدة المخزون نعملها زرار»: أرصدة المخزون واستهلاك الكسارة مقفولين بزرار «عرض»، والسجل بياخد المساحة */
 /* v1468 محمد 19/12 «لما افتح سجل البونات يظهر لي سجل البونات كلها… على آخر بونات انا مسجلها»: السجل بيفتح على كل الأيام (من أول بون لحد النهارده) ونازل على آخر بون؛ من يوم/إلى يوم موجودين لو عاوز فترة */
-function dlOpenAll(){ try{ const ds=(db.dailyLog||[]).map(r=>r.date).filter(Boolean).sort(); if(!ds.length) return; const f=document.getElementById('dl-view-from'), t=document.getElementById('dl-view-to'); if(!f||!t) return; const last=ds[ds.length-1], td=todayISO(); f.value=ds[0]; t.value= last>td ? last : td; dlRangeChanged(); const b=document.getElementById('tbody-dailylog'); if(b) chrBottom(b); }catch(e){ console.warn('dlOpenAll',e); } }
+function dlOpenAll(){ try{ const ds=(db.dailyLog||[]).map(r=>r.date).filter(Boolean).sort(); if(!ds.length) return; const f=document.getElementById('dl-view-from'), t=document.getElementById('dl-view-to'); if(!f||!t) return; const last=ds[ds.length-1], td=todayISO(); f.value=ds[0]; t.value= last>td ? last : td; dlRangeChanged(); const b=document.getElementById('tbody-dailylog'); if(b) chrBottom(b,true); }catch(e){ console.warn('dlOpenAll',e); } }
 function dlLogShown(){ const s=document.getElementById('sub-dailylog-log'); return !!(s && s.classList.contains('active') && s.offsetParent); }
 function dlOpenNow(){ window.__dlUserRange=false; setTimeout(dlOpenAll,0); }
 { const _so=switchSub; switchSub=function(tab,which){ const r=_so.apply(this,arguments); if(tab==='dailylog' && which==='log') dlOpenNow(); return r; };
@@ -17221,10 +17222,24 @@ function dlOpenNow(){ window.__dlUserRange=false; setTimeout(dlOpenAll,0); }
   const _rao=renderAll; renderAll=function(){ const r=_rao.apply(this,arguments); try{ if(dlLogShown() && !window.__dlUserRange && !window.__dlOpening){ const ds=(db.dailyLog||[]).map(x=>x.date).filter(Boolean).sort(), f=document.getElementById('dl-view-from'), t=document.getElementById('dl-view-to'), td=todayISO(); if(ds.length && f && t){ const want=[ds[0], ds[ds.length-1]>td?ds[ds.length-1]:td]; if(f.value!==want[0] || t.value!==want[1]){ window.__dlOpening=1; setTimeout(()=>{ dlOpenAll(); window.__dlOpening=0; },0); } } } }catch(e){} return r; }; }
 document.addEventListener('change',e=>{ if(e.isTrusted && e.target && (e.target.id==='dl-view-from' || e.target.id==='dl-view-to')) window.__dlUserRange=true; },true);
 ['DOMContentLoaded','load'].forEach(ev=>window.addEventListener(ev,()=>setTimeout(()=>{ if(dlLogShown()) dlOpenNow(); },500)));
+/* v1471 محمد «لما اشد لتحت بيظهر من بون 1… البرنامج بيهنج»: سجل البونات بيرسم آخر 150 بون بس (مش 3,000 مرة واحدة)، ولما تسحب لفوق للقديم بيضيف 150 قبلهم وانت مكانك (زي الشات). الإجماليات محسوبة على كل الفترة زي ما هي */
+const DL_CHUNK=150;
+function dlBox(tb){ return tb.closest('.overflow-x-auto, .overflow-auto'); }
+function dlSetRows(tb,out){ const w=dlBox(tb), keep=(w && w.__stick===false && tb.__shownN>DL_CHUNK) ? tb.__shownN : DL_CHUNK; /* بعد المزامنة وانت فوق بتقرا: نفس عدد السطور فتفضل مكانك */
+    const cut=Math.max(0,out.length-keep); tb.__farHtml=out.slice(0,cut); tb.__shownN=out.length-cut; tb.innerHTML=out.slice(cut).join('');
+    if(w && !w.__dlMore){ w.__dlMore=1; w.addEventListener('scroll',()=>{ if(w.scrollTop<800 && w.scrollHeight>w.clientHeight+50 && (w.__touch || (w.__user && Date.now()-w.__user<3000))) dlMore(tb,w); },{passive:true}); } }
+function dlMore(tb,w,all){ const far=tb.__farHtml; if(!far||!far.length) return; const ob=tb.__chrObs; if(ob) ob.disconnect();
+    try{ const part=far.splice(all?0:Math.max(0,far.length-DL_CHUNK)); tb.__shownN=(tb.__shownN||0)+part.length;
+        const h0=w?w.scrollHeight:0, t0=w?w.scrollTop:0; tb.insertAdjacentHTML('afterbegin',part.join(''));
+        if(w && !all){ w.__key=w.scrollHeight+'x'+w.clientHeight; w.scrollTop=t0+(w.scrollHeight-h0); }
+    }finally{ if(ob) ob.observe(tb,{childList:true}); } }
+window.addEventListener('beforeprint',()=>{ const tb=document.getElementById('tbody-dailylog'); if(tb) dlMore(tb,null,true); });
 function invToggle(btn){ const card=btn.closest('.rounded-xl'), body=card && card.querySelector('.inv-coll'); if(!body) return; const open=body.style.display==='none'; body.style.display=open?'':'none'; btn.textContent=open?'▲ إخفاء':'▼ عرض'; setTimeout(()=>{ try{ pinFit(false); }catch(e){} },30); }
 /* v1470: لو انت سحبت لفوق تقرا القديم، تظبيط الطول ما يرجعكش لأول بون — بيفضل مكانك؛ فتح التاب بيرجّعه لآخر سطر */
 function pinStick(w,reset){ if(reset || w.__stick!==false || !w.__stickOn) chrStick(w); else if(w.__st!=null){ w.__key=w.scrollHeight+'x'+w.clientHeight; w.scrollTop=w.__st; } }
 function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.querySelector('main .tab-content.active'); if(!m||!t) return;
+    /* v1471: وانت ماسك السجل بتسحب (أو لسه سايبه) ما نلمسش طوله — كان بيرجّع لأول بون */
+    if(!reset && [...document.querySelectorAll('[data-pin]')].some(w=>w.offsetParent && (w.__touch || (w.__user && Date.now()-w.__user<2000)))){ clearTimeout(window.__pinLater); window.__pinLater=setTimeout(()=>pinFit(false),2100); return; }
     const sub=t.querySelector(':scope > .subpage.active')||t;
     if(m.dataset.pinLock){ m.style.overflowY='auto'; delete m.dataset.pinLock; } document.querySelectorAll('[data-pin]').forEach(w=>{ w.__st=w.scrollTop; w.style.removeProperty('max-height'); w.style.removeProperty('height'); w.style.removeProperty('overflow-y'); delete w.dataset.pin; });
     const tid=(t.id||'').replace('tab-','');
@@ -17250,7 +17265,9 @@ function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.
     const a=document.activeElement, typing=a && m.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName);
     if(m.scrollHeight<=m.clientHeight+1){ if(!typing){ m.scrollTop=0; m.style.overflowY='hidden'; m.dataset.pinLock='1'; } } else if(!typing && reset) m.scrollTop=0;
 }catch(e){ console.warn('pinFit',e); } }
-{ const _cb=chrBottom; chrBottom=function(tb){ _cb(tb); setTimeout(pinFit,60); }; window.addEventListener('resize',()=>setTimeout(pinFit,150));
+{ const _cb=chrBottom; chrBottom=function(tb,force){ _cb(tb,force); setTimeout(pinFit,60); };
+  /* v1471 محمد «بيخطرف»: شريط عنوان كروم بيظهر ويختفي وانت بتسحب = resize صغير — ما نعيدش ترتيب الصفحة عليه */
+  { let lw=innerWidth, lh=innerHeight; window.addEventListener('resize',()=>{ if(innerWidth===lw && Math.abs(innerHeight-lh)<150) return; lw=innerWidth; lh=innerHeight; setTimeout(pinFit,150); }); }
   { let pt=0; const kick=()=>{ clearTimeout(pt); pt=setTimeout(()=>pinFit(false),90); }; ['click','change','input'].forEach(ev=>document.addEventListener(ev,e=>{ if(e.target && e.target.closest && e.target.closest('main') && !e.target.closest('[data-pin]')) kick(); },true)); }
   const _ra=renderAll; renderAll=function(){ const r=_ra.apply(this,arguments); setTimeout(pinFit,200); return r; }; }
 </script>
