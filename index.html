@@ -6196,6 +6196,8 @@ function emadPerson(){ return (db.names||[]).find(x=>x.name===COM_PERSON && Numb
 function emadCommIn(from, to){ const n=emadPerson(); if(!n) return 0; let v=0; (db.dailyLog||[]).forEach(r=>{ const d=r.date||''; if(!d || (from && d<from) || (to && d>to)) return; v+=bonNetSin(r); }); return Math.round(Number(n.perMeter)*v*100)/100; }
 function emadPaidAfter(to){ const n=emadPerson(); if(!n) return 0; const od=n.openDate||''; return (db.expensesData||[]).filter(x=>x && x.name===n.name && (x.category===ADV_CAT || x.category===COM_CAT) && !x.prevMonth && (!od || (x.date||'')>od) && (!to || (x.date||'')<=to)).reduce((a,x)=>a+(Number(x.paid)||0),0); }
 function nameOpenTotal(x){ if(x && x.name===COM_PERSON && Number(x.perMeter)>0 && x.openDate) return Math.round(Number(x.perMeter)*emadOldSin(x)*100)/100; return Number(x&&x.openTotal)||0; }
+/* محمد 2026-12-19: «افصل العمولة بتاعت عماد عن المبيعات بتاعته» — العمولة 4 ج × صافي متر السن بس؛ المسحوب منها = الصرف له من العمولة (سلف موظفين / بدل الإدارة) بعد openDate بس — زي المركز المالي (emadPaidAfter). التحصيلات والإيرادات باسمه ملهاش دعوة */
+function emcIsPay(x,n){ return !!x && x.name===n.name && !x.prevMonth && (x.category===ADV_CAT || x.category===COM_CAT) && (!n.openDate || (x.date||'')>n.openDate); }
 function emcData(){
     const n=(db.names||[]).find(x=>x.name===COM_PERSON) || payrollPeople().find(isCommPerson); if(!n) return null;
     const rows=[]; let owed=0, took=0;
@@ -6210,10 +6212,10 @@ function emcData(){
     /* محمد 2026-11-24: الكراسة القديمة شاملة لحد openDate (11/11) → العمولة الجديدة تبدأ من اليوم اللي بعده عشان أسبوع 5–11/11 ما يتحسبش مرتين (الكشف بس) */
     let from=MGMT_FEE_FROM; if((oT||oP) && n.openDate && n.openDate>=from){ const d=new Date(n.openDate+'T12:00:00'); d.setDate(d.getDate()+1); from=d.toISOString().slice(0,10); }
     const rate=Number(n.perMeter)||MGMT_FEE_RATE;
-    for(let m=st; m<=cur; m=nextMonth(m)){ const sin=(db.dailyLog||[]).filter(r=>(r.date||'').startsWith(m) && (r.date||'')>=from).reduce((a,r)=>a+bonNetSin(r),0), o=Math.round(rate*sin*100)/100, pm=payMonth(n,m), t=(pm.adv||0)+(pm.paid||0)+(pm.ded||0);
+    for(let m=st; m<=cur; m=nextMonth(m)){ const sin=(db.dailyLog||[]).filter(r=>(r.date||'').startsWith(m) && (r.date||'')>=from).reduce((a,r)=>a+bonNetSin(r),0), o=Math.round(rate*sin*100)/100, pm={ded:0}, t=(db.expensesData||[]).filter(x=>emcIsPay(x,n) && (x.date||'').startsWith(m)).reduce((a,x)=>a+(Number(x.paid)||0),0);
         if(!o && !t && m!==cur) continue; owed+=o; took+=t;
         rows.push({label:'شهر '+m.slice(5)+'/'+m.slice(0,4)+(m===from.slice(0,7)?` (من ${dmy(from)})`:''), m, sin, owed:o, took:t, ded:pm.ded||0, bal:owed-took}); }
-    const wd=(db.expensesData||[]).filter(x=>x && x.name===n.name && !x.prevMonth && Number(x.paid) && rows.some(r=>r.m && (x.category===SAL_CAT ? x.salaryMonth===r.m : (x.date||'').startsWith(r.m))))
+    const wd=(db.expensesData||[]).filter(x=>emcIsPay(x,n) && Number(x.paid) && rows.some(r=>r.m && (x.date||'').startsWith(r.m)))
         .sort((a,b)=>(a.date||'').localeCompare(b.date||'') || String(a._at||'').localeCompare(String(b._at||'')));
     let loan=null; try{ const op=Number((db.sariSettings||{}).loanOpening)||0; const L=(db.ownerLoans||[]).filter(l=>loanLender(l)===COM_PERSON); const back=L.filter(l=>l.type!=='in').reduce((a,l)=>a+(Number(l.amount)||0),0), more=L.filter(l=>l.type==='in').reduce((a,l)=>a+(Number(l.amount)||0),0); if(op||back||more) loan={op:op+more, back, rest:op+more-back}; }catch(e){}
     return {n, rows, owed, took, bal:owed-took, wd, loan};
