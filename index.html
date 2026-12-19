@@ -17210,7 +17210,9 @@ function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.
     /* صندوق السجل: سجل من سجلات الشات، وإلا آخر جدول كبير تحت الفورم (زي «السيارات المكودة» في دليل الأكواد) */
     const ws=[...sub.querySelectorAll('.overflow-x-auto, .overflow-auto, #exp-sap-day')].filter(w=>w.offsetParent && w.querySelector('table') && !(w.parentElement && w.parentElement.closest('.overflow-x-auto, .overflow-auto')));
     const big=ws.filter(w=>w.querySelectorAll('tr').length>=4).sort((a,b)=>a.getBoundingClientRect().bottom-b.getBoundingClientRect().bottom);
-    const w=(tid==='treasury') ? ws.find(x=>x.querySelector('#tbody-treasury')) : ws.find(x=>CHATREG.some(id=>x.querySelector('#'+id))) || (sub.id==='sub-expenses-form' && document.getElementById('exp-sap-day')) || (tid==='treasury' ? null : big[big.length-1]) || null;
+    /* دليل الأكواد: لما قايمة (العملاء/الموردين/…) تتفتح هي اللي بتتمرر، وجزء السيارات بيستخبى لحد ما القايمة تتقفل */
+    let mdBox=null; if(tid==='masterdata'){ const ml=document.querySelector('#master-lists .overflow-x-auto > table'), vm=document.getElementById('vehicles-master'); if(ml && ml.offsetParent){ mdBox=ml.parentElement; mdBox.classList.add('md-pin'); if(vm) vm.style.display='none'; } else if(vm) vm.style.display=''; }
+    const w=mdBox ? mdBox : (tid==='treasury') ? ws.find(x=>x.querySelector('#tbody-treasury')) : ws.find(x=>CHATREG.some(id=>x.querySelector('#'+id))) || (sub.id==='sub-expenses-form' && document.getElementById('exp-sap-day')) || (tid==='treasury' ? null : big[big.length-1]) || null;
     if(!w || !w.offsetParent){ const a=document.activeElement; if(m.scrollHeight<=m.clientHeight+1 && !(a && m.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))){ m.scrollTop=0; m.style.overflowY='hidden'; m.dataset.pinLock='1'; } return; }
     const z=Number(getComputedStyle(t).zoom)||Number(t.style.zoom)||1;
     if(m.scrollHeight<=m.clientHeight+1){ const a=document.activeElement; if(!(a && m.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))){ m.scrollTop=0; m.style.overflowY='hidden'; m.dataset.pinLock='1'; } chrStick(w); return; }
@@ -17226,5 +17228,15 @@ function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.
   { let pt=0; const kick=()=>{ clearTimeout(pt); pt=setTimeout(()=>pinFit(false),90); }; ['click','change','input'].forEach(ev=>document.addEventListener(ev,e=>{ if(e.target && e.target.closest && e.target.closest('main') && !e.target.closest('[data-pin]')) kick(); },true)); }
   const _ra=renderAll; renderAll=function(){ const r=_ra.apply(this,arguments); setTimeout(pinFit,200); return r; }; }
 </script>
+<style>
+/* v1464 محمد «هندمها»: قايمة دليل الأكواد مترتبة — رأس ثابت، صفوف متبادلة، الأرقام والزراير في النص */
+#master-lists .md-pin table{border-collapse:separate;border-spacing:0}
+#master-lists .md-pin thead th{position:sticky;top:-1px;box-shadow:0 -4px 0 #e2e8f0;z-index:2;background:#e2e8f0 !important;color:#1e293b !important;font-weight:800;border-bottom:2px solid #94a3b8}
+#master-lists .md-pin tbody tr:nth-child(even){background:#f8fafc}
+#master-lists .md-pin tbody td{vertical-align:middle;border-bottom:1px solid #e2e8f0}
+#master-lists .md-pin tbody td:first-child,#master-lists .md-pin thead th:first-child{text-align:center;font-weight:800;color:#334155}
+#master-lists .md-pin tbody td:last-child{white-space:nowrap;text-align:center}
+#master-lists .md-pin tbody td:nth-last-child(2),#master-lists .md-pin thead th:nth-last-child(2){text-align:center}
+</style>
 </body>
 </html>
