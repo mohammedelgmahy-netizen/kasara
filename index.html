@@ -606,7 +606,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1386</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1387</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -17106,7 +17106,6 @@ function ohdaRenderSaved(){ /* v1451 محمد: «عاوزه شبه المستخ�
     const fs=document.getElementById('ohda-sv-filter'), fv=fs?fs.value:''; if(fs){ const N=[...new Set(L.map(x=>x.name))]; fs.innerHTML='<option value="">كل المستلمين</option>'+N.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join(''); fs.value=N.includes(fv)?fv:''; }
     const qv=String(document.getElementById('ohda-sv-search')?.value||'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
     L=L.filter(x=>(!fs||!fs.value||x.name===fs.value) && (!qv || (x.name+' '+dmy(x.date)+' '+String(dmy(x.date)).replace(/\b0(\d)/g,'$1')).includes(qv.replace(/\b0(\d)/g,'$1'))));
-    const cut=!qv&&!(fs&&fs.value)&&L.length>10; if(cut) L=L.slice(0,10);
     const td='padding:9px 10px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:18px', th='background:#1f4b73;color:#fff;padding:9px;font-size:18px';
     box.innerHTML=`<table style="width:100%;border-collapse:collapse"><tr><th style="${th}">تاريخ التسوية</th><th style="${th}">المستلم</th><th style="${th}">رصيد سابق</th><th style="${th}">العهدة المصروفة</th><th style="${th}">المصروفات</th><th style="${th}">رصيد العهدة المتبقي</th></tr>${L.length?L.map(g=>`<tr style="cursor:pointer" onmouseover="this.style.background='#eef2ff'" onmouseout="this.style.background=''" data-n="${esc(g.name)}" onclick="ohdaViewSaved(this.dataset.n,${g.no})"><td style="${td}">${dmy(g.date)}</td><td style="${td}">${esc(g.name)}</td><td style="${td}">${nfmt(g.prev)}</td><td style="${td}">${nfmt(g.amt)}</td><td style="${td};color:#be123c">${nfmt(g.spent)}</td><td style="${td};color:${g.rem<0?'#be123c':'#047857'}">${nfmt(g.rem)}</td></tr>`).join(''):`<tr><td colspan="6" style="${td};text-align:center;color:#94a3b8">مفيش تسويات</td></tr>`}</table>`;
 }
