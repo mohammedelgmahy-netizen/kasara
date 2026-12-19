@@ -6517,7 +6517,7 @@ function treasuryEvents(){
                 /* v1446 محمد 2026-12-18: «بنود التصفية تظهر في يومية الخزنة» — البند مصروف، وقصاده «تصفية عهدة» وارد بنفس القيمة (الفلوس خرجت يوم التسليم) */
                 if(linkedCustody && linkedCustody.type==='ohda'){ const acc=linkedCustody.account||account, v=Number(x.paid)||0;
                     events.push({at:x._at, ref:['exp',x.id], date:x.date, desc:`${x.desc||x.notes||catLabel(x.category)} — من عهدة ${linkedCustody.name}`, project:x.project, account:acc, inflow:0, outflow:v, doc:docRef('م',x.id)});
-                    events.push({at:x._at, date:x.date, desc:`تسوية عهدة ${linkedCustody.name}`, project:x.project, account:acc, inflow:v, outflow:0, grp:'ohda:'+linkedCustody.name});
+                    /* v1454 محمد 2026-12-19: «اللي بسجله مصروف هو اللي بيتسجل في الخزنة وصفحة اليوم، وهو اللي بيأثر على الخزنة» — ولا سطر عهدة ولا تسوية */
                     return; }
                 if(linkedCustody && linkedCustody.type!=='direct') return;
             }
@@ -6538,6 +6538,7 @@ function treasuryEvents(){
     // ولو اتسوّت: المرتجع بيرجع الخزينة
     (db.custodies||[]).forEach(c=>{
         if(c.type==='direct') return; // القيود المباشرة القديمة مسجلة في expensesData عادي
+        if(c.type==='ohda') return; // v1454: صرف العهدة مش بيأثر على الخزنة — بنود التسوية بس
         events.push({at:c._at, date:c.date, desc:c.type==='ohda'?(c.rest?`باقي عهدة لـ ${c.name}`:`عهدة لـ ${c.name}${c.purpose?' — '+c.purpose:''}`):`عهدة مؤقتة: ${c.name}`, project:c.project||'-', account:c.account||defaultAccount, inflow:0, outflow:c.amount});
         if(c.status==='settled' && (c.returnedAmount||0) > 0){
             events.push({at:c._at, date:c.date, desc:`مرتجع عهدة: ${c.name}`, project:c.project||'-', account:c.account||defaultAccount, inflow:c.returnedAmount, outflow:0});
@@ -7853,7 +7854,7 @@ function balanceSheetData(D){
     /* سلف الموظفين: فلوس طلعت من الخزنة ولسه هتتخصم من المرتب — أصل لينا عند الموظفين، عشان الميزان يتزن ومن غير ما تدخل الربح (محمد 2026-11-13) */
     { const _en=(emadPerson()||{}).name; const empAdv=(db.expensesData||[]).filter(x=>x.category===ADV_CAT && le(x.date) && !(_en && x.name===_en)).reduce((a,x)=>a+(Number(x.paid)||0),0); if(Math.round(empAdv)) A.push({g:'مستحقات أخرى', name:'سلف موظفين', v:empAdv}); }
     /* v1445 العهد: الفلوس اللي طلعت من الخزنة عهدة ولسه ما اتصرفتش = أصل لينا عندهم (ولو صرف أكتر = علينا ليه) */
-    try{ const O=(db.custodies||[]).filter(c=>c && c.type==='ohda' && le(c.date)); if(O.length){ const ids=new Set(O.map(c=>c.id)); const v=O.reduce((a,c)=>a+(Number(c.amount)||0),0)-(db.expensesData||[]).filter(x=>ids.has(x.custodyId) && le(x.date)).reduce((a,x)=>a+(Number(x.paid)||0),0);
+    if(false) try{ const O=(db.custodies||[]).filter(c=>c && c.type==='ohda' && le(c.date)); /* v1454: العهدة مش بتطلع من الخزنة، فمفيش «عهد عند الموظفين» */ if(O.length){ const ids=new Set(O.map(c=>c.id)); const v=O.reduce((a,c)=>a+(Number(c.amount)||0),0)-(db.expensesData||[]).filter(x=>ids.has(x.custodyId) && le(x.date)).reduce((a,x)=>a+(Number(x.paid)||0),0);
         if(Math.round(v)>0) A.push({g:'مستحقات أخرى', name:'عهد عند الموظفين', v}); else if(Math.round(v)<0) L.push({name:'مستحق للموظفين (صرفوا أكتر من العهدة)', v:-v}); } }catch(e){}
     // الأصول الثابتة
     /* الأصول الثابتة من دليل الأكواد: كل أصل بقيمته بعد الإهلاك، وتكلفته بتتقابل بـ«رأس مال (الأصول الثابتة)» (محمد 2026-11-16) */
@@ -8069,7 +8070,7 @@ function jrData(){
             const cr = x.tipDeposit ? 'إيراد إكرامية الكسارة' : (x.saleId||clients.has(nm)) ? 'العملاء / '+nm : 'إيرادات'+(nm?' / '+nm:'');
             add(x.date, x.tipDeposit?'إيراد':'تحصيل', x.desc||x.notes||('تحصيل من '+nm), acc, cr, x.paid); return; }
         if(x.commission==='accrual') return;
-        if(x.custodyId){ const c=(db.custodies||[]).find(c=>c.id===x.custodyId); if(c && c.type==='ohda'){ add(x.date,'مصروف عهدة', x.desc||x.notes||'', catLabel(x.category)+((x.name||'').trim()?' / '+x.name.trim():''), 'عهد / '+c.name, x.paid); return; } if(c && c.type!=='direct') return; } /* v1445: مصروف العهدة من حساب العهدة مش من الخزنة */
+        if(x.custodyId){ const c=(db.custodies||[]).find(c=>c.id===x.custodyId); if(c && c.type==='ohda'){ add(x.date,'مصروف عهدة', x.desc||x.notes||'', catLabel(x.category)+((x.name||'').trim()?' / '+x.name.trim():''), (c.account||defAcc), x.paid); return; } if(c && c.type!=='direct') return; } /* v1445: مصروف العهدة من حساب العهدة مش من الخزنة */
         add(x.date,'مصروف', x.desc||x.notes||x.activity||'', catLabel(x.category)+((x.name||'').trim()?' / '+x.name.trim():''), acc, x.paid); });
     (db.dailyLog||[]).forEach(r=>{ const v=Number(bonValue(r))||0; if(!v) return; const cash=cashBonUnposted(r)&&!r.noCashIn;
         const q=DL_SIZES.reduce((a,z)=>a+(Number((r.q||{})[z.key])||0),0);
@@ -8080,7 +8081,7 @@ function jrData(){
         add(l.date,'سلفة',(isIn?'سلفة من ':'رد سلفة لـ ')+who+(l.notes?' — '+l.notes:''), isIn?acc:'سلف / '+who, isIn?'سلف / '+who:acc, l.amount); });
     (db.incomes||[]).filter(x=>!plIncNoCash(x)).forEach(x=>add(x.date,'إيراد',(x.type||'إيراد')+(x.notes?' — '+x.notes:''), x.account||defAcc, 'إيرادات أخرى / '+(x.type||''), x.amount));
     (db.cashTransfers||[]).forEach(t=>add(t.date,'تحويل','تحويل بين الخزن'+(t.notes?' — '+t.notes:''), t.to, t.from, t.amount));
-    (db.custodies||[]).forEach(c=>{ if(c.type==='direct') return; const acc=c.account||defAcc; add(c.date,'عهدة','عهدة مؤقتة: '+c.name,'عهد / '+c.name,acc,c.amount);
+    (db.custodies||[]).forEach(c=>{ if(c.type==='direct'||c.type==='ohda') return; const acc=c.account||defAcc; add(c.date,'عهدة','عهدة مؤقتة: '+c.name,'عهد / '+c.name,acc,c.amount);
         if(c.status==='settled' && (c.returnedAmount||0)>0) add(c.date,'عهدة','مرتجع عهدة: '+c.name,acc,'عهد / '+c.name,c.returnedAmount); });
     (db.equipmentRepayments||[]).forEach(r=>{ if(r.deduct) return; add(r.date,'تحصيل','سداد '+(r.name||''), r.account||defAcc, 'مديونية معدات / '+(r.name||'-'), r.amount); });
     J.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
