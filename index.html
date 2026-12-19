@@ -17181,7 +17181,17 @@ function chrApply(tb){ const T=tb.closest('table'); if(!T) return; const hr=T.tH
     chrBottom(tb);
 }
 /* بينزل صندوق السجل بس (scrollTop) — مفيش scrollIntoView ولا تحريك للصفحة */
-function chrBottom(tb){ const w=tb.closest('.overflow-x-auto, .overflow-auto, .overflow-y-auto'); if(w) requestAnimationFrame(()=>{ w.scrollTop=w.scrollHeight; }); }
+function chrBottom(tb){ const w=tb.closest('.overflow-x-auto, .overflow-auto, .overflow-y-auto'); if(w) chrStick(w); }
+/* زي الشات: الصندوق بيفضل لازق في آخره لحد ما انت تسحبه — لو الجدول كبر بعد الفتح (خط/بيانات/سطر الإجمالي) بيرجع ينزل لآخره تاني */
+function chrStick(w){ w.__stick=true;
+    if(!w.__stickOn){ w.__stickOn=1;
+        ['touchstart','touchmove','wheel','pointerdown','keydown'].forEach(ev=>w.addEventListener(ev,()=>{ w.__user=Date.now(); },{passive:true}));
+        w.addEventListener('scroll',()=>{ if(!w.__user || Date.now()-w.__user>2500) return; /* بس لما انت اللي تسحب */ w.__stick = (w.scrollHeight-w.scrollTop-w.clientHeight) < 6; },{passive:true});
+        const g2=()=>{ if(w.__stick) w.scrollTop=w.scrollHeight; };
+        try{ const ro=new ResizeObserver(g2); ro.observe(w); if(w.firstElementChild) ro.observe(w.firstElementChild); w.__ro=ro; }catch(e){}
+        w.__g2=g2; }
+    else if(w.__ro && w.firstElementChild){ try{ w.__ro.observe(w.firstElementChild); }catch(e){} }
+    requestAnimationFrame(()=>w.__g2()); [150,500,1200].forEach(t=>setTimeout(()=>w.__g2(),t)); }
 function chrWatch(){ CHATREG.forEach(id=>{ const b=document.getElementById(id); if(!b || b.__chrObs) return;
     let busy=false; const ob=new MutationObserver(()=>{ if(busy) return; busy=true; ob.disconnect(); try{ chrApply(b); }catch(e){ console.warn('chatreg',id,e); } ob.observe(b,{childList:true}); busy=false; });
     b.__chrObs=ob; ob.observe(b,{childList:true}); if(b.rows && b.rows.length){ try{ chrApply(b); }catch(e){} } }); }
@@ -17203,11 +17213,11 @@ function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.
     const w=(tid==='treasury') ? ws.find(x=>x.querySelector('#tbody-treasury')) : ws.find(x=>CHATREG.some(id=>x.querySelector('#'+id))) || (sub.id==='sub-expenses-form' && document.getElementById('exp-sap-day')) || (tid==='treasury' ? null : big[big.length-1]) || null;
     if(!w || !w.offsetParent){ const a=document.activeElement; if(m.scrollHeight<=m.clientHeight+1 && !(a && m.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))){ m.scrollTop=0; m.style.overflowY='hidden'; m.dataset.pinLock='1'; } return; }
     const z=Number(getComputedStyle(t).zoom)||Number(t.style.zoom)||1;
-    if(m.scrollHeight<=m.clientHeight+1){ const a=document.activeElement; if(!(a && m.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))){ m.scrollTop=0; m.style.overflowY='hidden'; m.dataset.pinLock='1'; } w.scrollTop=w.scrollHeight; return; }
+    if(m.scrollHeight<=m.clientHeight+1){ const a=document.activeElement; if(!(a && m.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))){ m.scrollTop=0; m.style.overflowY='hidden'; m.dataset.pinLock='1'; } chrStick(w); return; }
     const excess=m.scrollHeight-m.clientHeight, h=w.getBoundingClientRect().height;
     const nh=Math.max(220, Math.floor((h-excess-6)/z));
     w.dataset.pin='1'; w.style.setProperty('max-height',nh+'px','important'); w.style.setProperty('overflow-y','auto','important'); w.style.overscrollBehavior='contain';
-    w.scrollTop=w.scrollHeight;
+    chrStick(w);
     /* وانت بتكتب (الكيبورد مفتوح) ما نشدّش الصفحة لفوق عشان الخانة اللي بتكتب فيها تفضل ظاهرة */
     const a=document.activeElement, typing=a && m.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName);
     if(m.scrollHeight<=m.clientHeight+1){ if(!typing){ m.scrollTop=0; m.style.overflowY='hidden'; m.dataset.pinLock='1'; } } else if(!typing && reset) m.scrollTop=0;
