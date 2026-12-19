@@ -606,7 +606,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1471</span><span class="text-emerald-400 font-bold">الإصدار 1471</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1472</span><span class="text-emerald-400 font-bold">الإصدار 1472</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -1062,7 +1062,8 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <button type="button" id="subnav-payroll-abs" class="subnav-btn" onclick="switchSub('payroll','abs'); absRender()">🗓️ الغياب</button>
                 <button type="button" id="subnav-payroll-log" class="subnav-btn" onclick="switchSub('payroll','log')">💰 كشف الرواتب</button>
                 <button type="button" id="subnav-payroll-wd" class="subnav-btn" onclick="switchSub('payroll','wd'); wdRender()">📋 مسحوبات موظف</button>
-                <button type="button" id="subnav-payroll-pm" class="subnav-btn" onclick="switchSub('payroll','pm'); pmRender()">📅 مرتبات كل شهر</button><!-- محمد 2026-12-04: «صفحة بمرتبات كل شهر لوحده والمسحوب والمرحل» — عرض بس -->
+                <button type="button" id="subnav-payroll-pm" class="subnav-btn" onclick="switchSub('payroll','pm'); pmRender()">📅 مرتبات كل شهر</button>
+                <button type="button" id="subnav-payroll-es" class="subnav-btn" onclick="switchSub('payroll','es'); esRender()">📒 كشف حساب موظف</button><!-- v1472 محمد 2026-12-19: «عاوز كشف حساب موظف» + «تصفية حتي تاريخ اليوم» — عرض بس --><!-- محمد 2026-12-04: «صفحة بمرتبات كل شهر لوحده والمسحوب والمرحل» — عرض بس -->
                 <button type="button" id="subnav-payroll-emc" class="subnav-btn" style="background:#fffbeb;color:#92400e;border:1px solid #fcd34d" onclick="switchTab('commission')">💼 عمولة عماد ناجي</button><!-- محمد 2026-11-24: زرار فوق في الرواتب بيفتح كشف العمولة؛ عماد نفسه مش ظاهر كموظف -->
             </div>
             <div id="sub-payroll-form" class="subpage active">
@@ -1176,6 +1177,22 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             </div>
             <div id="pm-saved-list"></div>
             </div><!-- /sub-payroll-pm -->
+            <div id="sub-payroll-es" class="subpage"><!-- v1472 محمد 2026-12-19: كشف حساب موظف شهر بشهر + السحوبات بالتاريخ + تصفية لحد تاريخ — عرض بس، نفس حساب «مرتبات كل شهر» -->
+            <div id="es-card" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" style="font-size:1.2rem">
+                <div class="p-4 border-b flex flex-wrap justify-between items-center gap-2" style="background:#e6eff7;border-color:#c9dbeb">
+                    <h3 id="es-title" class="font-bold text-slate-900" style="font-size:1.5rem">📒 كشف حساب موظف</h3>
+                    <div class="flex gap-2 items-center pl-no-print-hide">
+                        <button type="button" onclick="esRender();shareCard('es-card','كشف حساب '+(document.getElementById('es-name').value||''))" class="wa-auto bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold" style="font-size:1rem"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
+                        <button onclick="printSection('es-card')" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg font-bold" style="font-size:1rem">🖨️ طباعة</button>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-4 items-center p-4">
+                    <label class="font-extrabold text-slate-700">الموظف: <select id="es-name" onchange="esRender()" class="bg-white border border-slate-300 rounded-lg px-3 py-1 font-bold" style="font-size:1.15rem;min-width:200px"></select></label>
+                    <label class="font-extrabold text-slate-700">تصفية لحد: <input id="es-to" type="date" onchange="esRender()" class="bg-white border border-slate-300 rounded-lg px-2 py-1 font-bold" style="font-size:1.1rem"></label>
+                </div>
+                <div id="es-body"></div>
+            </div>
+            </div><!-- /sub-payroll-es -->
         </div>
 
         <!-- EXPENSES -->
@@ -4739,6 +4756,69 @@ function pmRender(){
     try{ pmSavedList(); }catch(e){ console.warn(e); }
     tb.innerHTML = rows.length ? rows.join('') + `<tr style="background:#f1f5f9;border-top:2px solid #1e293b" class="font-extrabold"><td class="p-3">الإجمالي</td><td class="p-3">${nfmt(T.cr)}</td><td class="p-3">${nfmt(T.sal)}</td><td class="p-3">${nfmt(T.ded)}</td><td class="p-3">${nfmt(T.due)}</td><td class="p-3">${nfmt(T.took)}</td><td class="p-3" style="background:#fff7ed">${nfmt(T.net)}</td></tr>`
         : '<tr><td colspan="7" class="p-4 text-center text-slate-400">لا توجد مرتبات في هذا الشهر</td></tr>';
+}
+
+/* v1472 محمد 2026-12-19 «بالنسبة للمرتبات عاوز كشف حساب موظف» + «وتصفية حتي تاريخ اليوم» (وافق على الشكل المبدئي «ارفع»):
+   موظف واحد: شهر بشهر (نفس payMonth/payCarry بتاعة «مرتبات كل شهر») + كل سحوباته بالتاريخ واتحسبت على أنهي شهر (نفس توزيع payAlloc: الأقدم الأول)
+   + تصفية لحد تاريخ: الشهور اللي فاتت كاملة + الشهر ده بالأيام (المرتب ÷ 30 × الأيام) − الغياب − كل اللي سحبه. عرض بس — ما بيكتبش أي حاجة في البيانات */
+function esParts(n){ /* نفس payAlloc بس بيرجع كل حركة اتوزعت إزاي */
+    const E=db.expensesData||[], att=db.attendance||{}, st=payStartMonth(n), out=new Map(); if(!st) return out;
+    const recs=E.filter(x=>x && x.name===n.name && !x.prevMonth && isAdvRec(x) && x.date).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+    const base={}, al={};
+    const baseOf=m=>{ if(base[m]!==undefined) return base[m]; let a=0,h=0; Object.keys(att).forEach(d=>{ if(d.startsWith(m)){ const v=(att[d]||{})[n.name]; if(v==='a') a++; else if(v==='h') h++; } });
+        const sal=salaryOf(n,m), ded=Math.round((a+h/2)*(sal/30)), paid=E.filter(x=>x && x.name===n.name && x.category===SAL_CAT && x.salaryMonth===m).reduce((s,x)=>s+(Number(x.paid)||0),0);
+        return base[m]=sal-ded-paid; };
+    recs.forEach(r=>{ const X=r.date.slice(0,7); let amt=Number(r.paid)||0; const parts=[];
+        for(let k=st; k<X && amt>0; k=nextMonth(k)){ const rem=baseOf(k)-(al[k]||0); if(rem>0){ const t=Math.min(rem,amt); al[k]=(al[k]||0)+t; amt-=t; parts.push([k,t]); } }
+        if(amt){ al[X]=(al[X]||0)+amt; parts.push([X,amt]); } out.set(r,parts); });
+    return out;
+}
+function esRender(){
+    const sel=document.getElementById('es-name'), body=document.getElementById('es-body'), toEl=document.getElementById('es-to'); if(!sel||!body) return;
+    const ppl=payrollPeople().filter(n=>!isCommPerson(n) && !pmIsMech(n.name) && !(mechPerson() && n.name===mechPerson().name) && !isMechPayee(n.name));
+    const cur=sel.value; sel.innerHTML=ppl.map(n=>`<option value="${esc(n.name)}">${esc(n.name)}</option>`).join('');
+    if(cur && ppl.some(n=>n.name===cur)) sel.value=cur;
+    if(!toEl.value) toEl.value=todayISO();
+    const D=toEl.value, Dm=D.slice(0,7), n=ppl.find(x=>x.name===sel.value);
+    if(!n){ body.innerHTML='<div class="p-4 text-center text-slate-400">—</div>'; return; }
+    document.getElementById('es-title').textContent='📒 كشف حساب موظف — '+n.name;
+    const st=payStartMonth(n)||Dm, sal0=Number(n.salary)||0;
+    const DS='<span class="text-slate-400">—</span>', f=v=>v?nfmt(v):DS, lh=v=>v?`<span class="${v<0?'text-rose-700':'text-emerald-700'}">${nfmt(Math.abs(v))} ${v<0?'عليه':'ليه'}</span>`:DS;
+    const TH='padding:10px 8px;background:#1e293b;color:#fff;font-weight:800;white-space:nowrap;border:1px solid #1e293b', TD='padding:10px 8px;border:1px solid #e2e8f0;font-weight:800;text-align:center', TDL=TD+';text-align:right';
+    const H2=t=>`<div style="font-size:1.35rem;font-weight:800;color:#1f4b73;border-right:6px solid #f59e0b;padding-right:10px;margin:18px 16px 10px">${t}</div>`;
+    let h=`<div class="px-4 font-bold text-slate-700" style="display:flex;flex-wrap:wrap;gap:24px">${n.code?`<span>الكود: <b class="text-slate-900">${esc(n.code)}</b></span>`:''}<span>المرتب الشهري: <b class="text-slate-900">${nfmt(sal0)}</b></span><span>يومية: <b class="text-slate-900">${nfmt(Math.round(sal0/30))}</b></span><span>من أول: <b class="text-slate-900">${pmMonthName(st)}</b></span></div>`;
+    /* شهر بشهر */
+    const ms=[]; for(let x=st; x<=Dm; x=nextMonth(x)) ms.push(x);
+    const T={sal:0,ded:0,took:0}; let lastNet=0;
+    const mrows=ms.map(m=>{ const {ded,adv,paid}=payMonth(n,m), cr=payCarry(n,m), sal=salaryOf(n,m), due=cr+sal-ded, took=adv+paid, net=due-took; T.sal+=sal; T.ded+=ded; T.took+=took; lastNet=net;
+        return `<tr><td style="${TD}">${pmMonthName(m)}</td><td style="${TD}">${lh(cr)}</td><td style="${TD}">${f(sal)}</td><td style="${TD}" class="text-rose-700">${f(ded)}</td><td style="${TD}">${f(due)}</td><td style="${TD}" class="text-rose-700">${f(took)}</td><td style="${TD}">${lh(net)}</td></tr>`; });
+    h+=H2('شهر بشهر')+`<div class="overflow-x-auto px-4"><table class="w-full" style="border-collapse:collapse;min-width:760px"><thead><tr><th style="${TH}">الشهر</th><th style="${TH}">مرحّل من اللي فات</th><th style="${TH}">مرتب الشهر</th><th style="${TH}">خصم الغياب</th><th style="${TH}">المستحق</th><th style="${TH}">المسحوب</th><th style="${TH}">مرحّل للشهر الجاي</th></tr></thead><tbody>${mrows.join('')}
+        <tr style="background:#f1f5f9;border-top:2px solid #1e293b"><td style="${TD}">الإجمالي</td><td style="${TD}"></td><td style="${TD}">${f(T.sal)}</td><td style="${TD}" class="text-rose-700">${f(T.ded)}</td><td style="${TD}"></td><td style="${TD}" class="text-rose-700">${f(T.took)}</td><td style="${TD}">${lh(lastNet)}</td></tr></tbody></table></div>`;
+    /* السحوبات بالتاريخ */
+    const P=esParts(n), L=wdRows(n,'',D), left={}; let tot=0;
+    const dueOf=m=>{ if(left[m]===undefined){ const {ded}=payMonth(n,m); left[m]=payCarry(n,m)+salaryOf(n,m)-ded; } return left[m]; };
+    const wrows=L.map(x=>{ const amt=Number(x.paid)||0; tot+=amt;
+        const parts=x.category===SAL_CAT ? [[x.salaryMonth||(x.date||'').slice(0,7), amt]] : (P.get(x)||[[(x.date||'').slice(0,7),amt]]);
+        let bal=0; parts.forEach(([m,t])=>{ dueOf(m); left[m]-=t; bal=left[m]; });
+        const on=parts.map(([m,t])=>pmMonthName(m).replace(/ \d+$/,'')+(parts.length>1?' '+nfmt(t):'')).join('<br>');
+        return `<tr><td style="${TD};white-space:nowrap">${dmy(x.date)}</td><td style="${TDL}">${esc(x.notes||x.desc||'')}</td><td style="${TD}">${esc(x.account||'')}</td><td style="${TD}" class="text-rose-700">${nfmt(amt)}</td><td style="${TD}">${on}</td><td style="${TD}">${lh(bal)}</td></tr>`; });
+    h+=H2('السحوبات بالتاريخ')+`<div class="overflow-x-auto px-4"><table class="w-full" style="border-collapse:collapse;min-width:760px"><thead><tr><th style="${TH}">التاريخ</th><th style="${TH}">البيان</th><th style="${TH}">الخزنة</th><th style="${TH}">المبلغ</th><th style="${TH}">اتحسب على</th><th style="${TH}">رصيده بعدها</th></tr></thead><tbody>${wrows.length?wrows.join(''):`<tr><td colspan="6" style="${TD}" class="text-slate-400">مفيش سحوبات</td></tr>`}
+        <tr style="background:#f1f5f9;border-top:2px solid #1e293b"><td colspan="3" style="${TD}">إجمالي المسحوب (${nfmt(L.length)} مرة)</td><td style="${TD}" class="text-rose-700">${nfmt(tot)}</td><td colspan="2" style="${TD}"></td></tr></tbody></table></div>
+        <div class="px-4 pt-2 text-slate-500 font-bold" style="font-size:1rem">«رصيده بعدها» = اللي فاضل له في الشهر اللي الفلوس اتحسبت عليه</div>`;
+    /* تصفية لحد التاريخ */
+    const att=db.attendance||{}, day=Number(D.slice(8,10)), lastDay=new Date(Number(D.slice(0,4)),Number(D.slice(5,7)),0).getDate();
+    const open=payCarry(n,st); let earned=0, dedT=0; const srows=[];
+    if(open) srows.push(['رصيد قديم مرحّل', lh(open)]);
+    ms.forEach(m=>{ const sal=salaryOf(n,m);
+        if(m<Dm){ earned+=sal; srows.push([`مرتب ${pmMonthName(m)} كامل`, f(sal)]); }
+        else { const full=day>=Math.min(30,lastDay), v=full?sal:Math.round(sal/30*day); earned+=v; srows.push([full?`مرتب ${pmMonthName(m)} كامل`:`مرتب ${pmMonthName(m)} لحد ${dmy(D)} (${nfmt(day)} يوم × ${nfmt(Math.round(sal/30))})`, f(v)]); }
+        let a=0,hh=0; Object.keys(att).forEach(d=>{ if(d.startsWith(m) && d<=D){ const v=(att[d]||{})[n.name]; if(v==='a') a++; else if(v==='h') hh++; } }); dedT+=Math.round((a+hh/2)*(sal/30)); });
+    const net=open+earned-dedT-tot;
+    srows.push(['خصم الغياب', dedT?`<span class="text-rose-700">${nfmt(dedT)}</span>`:DS], ['إجمالي اللي ليه لحد '+dmy(D), f(open+earned-dedT)], ['إجمالي اللي سحبه', tot?`<span class="text-rose-700">${nfmt(tot)}</span>`:DS]);
+    const SK='padding:11px 14px;border:1px solid #e2e8f0;font-weight:800;background:#f8fafc;width:62%', SV='padding:11px 14px;border:1px solid #e2e8f0;font-weight:800;text-align:center';
+    h+=H2('تصفية لحد '+dmy(D))+`<div class="px-4 pb-4"><table class="w-full" style="border-collapse:collapse;font-size:1.3rem">${srows.map(r=>`<tr><td style="${SK}">${r[0]}</td><td style="${SV}">${r[1]}</td></tr>`).join('')}
+        <tr><td style="${SK};background:#ecfdf5;font-size:1.5rem">${net<0?'الصافي: عليه':'الصافي: ليه'}</td><td style="${SV};background:#ecfdf5;font-size:1.5rem" class="${net<0?'text-rose-700':'text-emerald-700'}">${nfmt(Math.abs(net))}</td></tr></table></div>`;
+    body.innerHTML=h;
 }
 /* محمد 2026-11-23: «علي رمضان الـ5,400 باقيين من الشهر اللي فات… نكتبها باقي الشهر اللي فات» → علامة prevMonth + البيان:
    ما تدخلش في مرتبات/مسحوبات شهر 11. تاريخها (11/11) وخزنتها زي ما هم فالرصيد المرحل ما يتغيرش */
@@ -9531,7 +9611,7 @@ function renderPayrollTab(){
     const ad=document.getElementById('att-date'); if(ad && !ad.value) ad.value=todayISO();
     const dd=document.getElementById('adv-date'); if(dd && !dd.value) dd.value=todayISO();
     fillSelect('adv-name', payrollStaff()); fillSelect('adv-account', db.accounts||[]); try{ advPartyBal(); }catch(e){}
-    renderAttendance(); renderPayroll(); renderAdvSummary(); renderAdvRecent(); try{ absRender(); }catch(e){ console.warn(e); } try{ pmRender(); }catch(e){ console.warn(e); }
+    renderAttendance(); renderPayroll(); renderAdvSummary(); renderAdvRecent(); try{ absRender(); }catch(e){ console.warn(e); } try{ pmRender(); }catch(e){ console.warn(e); } try{ esRender(); }catch(e){ console.warn(e); }
     if(window.__advEdit){ const v=window.__advEdit; window.__advEdit=null; try{ switchSub('payroll','form'); }catch(e){} setVal('adv-name',v.name); setVal('adv-amount',v.amount); setVal('adv-date',v.date); setVal('adv-account',v.account); setVal('adv-notes',v.notes); try{ advPartyBal(); }catch(e){} }
 }
 /* سلف الشهر تحت فورم السلفة بتعديل وحذف، آخر حاجة اتسجلت فوق (محمد 2026-11-13) */
