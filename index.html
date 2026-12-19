@@ -17159,5 +17159,36 @@ function ohdaDayBox(d){ return ''; } /* v1446: بنود التصفية بقت س
 #tab-ohda .ohsv-st{background:#dcfce7;color:#166534;border-radius:3px;padding:2px 10px;font-size:15px}
 html body .ohda-sheet table tr th,html body .ohda-sheet table tr td,html body main #tab-ohda .ohda-sheet table tr td,html body main #tab-ohda .ohda-sheet table tr th{font-size:19px !important;padding:8px 10px !important;line-height:1.5 !important}
 </style>
+<script>
+/* v1458 محمد 2026-12-19 «زي الشات»: كل سجلات البيانات اللي بتتسجل — الأقدم فوق والأحدث آخر سطر تحت،
+   والسجل بيفتح نازل على آخر سطر جوه صندوقه بس (الصفحة وشاشات التسجيل ما بتتحركش). ترتيب بس: الأعمدة والفلاتر والقلم والسلة والشكل زي ما هم. */
+const CHATREG=['tbody-dailylog','tbody-collections','tbody-inc','tbody-xfer','tbody-expenses','tbody-quick-buy','tbody-payments','tbody-ret','tbody-stock-issues','tbody-equipment-repayments','tbody-adv-recent','tbody-cx','tbody-eq-extracts'];
+function chrDate(t){ t=String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)); let m=t.match(/(\d{4})-(\d{2})-(\d{2})/); if(m) return m[0]; m=t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0') : ''; }
+function chrKind(r,n){ const c=r.cells; if(!c.length) return 'empty'; const t=(c[0].textContent||'').trim();
+    if(/^الإجمالي|^إجمالي/.test(t)) return 'total'; if(c.length===1 && /لا توجد|لا يوجد|مفيش|ظاهر/.test(t)) return 'empty';
+    if(c.length<Math.min(n,3) || (c[0].colSpan>1 && c.length<n-1)) return 'group'; return 'row'; }
+function chrApply(tb){ const T=tb.closest('table'); if(!T) return; const hr=T.tHead && T.tHead.rows[T.tHead.rows.length-1], H=hr?[...hr.cells].map(c=>c.textContent.trim()):[], n=H.length||99, di=H.indexOf('التاريخ');
+    const blocks=[], tail=[]; let cur=null, last=null;
+    [...tb.rows].forEach(r=>{ const k=chrKind(r,n); if(k==='total'||k==='empty'){ tail.push(r); last=null; return; }
+        /* سطر تفاصيل لازق في اللي قبله (زي «البيان:» المخفي) */
+        if(k==='group' && last && (r.classList.contains('hidden') || r.style.display==='none' || !chrDate(r.textContent))){ last.__x.push(r); return; }
+        if(k==='group'){ cur={h:r,rows:[]}; blocks.push(cur); last=null; return; }
+        if(!cur){ cur={h:null,rows:[]}; blocks.push(cur); } r.__x=[]; cur.rows.push(r); last=r; });
+    const dOf=r=>chrDate(di>=0 && r.cells[di] ? r.cells[di].textContent : r.textContent);
+    const ds=blocks.flatMap(x=>x.rows).map(dOf).filter(Boolean);
+    if(ds.length>1 && ds[0]>ds[ds.length-1]){ const f=document.createDocumentFragment();
+        blocks.reverse().forEach(x=>{ x.rows.reverse(); if(x.h) f.appendChild(x.h); x.rows.forEach(r=>{ f.appendChild(r); r.__x.forEach(e=>f.appendChild(e)); }); }); tail.forEach(r=>f.appendChild(r)); tb.appendChild(f); }
+    chrBottom(tb);
+}
+/* بينزل صندوق السجل بس (scrollTop) — مفيش scrollIntoView ولا تحريك للصفحة */
+function chrBottom(tb){ const w=tb.closest('.overflow-x-auto, .overflow-auto, .overflow-y-auto'); if(w) requestAnimationFrame(()=>{ w.scrollTop=w.scrollHeight; }); }
+function chrWatch(){ CHATREG.forEach(id=>{ const b=document.getElementById(id); if(!b || b.__chrObs) return;
+    let busy=false; const ob=new MutationObserver(()=>{ if(busy) return; busy=true; ob.disconnect(); try{ chrApply(b); }catch(e){ console.warn('chatreg',id,e); } ob.observe(b,{childList:true}); busy=false; });
+    b.__chrObs=ob; ob.observe(b,{childList:true}); if(b.rows && b.rows.length){ try{ chrApply(b); }catch(e){} } }); }
+function chrShown(){ CHATREG.forEach(id=>{ const b=document.getElementById(id); if(b && b.offsetParent) chrBottom(b); }); }
+document.addEventListener('DOMContentLoaded',()=>setTimeout(chrWatch,0)); window.addEventListener('load',()=>setTimeout(chrWatch,50));
+{ const _sb=switchSub; switchSub=function(){ const r=_sb.apply(this,arguments); setTimeout(()=>{ chrWatch(); chrShown(); },120); return r; };
+  const _st=switchTab; switchTab=function(){ const r=_st.apply(this,arguments); setTimeout(()=>{ chrWatch(); chrShown(); },120); return r; }; }
+</script>
 </body>
 </html>
