@@ -17187,8 +17187,24 @@ function chrWatch(){ CHATREG.forEach(id=>{ const b=document.getElementById(id); 
     b.__chrObs=ob; ob.observe(b,{childList:true}); if(b.rows && b.rows.length){ try{ chrApply(b); }catch(e){} } }); }
 function chrShown(){ CHATREG.forEach(id=>{ const b=document.getElementById(id); if(b && b.offsetParent) chrBottom(b); }); }
 document.addEventListener('DOMContentLoaded',()=>setTimeout(chrWatch,0)); window.addEventListener('load',()=>setTimeout(chrWatch,50));
-{ const _sb=switchSub; switchSub=function(){ const r=_sb.apply(this,arguments); setTimeout(()=>{ chrWatch(); chrShown(); },120); return r; };
-  const _st=switchTab; switchTab=function(){ const r=_st.apply(this,arguments); setTimeout(()=>{ chrWatch(); chrShown(); },120); return r; }; }
+{ const _sb=switchSub; switchSub=function(){ const r=_sb.apply(this,arguments); setTimeout(()=>{ chrWatch(); chrShown(); pinFit(); },160); return r; };
+  const _st=switchTab; switchTab=function(){ const r=_st.apply(this,arguments); setTimeout(()=>{ chrWatch(); chrShown(); pinFit(); },160); return r; }; }
+/* v1458 محمد «الشاشة ثابتة زي ما هي… السجل يتحرك لفوق»: في شاشة التسجيل الفورم ثابت فوق، وصندوق السجل اللي تحته بياخد باقي الشاشة
+   وهو بس اللي بيتمرر (لفوق للقديم). مفيش تحريك للصفحة: الصفحة بتفضل عند أولها. */
+function pinFit(){ try{ const m=document.querySelector('main'), t=document.querySelector('main .tab-content.active'); if(!m||!t) return;
+    const sub=t.querySelector(':scope > .subpage.active')||t;
+    document.querySelectorAll('[data-pin]').forEach(w=>{ w.style.removeProperty('max-height'); w.style.removeProperty('overflow-y'); delete w.dataset.pin; });
+    if(!sub.querySelector('form, input:not([type=search]):not([type=date]), select')) return;
+    const ws=[...sub.querySelectorAll('.overflow-x-auto, #exp-sap-day')].filter(w=>w.offsetParent && w.querySelector('tbody tr, table tr td'));
+    const w=ws.find(x=>CHATREG.some(id=>x.querySelector('#'+id))) || (sub.id==='sub-expenses-form' && document.getElementById('exp-sap-day')) || null; if(!w || !w.offsetParent) return;
+    const z=Number(getComputedStyle(t).zoom)||Number(t.style.zoom)||1;
+    if(m.scrollHeight<=m.clientHeight+1) return;
+    const excess=m.scrollHeight-m.clientHeight, h=w.getBoundingClientRect().height;
+    const nh=Math.max(220, Math.floor((h-excess-6)/z));
+    w.dataset.pin='1'; w.style.setProperty('max-height',nh+'px','important'); w.style.setProperty('overflow-y','auto','important');
+    w.scrollTop=w.scrollHeight; m.scrollTop=0;
+}catch(e){ console.warn('pinFit',e); } }
+{ const _cb=chrBottom; chrBottom=function(tb){ _cb(tb); setTimeout(pinFit,60); }; window.addEventListener('resize',()=>setTimeout(pinFit,150)); }
 </script>
 </body>
 </html>
