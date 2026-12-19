@@ -606,7 +606,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1474</span><span class="text-emerald-400 font-bold">الإصدار 1474</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1475</span><span class="text-emerald-400 font-bold">الإصدار 1475</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -4806,12 +4806,14 @@ function esRender(){
         <tr style="background:#f1f5f9;border-top:2px solid #1e293b"><td colspan="3" style="${TD}">إجمالي المسحوب (${nfmt(L.length)} مرة)</td><td style="${TD}" class="text-rose-700">${nfmt(tot)}</td><td colspan="2" style="${TD}"></td></tr></tbody></table></div>`; /* v1474 محمد «احذف»: سطر شرح «رصيده بعدها» اتشال */
     /* تصفية لحد التاريخ */
     const att=db.attendance||{}, day=Number(D.slice(8,10)), lastDay=new Date(Number(D.slice(0,4)),Number(D.slice(5,7)),0).getDate();
-    const open=payCarry(n,st); let earned=0, dedT=0; const srows=[];
+    const open=payCarry(n,st); let earned=0, dedT=0; const srows=[], led=[]; /* v1475: سطور «له» لصورة المشاركة */
     if(open) srows.push(['رصيد قديم مرحّل', lh(open)]);
     ms.forEach(m=>{ const sal=salaryOf(n,m);
-        if(m<Dm){ earned+=sal; srows.push([`مرتب ${pmMonthName(m)} كامل`, f(sal)]); }
-        else { const full=day>=Math.min(30,lastDay), v=full?sal:Math.round(sal/30*day); earned+=v; srows.push([full?`مرتب ${pmMonthName(m)} كامل`:`مرتب ${pmMonthName(m)} لحد ${dmy(D)} (${nfmt(day)} يوم × ${nfmt(Math.round(sal/30))})`, f(v)]); }
-        let a=0,hh=0; Object.keys(att).forEach(d=>{ if(d.startsWith(m) && d<=D){ const v=(att[d]||{})[n.name]; if(v==='a') a++; else if(v==='h') hh++; } }); dedT+=Math.round((a+hh/2)*(sal/30)); });
+        if(m<Dm){ earned+=sal; srows.push([`مرتب ${pmMonthName(m)} كامل`, f(sal)]); led.push({date:m+'-01', o:0, t:`مرتب ${pmMonthName(m)}`, cr:sal, dr:0}); }
+        else { const full=day>=Math.min(30,lastDay), v=full?sal:Math.round(sal/30*day); earned+=v; srows.push([full?`مرتب ${pmMonthName(m)} كامل`:`مرتب ${pmMonthName(m)} لحد ${dmy(D)} (${nfmt(day)} يوم × ${nfmt(Math.round(sal/30))})`, f(v)]); led.push({date:m+'-01', o:0, t:full?`مرتب ${pmMonthName(m)}`:`مرتب ${pmMonthName(m)} لحد ${dmy(D)} (${nfmt(day)} يوم)`, cr:v, dr:0}); }
+        let a=0,hh=0; Object.keys(att).forEach(d=>{ if(d.startsWith(m) && d<=D){ const v=(att[d]||{})[n.name]; if(v==='a') a++; else if(v==='h') hh++; } }); const dd=Math.round((a+hh/2)*(sal/30)); dedT+=dd; if(dd) led.push({date:(m<Dm?m+'-'+String(new Date(Number(m.slice(0,4)),Number(m.slice(5,7)),0).getDate()).padStart(2,'0'):D), o:2, t:`خصم غياب ${pmMonthName(m)}`, cr:0, dr:dd}); });
+    L.forEach(x=>led.push({date:x.date, o:1, t:x.notes||x.desc||'سحب', cr:0, dr:Number(x.paid)||0}));
+    window.__esData={name:n.name, D, open, led, net:open+earned-dedT-tot};
     const net=open+earned-dedT-tot;
     srows.push(['خصم الغياب', dedT?`<span class="text-rose-700">${nfmt(dedT)}</span>`:DS], ['إجمالي اللي ليه لحد '+dmy(D), f(open+earned-dedT)], ['إجمالي اللي سحبه', tot?`<span class="text-rose-700">${nfmt(tot)}</span>`:DS]);
     const SK='padding:11px 14px;border:1px solid #e2e8f0;font-weight:800;background:#f8fafc;width:62%', SV='padding:11px 14px;border:1px solid #e2e8f0;font-weight:800;text-align:center';
@@ -4819,12 +4821,22 @@ function esRender(){
         <tr><td style="${SK};background:#ecfdf5;font-size:1.5rem">${net<0?'الصافي: عليه':'الصافي: ليه'}</td><td style="${SV};background:#ecfdf5;font-size:1.5rem" class="${net<0?'text-rose-700':'text-emerald-700'}">${nfmt(Math.abs(net))}</td></tr></table></div>`;
     body.innerHTML=h;
 }
-/* v1473 محمد «اعملها مشاركة»: زرار مشاركة = صورة نضيفة للكشف (من غير الاختيارات والزراير) بخط كبير — تتبعت واتساب أو أي حاجة. عرض بس */
+/* v1473 محمد «اعملها مشاركة»: زرار مشاركة = صورة.
+   v1475 محمد «انا عاوز اشارك كشف حساب الموظف فقط لا غير، مش عاوز كل القصة دي كلها»: الصورة = جدول كشف حساب واحد بس
+   (التاريخ | البيان | له | سحب | الرصيد) — المرتب «له» والسحوبات «سحب» والرصيد بعد كل سطر، وآخر سطر الصافي لحد التاريخ. الشاشة زي ما هي. عرض بس */
 function esShare(){
-    esRender(); const nm=(document.getElementById('es-name')||{}).value||'', D=(document.getElementById('es-to')||{}).value||todayISO(), b=document.getElementById('es-body'); if(!nm||!b){ alert('اختار الموظف'); return; }
-    const CSS='<style>.es-img{font-size:20px;font-weight:700;color:#0f172a}.es-img table{background:#fff}.es-img tr{background:#fff !important}.es-img .text-rose-700{color:#be123c}.es-img .text-emerald-700{color:#047857}.es-img .text-slate-400{color:#94a3b8}.es-img .text-slate-500{color:#64748b}.es-img .text-slate-700{color:#334155}.es-img .text-slate-900{color:#0f172a}.es-img .overflow-x-auto{overflow:visible !important}.es-img .px-4{padding-left:0;padding-right:0}</style>';
-    const title='كشف حساب موظف — '+nm, html=`${CSS}<div class="rep-sec es-img">${repHeadTxt('كشف حساب موظف', esc(nm)+' — تصفية لحد '+dmy(D))}${b.innerHTML}</div>`;
-    shareImagesModal(title, htmlToFiles([['كشف-حساب-'+nm+'-'+D, html]]));
+    esRender(); const X=window.__esData; if(!X){ alert('اختار الموظف'); return; }
+    const B='border:1px solid #94a3b8;padding:9px 10px;font-size:20px;font-weight:700;white-space:nowrap;text-align:center;', H=B+'background:#1e293b;color:#fff;font-weight:800;';
+    const DS='<span style="color:#94a3b8">—</span>', bal=v=>v?`<span style="color:${v<0?'#be123c':'#047857'}">${nfmt(Math.abs(v))} ${v<0?'عليه':'ليه'}</span>`:DS;
+    const R=X.led.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.o-b.o); let run=X.open, TC=0, TD=0;
+    let rows=X.open?`<tr><td style="${B}"></td><td style="${B}text-align:right">رصيد قديم</td><td style="${B}">${X.open>0?nfmt(X.open):DS}</td><td style="${B}">${X.open<0?nfmt(-X.open):DS}</td><td style="${B}">${bal(run)}</td></tr>`:'';
+    rows+=R.map(r=>{ run+=r.cr-r.dr; TC+=r.cr; TD+=r.dr; return `<tr><td style="${B}">${dmy(r.date)}</td><td style="${B}text-align:right;white-space:normal">${esc(r.t)}</td><td style="${B}color:#047857">${r.cr?nfmt(r.cr):DS}</td><td style="${B}color:#be123c">${r.dr?nfmt(r.dr):DS}</td><td style="${B}">${bal(run)}</td></tr>`; }).join('');
+    const net=X.open+TC-TD;
+    rows+=`<tr style="background:#f1f5f9"><td style="${B}font-weight:800" colspan="2">الإجمالي</td><td style="${B}color:#047857;font-weight:800">${nfmt(TC)}</td><td style="${B}color:#be123c;font-weight:800">${nfmt(TD)}</td><td style="${B}"></td></tr>
+        <tr style="background:#ecfdf5"><td style="${B}font-size:24px;font-weight:800" colspan="4">${net<0?'الصافي عليه':'الصافي ليه'} لحد ${dmy(X.D)}</td><td style="${B}font-size:24px;font-weight:800;color:${net<0?'#be123c':'#047857'}">${nfmt(Math.abs(net))}</td></tr>`;
+    const title='كشف حساب '+X.name;
+    const html=`<div class="rep-sec">${repHeadTxt('كشف حساب موظف', esc(X.name)+' — لحد '+dmy(X.D))}<table style="width:100%;border-collapse:collapse;direction:rtl;margin-top:8px"><tr><th style="${H}">التاريخ</th><th style="${H}">البيان</th><th style="${H}">له</th><th style="${H}">سحب</th><th style="${H}">الرصيد</th></tr>${rows}</table></div>`;
+    shareImagesModal(title, htmlToFiles([['كشف-حساب-'+X.name+'-'+X.D, html]]));
 }
 /* محمد 2026-11-23: «علي رمضان الـ5,400 باقيين من الشهر اللي فات… نكتبها باقي الشهر اللي فات» → علامة prevMonth + البيان:
    ما تدخلش في مرتبات/مسحوبات شهر 11. تاريخها (11/11) وخزنتها زي ما هم فالرصيد المرحل ما يتغيرش */
