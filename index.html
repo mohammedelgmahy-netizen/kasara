@@ -17204,6 +17204,10 @@ document.addEventListener('DOMContentLoaded',()=>setTimeout(chrWatch,0)); window
 /* v1458 محمد «الشاشة ثابتة زي ما هي… السجل يتحرك لفوق»: في شاشة التسجيل الفورم ثابت فوق، وصندوق السجل اللي تحته بياخد باقي الشاشة
    وهو بس اللي بيتمرر (لفوق للقديم). مفيش تحريك للصفحة: الصفحة بتفضل عند أولها. */
 /* v1465 محمد 19/12 «سجل الحركات صغير… ارصدة المخزون نعملها زرار»: أرصدة المخزون واستهلاك الكسارة مقفولين بزرار «عرض»، والسجل بياخد المساحة */
+/* v1468 محمد 19/12 «لما افتح سجل البونات يظهر لي سجل البونات كلها… على آخر بونات انا مسجلها»: السجل بيفتح على كل الأيام (من أول بون لحد النهارده) ونازل على آخر بون؛ من يوم/إلى يوم موجودين لو عاوز فترة */
+function dlOpenAll(){ try{ const ds=(db.dailyLog||[]).map(r=>r.date).filter(Boolean).sort(); if(!ds.length) return; const f=document.getElementById('dl-view-from'), t=document.getElementById('dl-view-to'); if(!f||!t) return; const last=ds[ds.length-1], td=todayISO(); f.value=ds[0]; t.value= last>td ? last : td; dlRangeChanged(); }catch(e){ console.warn('dlOpenAll',e); } }
+{ const _so=switchSub; switchSub=function(tab,which){ const r=_so.apply(this,arguments); if(tab==='dailylog' && which==='log') setTimeout(dlOpenAll,0); return r; }; }
+document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{ const s=document.getElementById('sub-dailylog-log'); if(s && s.classList.contains('active')) dlOpenAll(); },400));
 function invToggle(btn){ const card=btn.closest('.rounded-xl'), body=card && card.querySelector('.inv-coll'); if(!body) return; const open=body.style.display==='none'; body.style.display=open?'':'none'; btn.textContent=open?'▲ إخفاء':'▼ عرض'; setTimeout(()=>{ try{ pinFit(false); }catch(e){} },30); }
 function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.querySelector('main .tab-content.active'); if(!m||!t) return;
     const sub=t.querySelector(':scope > .subpage.active')||t;
