@@ -606,7 +606,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1385</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1386</span><span class="text-emerald-400 font-bold">الإصدار 1</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -1315,6 +1315,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             <div class="subnav-bar">
                 <button type="button" id="subnav-ohda-form" class="subnav-btn active" onclick="switchSub('ohda','form');renderOhda()">📝 صرف عهدة</button>
                 <button type="button" id="subnav-ohda-settle" class="subnav-btn" onclick="switchSub('ohda','settle');renderOhda()">✅ تسوية عهدة</button>
+                <button type="button" id="subnav-ohda-log" class="subnav-btn" onclick="switchSub('ohda','log');renderOhda()">📒 سجل تسويات العهد</button>
             </div>
             <div id="sub-ohda-form" class="subpage active ohda-big">
                 <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
@@ -1348,7 +1349,10 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                     <button type="button" onclick="ohdaPrint()" class="ohda-btn" style="background:#475569">🖨 طباعة</button>
                     <span id="ohda-rest-wrap"></span>
                 </div>
-                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm pl-no-print-hide"><h3 class="font-bold text-slate-900">📁 سجل تسويات العهد</h3><div id="ohda-saved" style="margin-top:10px"></div></div>
+                
+            </div>
+            <div id="sub-ohda-log" class="subpage ohda-big">
+                <div class="bg-white rounded-xl border border-indigo-200 shadow-sm overflow-hidden pl-no-print-hide"><div class="p-4 border-b border-indigo-100 bg-indigo-50 flex flex-wrap items-center gap-2"><h3 class="font-bold text-slate-900 ml-2">📒 سجل تسويات العهد</h3><select id="ohda-sv-filter" onchange="ohdaRenderSaved()" style="width:auto;min-width:10rem"><option value="">كل المستلمين</option></select><input id="ohda-sv-search" type="search" oninput="ohdaRenderSaved()" placeholder="🔍 بحث: اسم أو تاريخ" style="flex:1;min-width:10rem"></div><div id="ohda-saved" class="overflow-x-auto"></div></div>
             </div>
         </div>
 
@@ -17040,7 +17044,7 @@ function ohdaRenderSettle(){
         <div style="display:flex;align-items:center;gap:10px">${brandLogoSrc()?`<img src="${brandLogoSrc()}" alt="" style="width:50px;height:50px;object-fit:contain">`:''}<div><div style="font-weight:800;font-size:24px;color:#1f4b73">تسوية عهدة</div><div style="font-size:16px;color:#475569">${esc(siteName())}</div></div></div>
         <div style="text-align:left;font-weight:800;font-size:20px"><div>${esc(D.c.name)}</div><div style="font-size:17px;color:#047857">تاريخ التسوية: ${dmy(D.sdShown||document.getElementById('ohda-s-date').value)}</div></div>
       </div>
-      <div style="display:flex;gap:10px;margin:6px 0 12px">${boxC('العهدة المصروفة',D.total-D.prev,'#1f4b73')}${boxC('رصيد سابق',D.prev,'#475569')}${boxC('المصروفات',D.spent,'#be123c')}${boxC('رصيد العهدة',D.rem,D.rem<0?'#9f1239':'#047857')}</div>
+      <div style="display:flex;gap:10px;margin:6px 0 12px">${boxC('العهدة المصروفة',D.total-D.prev,'#1f4b73')}${boxC('رصيد سابق',D.prev,'#475569')}${boxC('المصروفات',D.spent,'#be123c')}${boxC('رصيد العهدة المتبقي',D.rem,D.rem<0?'#9f1239':'#047857')}</div>
       <div style="font-weight:800;font-size:22px;color:#143553;border-right:6px solid #e07a36;padding-right:10px;margin:8px 0">بنود التسوية</div>
       <table style="width:100%;border-collapse:collapse"><tr><th style="${th}">بند المصروف</th><th style="${th}">البيان</th><th style="${th}">المبلغ</th><th style="${th}">الرصيد</th><th style="${th}" class="pl-no-print-hide"></th></tr>
       ${head}${rows}${entry}
@@ -17092,14 +17096,34 @@ function ohdaOpenSettle(id){
     ohdaRenderSettle();
 }
 function ohdaSheetClone(){ const el=document.querySelector('#ohda-s-sheet .ohda-sheet'); if(!el) return null; const c=el.cloneNode(true); c.querySelectorAll('.pl-no-print-hide').forEach(x=>x.remove()); return c; }
-function ohdaRenderSaved(){
+function ohdaCalc(name,no){ const all=ohdaList().filter(k=>k.name===name&&k.status==='settled'), sh=all.filter(k=>(Number(k.settleNo)||0)===no), pr=all.filter(k=>(Number(k.settleNo)||0)<no);
+    const prev=pr.reduce((a,k)=>a+(Number(k.amount)||0)-ohdaSpentOf(k.id),0), amt=sh.reduce((a,k)=>a+(Number(k.amount)||0),0), spent=sh.reduce((a,k)=>a+ohdaSpentOf(k.id),0);
+    return {name,no,date:(sh[0]||{}).settledDate||'',prev,amt,spent,rem:prev+amt-spent}; }
+function ohdaRenderSaved(){ /* v1451 محمد: «عاوزه شبه المستخلص» — آخر 10 + بحث، تدوس على السطر تظهر التسوية */
     const box=document.getElementById('ohda-saved'); if(!box) return;
-    const G={}; ohdaList().filter(k=>k.status==='settled').forEach(k=>{ const key=k.name+'|'+(Number(k.settleNo)||0); (G[key]=G[key]||{name:k.name,no:Number(k.settleNo)||0,date:k.settledDate,ks:[]}).ks.push(k); });
-    const L=Object.values(G).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(b.no-a.no)).slice(0,30);
+    const K={}; ohdaList().filter(k=>k.status==='settled').forEach(k=>{ K[k.name+'|'+(Number(k.settleNo)||0)]=[k.name,Number(k.settleNo)||0]; });
+    let L=Object.values(K).map(([n,no])=>ohdaCalc(n,no)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(b.no-a.no));
+    const fs=document.getElementById('ohda-sv-filter'), fv=fs?fs.value:''; if(fs){ const N=[...new Set(L.map(x=>x.name))]; fs.innerHTML='<option value="">كل المستلمين</option>'+N.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join(''); fs.value=N.includes(fv)?fv:''; }
+    const qv=String(document.getElementById('ohda-sv-search')?.value||'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    L=L.filter(x=>(!fs||!fs.value||x.name===fs.value) && (!qv || (x.name+' '+dmy(x.date)+' '+String(dmy(x.date)).replace(/\b0(\d)/g,'$1')).includes(qv.replace(/\b0(\d)/g,'$1'))));
+    const cut=!qv&&!(fs&&fs.value)&&L.length>10; if(cut) L=L.slice(0,10);
     const td='padding:9px 10px;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:18px', th='background:#1f4b73;color:#fff;padding:9px;font-size:18px';
-    box.innerHTML=L.length?`<table style="width:100%;border-collapse:collapse"><tr><th style="${th}">المستلم</th><th style="${th}">تاريخ التسوية</th><th style="${th}">العهدة</th><th style="${th}">المصروفات</th><th style="${th}"></th></tr>${L.map(g=>`<tr style="cursor:pointer" data-n="${esc(g.name)}" onclick="ohdaViewSaved(this.dataset.n,${g.no})"><td style="${td}">${esc(g.name)}</td><td style="${td}">${dmy(g.date)}</td><td style="${td}">${nfmt(g.ks.reduce((a,k)=>a+(Number(k.amount)||0),0))}</td><td style="${td};color:#be123c">${nfmt(g.ks.reduce((a,k)=>a+ohdaSpentOf(k.id),0))}</td><td style="${td}"><span class="ohda-mini">فتح</span></td></tr>`).join('')}</table>`:'<div style="color:#94a3b8;font-size:18px;text-align:center;padding:10px">مفيش تسويات</div>';
+    box.innerHTML=`<table style="width:100%;border-collapse:collapse"><tr><th style="${th}">تاريخ التسوية</th><th style="${th}">المستلم</th><th style="${th}">رصيد سابق</th><th style="${th}">العهدة المصروفة</th><th style="${th}">المصروفات</th><th style="${th}">رصيد العهدة المتبقي</th></tr>${L.length?L.map(g=>`<tr style="cursor:pointer" onmouseover="this.style.background='#eef2ff'" onmouseout="this.style.background=''" data-n="${esc(g.name)}" onclick="ohdaViewSaved(this.dataset.n,${g.no})"><td style="${td}">${dmy(g.date)}</td><td style="${td}">${esc(g.name)}</td><td style="${td}">${nfmt(g.prev)}</td><td style="${td}">${nfmt(g.amt)}</td><td style="${td};color:#be123c">${nfmt(g.spent)}</td><td style="${td};color:${g.rem<0?'#be123c':'#047857'}">${nfmt(g.rem)}</td></tr>`).join(''):`<tr><td colspan="6" style="${td};text-align:center;color:#94a3b8">مفيش تسويات</td></tr>`}</table>`;
 }
-function ohdaViewSaved(name,no){ window.__ohdaDraft=[]; window.__ohdaView={name,no}; const el=document.getElementById('ohda-s-cid'); if(el) el.value=name; ohdaRenderSettle(); const b=document.getElementById('ohda-s-sheet'); if(b) b.scrollIntoView({behavior:'smooth'}); }
+function ohdaViewSaved(name,no){
+    const el=document.getElementById('ohda-s-cid'), pv=el?el.value:'', pV=window.__ohdaView, pD=window.__ohdaDraft;
+    window.__ohdaDraft=[]; window.__ohdaView={name,no}; if(el) el.value=name; ohdaRenderSettle(); const c=ohdaSheetClone();
+    window.__ohdaView=pV; window.__ohdaDraft=pD; if(el) el.value=pv; ohdaRenderSettle(); if(!c) return;
+    document.getElementById('ohdav-modal')?.remove();
+    const m=document.createElement('div'); m.id='ohdav-modal';
+    m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:12px';
+    m.onclick=e=>{ if(e.target===m) m.remove(); };
+    const b='color:#fff;padding:9px 18px;border-radius:10px;font-weight:800;font-size:18px';
+    m.innerHTML=`<div dir="rtl" style="background:#fff;border-radius:14px;max-width:820px;width:100%;padding:14px"><div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px"><button id="ohdav-wa" style="background:#16a34a;${b}">مشاركة واتساب</button><button id="ohdav-pr" style="background:#475569;${b}">🖨 طباعة</button><button onclick="document.getElementById('ohdav-modal').remove()" style="background:#e2e8f0;color:#0f172a;padding:9px 16px;border-radius:10px;font-weight:800;font-size:18px">✖</button></div><div id="ohdav-body"></div></div>`;
+    m.querySelector('#ohdav-body').appendChild(c); document.body.appendChild(m);
+    m.querySelector('#ohdav-wa').onclick=()=>{ const t='تسوية عهدة — '+name, x=c.cloneNode(true), w=document.createElement('div'); w.appendChild(x); w.style.cssText='position:fixed;left:-10000px;top:0'; document.body.appendChild(w); shareImagesModal(t, elementToFile(x, t).finally(()=>w.remove())); };
+    m.querySelector('#ohdav-pr').onclick=()=>printHtml(`<div class="rep-sec">${c.outerHTML}</div>`);
+}
 function ohdaShare(){ const c=ohdaSheetClone(); if(!c) return; const t='تسوية عهدة — '+((ohdaSettleData()||{}).c||{}).name; const w=document.createElement('div'); w.appendChild(c); w.style.cssText='position:fixed;left:-10000px;top:0'; document.body.appendChild(w); shareImagesModal(t, elementToFile(c, t).finally(()=>w.remove())); }
 function ohdaPrint(){ const c=ohdaSheetClone(); if(!c) return; printHtml(`<div class="rep-sec">${c.outerHTML}</div>`); }
 function renderOhda(){ try{ ohdaFillForm(); ohdaRenderTable(); ohdaRenderSettle(); ohdaRenderSaved(); }catch(e){ console.warn(e); } }
