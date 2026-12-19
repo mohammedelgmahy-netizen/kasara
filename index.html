@@ -17206,7 +17206,8 @@ function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.
     if(m.dataset.pinLock){ m.style.overflowY='auto'; delete m.dataset.pinLock; } document.querySelectorAll('[data-pin]').forEach(w=>{ w.style.removeProperty('max-height'); w.style.removeProperty('overflow-y'); delete w.dataset.pin; });
     const tid=(t.id||'').replace('tab-','');
     if(['ledger','pl','bs','tb','dashboard','home','audit','zakat','investors'].includes(tid)) return;
-    if(tid!=='treasury' && !sub.querySelector('form') && ![...sub.querySelectorAll('button')].some(b=>b.offsetParent && /حفظ|تكويد|تسجيل|إضافة|سجّل/.test(b.textContent))) return;
+    const hasReg=CHATREG.some(id=>{ const e=document.getElementById(id); return e && sub.contains(e) && e.offsetParent; });
+    if(tid!=='treasury' && !hasReg && !sub.querySelector('form') && ![...sub.querySelectorAll('button')].some(b=>b.offsetParent && /حفظ|تكويد|تسجيل|إضافة|سجّل/.test(b.textContent))) return;
     /* صندوق السجل: سجل من سجلات الشات، وإلا آخر جدول كبير تحت الفورم (زي «السيارات المكودة» في دليل الأكواد) */
     const ws=[...sub.querySelectorAll('.overflow-x-auto, .overflow-auto, #exp-sap-day')].filter(w=>w.offsetParent && w.querySelector('table') && !(w.parentElement && w.parentElement.closest('.overflow-x-auto, .overflow-auto')));
     const big=ws.filter(w=>w.querySelectorAll('tr').length>=4).sort((a,b)=>a.getBoundingClientRect().bottom-b.getBoundingClientRect().bottom);
