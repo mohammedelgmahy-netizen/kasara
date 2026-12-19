@@ -17159,5 +17159,95 @@ function ohdaDayBox(d){ return ''; } /* v1446: بنود التصفية بقت س
 #tab-ohda .ohsv-st{background:#dcfce7;color:#166534;border-radius:3px;padding:2px 10px;font-size:15px}
 html body .ohda-sheet table tr th,html body .ohda-sheet table tr td,html body main #tab-ohda .ohda-sheet table tr td,html body main #tab-ohda .ohda-sheet table tr th{font-size:19px !important;padding:8px 10px !important;line-height:1.5 !important}
 </style>
+<script>
+/* v1454 محمد 2026-12-19 «ف كل البرنامج» (بعد سجل تسويات العهد بشكل SAP Business One): كل السجلات بنفس الشكل —
+   فلاتر من تاريخ/إلى تاريخ + بحث، صف إجمالي تحت، الأقدم فوق والأحدث آخر سطر («عاوز آخر حاجة تحت»)، والسجل بيفتح نازل على آخر سطر.
+   عرض بس: الأعمدة والزراير (القلم/السلة) والبيانات والحسابات زي ما هي؛ الشكل بيتعمل على الجدول بعد ما يترسم. */
+const SAPREG=[
+ {box:'tbody-dailylog',  title:'سجل البونات', flt:false, foot:false, small:true},
+ {box:'tbody-collections', sum:['المبلغ المحصّل']},
+ {box:'tbody-expenses', sum:['الإجمالي','المدفوع','المتبقي']},
+ {box:'tbody-quick-buy', sum:['الإجمالي']},
+ {box:'tbody-payments', sum:['المبلغ'], endView:true},
+ {box:'tbody-ret', sum:['المبلغ']},
+ {box:'tbody-cx', sum:['أعمال الأسبوع','سولار وأصناف','المدفوع']},
+ {box:'tbody-adv-recent', sum:['المبلغ']},
+ {box:'tbody-wd', sum:['المبلغ'], dates:false},
+ {box:'tbody-inc', sum:['المبلغ']},
+ {box:'ohda-body', sum:['العهدة']}
+];
+function sapNum(t){ t=String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٬,]/g,'').replace(/٫/g,'.'); const m=t.match(/-?\d+(\.\d+)?/); return m?Number(m[0]):0; }
+function sapDate(t){ t=String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)); let m=t.match(/(\d{4})-(\d{2})-(\d{2})/); if(m) return m[0]; m=t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0') : ''; }
+function sapHeads(tb){ const h=tb.tHead && tb.tHead.rows[tb.tHead.rows.length-1]; return h ? [...h.cells].map(c=>c.textContent.trim()) : []; }
+function sapKind(r,n){ if(r.closest('tfoot')) return 'foot'; const c=r.cells; if(!c.length) return 'empty'; const t=(c[0].textContent||'').trim();
+    if(/^الإجمالي/.test(t)) return 'total'; if(c.length===1 && /لا توجد|لا يوجد|مفيش|ظاهر/.test(t)) return 'empty'; if(c.length<Math.min(n,3) || (c[0].colSpan>1 && c.length<n-1)) return 'group'; return 'row'; }
+function sapTable(o){ const b=document.getElementById(o.box); if(!b) return null; return b.tagName==='TBODY' ? b.closest('table') : b.querySelector('table'); }
+function sapApply(o){ const T=sapTable(o); if(!T || !T.tBodies[0]) return; const tb=T.tBodies[0], H=sapHeads(T), n=H.length, di=H.indexOf('التاريخ');
+    const card=T.closest('.rounded-xl')||T.closest('.ohsv')||T.parentElement; card.classList.add('sapreg'); if(o.small) card.classList.add('sapreg-sm'); T.classList.add(o.small?'sapreg-lite':'sapreg-grid');
+    const wrap=T.parentElement; wrap.classList.add('sapreg-scroll');
+    /* الترتيب: الأقدم فوق والأحدث تحت — لو الجدول جاي من الأحدث للأقدم بنقلبه (المجموعات بعناوينها) */
+    const rows=[...tb.rows], blocks=[], tail=[]; let cur=null;
+    let last=null; /* سطر قصير بعد سطر عادي ومن غير تاريخ (زي «البيان:» المخفي) بيفضل لازق في السطر اللي قبله */
+    rows.forEach(r=>{ const k=sapKind(r,n); if(k==='total'||k==='empty'){ tail.push(r); last=null; return; }
+        if(k==='group' && last && (r.style.display==='none' || !sapDate(r.textContent))){ (last.__sapX=last.__sapX||[]).push(r); return; }
+        if(k==='group'){ cur={h:r,rows:[]}; blocks.push(cur); last=null; return; } if(!cur){ cur={h:null,rows:[]}; blocks.push(cur); } r.__sapX=[]; cur.rows.push(r); last=r; });
+    const dOf=r=>sapDate(di>=0 && r.cells[di] ? r.cells[di].textContent : r.textContent);
+    const ds=blocks.flatMap(x=>x.rows).map(dOf).filter(Boolean);
+    if(ds.length>1 && ds[0]>ds[ds.length-1]){ blocks.reverse().forEach(x=>{ x.rows.reverse(); if(x.h) tb.appendChild(x.h); x.rows.forEach(r=>{ tb.appendChild(r); (r.__sapX||[]).forEach(e=>tb.appendChild(e)); }); }); tail.forEach(r=>tb.appendChild(r)); }
+    T.__sap={o,blocks,tail,dOf,H};
+    if(o.flt!==false) sapStrip(o,T);
+    sapFilter(o);
+    setTimeout(()=>{ sapFit(wrap); wrap.scrollTop=wrap.scrollHeight; },0);
+}
+function sapStrip(o,T){ const wrap=T.parentElement, id='sapf-'+o.box; if(document.getElementById(id)) return;
+    const s=document.createElement('div'); s.id=id; s.className='sapreg-flt pl-no-print-hide';
+    s.innerHTML=(o.dates===false?'':`<label>من تاريخ<input type="date" data-k="fr"></label><label>إلى تاريخ<input type="date" data-k="to"></label>`)+`<label style="flex:1">بحث<input type="search" data-k="q" placeholder="اسم / بيان / رقم / تاريخ"></label>`;
+    s.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>sapFilter(o)));
+    wrap.parentNode.insertBefore(s,wrap); }
+function sapFilter(o){ const T=sapTable(o); if(!T||!T.__sap) return; const S=T.__sap, s=document.getElementById('sapf-'+o.box), v=k=>s ? (s.querySelector(`[data-k="${k}"]`)||{}).value||'' : '';
+    const fr=v('fr'), to=v('to'), q=String(v('q')).trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)), on=!!(fr||to||q);
+    const norm=t=>String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    let cnt=0; const sums={}; (o.sum||[]).forEach(h=>sums[h]=0);
+    S.blocks.forEach(x=>{ let any=false; x.rows.forEach(r=>{ const d=S.dOf(r); const ok=(!fr||!d||d>=fr) && (!to||!d||d<=to) && (!q||norm(r.textContent).includes(q)); r.style.display=ok?'':'none'; if(!ok) (r.__sapX||[]).forEach(e=>{ if(e.style.display!=='none'){ e.dataset.sapHid='1'; e.style.display='none'; } }); else (r.__sapX||[]).forEach(e=>{ if(e.dataset.sapHid){ delete e.dataset.sapHid; e.style.display=''; } });
+        if(ok){ any=true; cnt++; (o.sum||[]).forEach(h=>{ const i=S.H.indexOf(h); if(i>=0&&r.cells[i]) sums[h]+=sapNum(r.cells[i].textContent); }); } }); if(x.h) x.h.style.display=any?'':'none'; });
+    if(o.foot===false) return;
+    S.tail.forEach(r=>{ if(sapKind(r,S.H.length)==='total') r.style.display='none'; });
+    let f=T.querySelector('tfoot.sapreg-foot'); if(!f){ f=document.createElement('tfoot'); f.className='sapreg-foot'; T.appendChild(f); }
+    const first=Math.min(...(o.sum||[]).map(h=>S.H.indexOf(h)).filter(i=>i>=0), S.H.length);
+    let html=`<td colspan="${Math.max(1,first)}">الإجمالي — ${cnt} مستند${on?' (بعد الفلتر)':''}</td>`;
+    for(let i=Math.max(1,first);i<S.H.length;i++){ const h=S.H[i]; html+= (o.sum||[]).includes(h) ? `<td class="n">${nfmt(sums[h])}</td>` : '<td></td>'; }
+    f.innerHTML='<tr>'+html+'</tr>';
+    if(on){ const w=T.parentElement; setTimeout(()=>{ w.scrollTop=w.scrollHeight; },0); }
+}
+function sapWatch(){ SAPREG.forEach(o=>{ const b=document.getElementById(o.box); if(!b || b.__sapObs) return;
+    let busy=false; const run=()=>{ if(busy) return; busy=true; ob.disconnect(); try{ sapApply(o); }catch(e){ console.warn('sapreg',o.box,e); } ob.observe(b,{childList:true,subtree:b.tagName!=='TBODY'}); busy=false; };
+    const ob=new MutationObserver(()=>run()); b.__sapObs=ob; ob.observe(b,{childList:true,subtree:b.tagName!=='TBODY'}); if(b.childNodes.length) run(); }); }
+function sapFit(w){ try{ if(!w || !w.offsetParent || innerWidth<901) return; const t=w.closest('.tab-content'), z=Number((t&&t.style.zoom)||1)||1, top=w.getBoundingClientRect().top;
+    const h=Math.floor((innerHeight-top-18)/z); w.style.maxHeight=Math.max(260,h)+'px'; }catch(e){} }
+function sapScrollActive(){ SAPREG.forEach(o=>{ const T=sapTable(o); if(T && T.offsetParent){ const w=T.parentElement; sapFit(w); w.scrollTop=w.scrollHeight; if(o.endView && innerWidth>=901){ const m=document.querySelector('main'), b=w.getBoundingClientRect().bottom; if(m && b>innerHeight) m.scrollTop+=b-innerHeight+16; } } }); }
+document.addEventListener('DOMContentLoaded',()=>setTimeout(sapWatch,0)); window.addEventListener('load',()=>setTimeout(sapWatch,50));
+{ const _sb=switchSub; switchSub=function(){ const r=_sb.apply(this,arguments); setTimeout(()=>{ sapWatch(); sapScrollActive(); },120); setTimeout(sapScrollActive,400); return r; };
+  const _st=switchTab; switchTab=function(){ const r=_st.apply(this,arguments); setTimeout(()=>{ sapWatch(); sapScrollActive(); },120); setTimeout(sapScrollActive,400); return r; };
+  window.addEventListener('resize',()=>setTimeout(sapScrollActive,120)); }
+</script>
+<style>
+.sapreg{border:1px solid #c9d3df !important;border-radius:4px !important;box-shadow:none !important;background:#fff}
+.sapreg > div:first-child:not(.sapreg-flt):not(.sapreg-scroll){background:linear-gradient(#f7f9fb,#e9eef4) !important;border-bottom:1px solid #c9d3df !important}
+.sapreg > div:first-child h3,.sapreg > div:first-child > span.font-bold{font-size:21px !important;font-weight:800 !important;color:#143553 !important}
+.sapreg-flt{display:flex;flex-wrap:wrap;gap:10px;padding:10px 14px;background:#f4f6f9;border-bottom:1px solid #c9d3df;border-top:1px solid #c9d3df}
+.sapreg-flt label{display:flex;flex-direction:column;gap:3px;font-size:16px;font-weight:700;color:#334155;margin:0;min-width:150px}
+.sapreg-flt input{font-size:17px;padding:6px 10px;border:1px solid #b7c3d0;border-radius:3px;background:#fffde7}
+.sapreg-scroll{max-height:62vh;overflow:auto !important}
+.sapreg-grid{width:100%;border-collapse:separate !important;border-spacing:0}
+.sapreg-grid thead{position:sticky;top:0;z-index:2}
+.sapreg-grid thead th{background:#dfe6ee !important;color:#1e293b !important;font-weight:800 !important;font-size:17px !important;padding:8px !important;border:1px solid #c9d3df !important;white-space:nowrap}
+.sapreg-grid tbody td{border:1px solid #dde3ea !important;padding:7px 8px !important;font-size:18px !important;font-weight:700}
+.sapreg-grid tbody tr:nth-child(even){background:#f7f9fc}.sapreg-grid tbody tr:hover{background:#fff6d6 !important}
+.sapreg-grid tfoot td{position:sticky;bottom:0;background:#e9eef4 !important;font-weight:800;font-size:18px;padding:8px !important;border-top:2px solid #1f4b73 !important;white-space:nowrap}
+.sapreg-grid tfoot td.n{text-align:left;direction:ltr}
+.sapreg-lite thead th{background:#dfe6ee !important;color:#1e293b !important;font-weight:800 !important}
+.sapreg-lite tbody tr:nth-child(even){background:#f7f9fc}.sapreg-lite tbody tr:hover{background:#fff6d6 !important}
+@media print{ .sapreg-scroll{max-height:none !important;overflow:visible !important} .sapreg-flt{display:none !important} .sapreg-grid thead,.sapreg-grid tfoot td{position:static} }
+</style>
 </body>
 </html>
