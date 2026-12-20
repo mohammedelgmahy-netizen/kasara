@@ -16365,8 +16365,7 @@ function ctotHtml(D, pg){ /* v1484 «صفحتين»: pg=1/2 = الصفحة ال�
    <td style="${B};font-size:22px;font-weight:800;padding:14px">${ctotNameHtml(D.name)}<div style="font-size:17px;margin-top:6px">كشف كميات مجمع${pg?' — صفحة '+nfmt(pg)+' من '+nfmt(2):''}</div></td>
    <td style="${B};width:24%;font-weight:800">${brandLogoSrc()?`<img src="${brandLogoSrc()}" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:8px;display:block;margin:0 auto 4px">`:''}كسارة الديار</td></tr>
    <tr><td colspan="2" style="${B};font-weight:700">من أول يوم ${dmy(D.first)} حتى ${dmy(todayISO())}</td></tr></table>
-  ${pg===2?'':`<table style="width:100%;border-collapse:collapse"><tr style="font-weight:800;background:#f1f5f9"><td style="${B}">الصنف</td><td style="${B}">عدد البونات</td><td style="${B}">الكمية (متر)</td></tr>${rows}
-  <tr style="font-weight:800;background:#f1f5f9"><td style="${B}">الإجمالي</td><td style="${B}">${nfmt(D.nb)}</td><td style="${B}">${Q(tq)}</td></tr></table>`}
+  
   ${(D.C||[]).length?(()=>{ /* v1484 «صفحة واحدة» + «في لخبطة»: جدول واحد، ولو العربيات أكتر من 12 كل سطر فيه عربيتين (الأعمدة متساوية والإجمالي جوه نفس الجدول) */ const b='border:1px solid #111;padding:'+(pg?ctotSplit(D).pad:4)+'px 6px;text-align:center;white-space:nowrap;', two=false /* محمد 20/12 «لو جت على صفحتين سهل» → عربية واحدة في السطر */, h=Math.ceil(D.C.length/(two?2:1)), mid='border-left:3px solid #111;';
    const hd=x=>`<td style="${b}">م</td><td style="${b}">الجرار</td><td style="${b}">المقطورة</td><td style="${b}">النقلات</td><td style="${b}${x||''}">الكمية</td>`;
    const cell=(c,k,x)=>c?`<td style="${b}">${nfmt(k+1)}</td><td style="${b}"><bdi style="unicode-bidi:isolate">${esc(c.tr)}</bdi></td><td style="${b}"><bdi style="unicode-bidi:isolate">${esc(c.tl)}</bdi></td><td style="${b}">${nfmt(c.n)}</td><td style="${b}${x||''}">${Q(c.q)}</td>`:`<td style="${b}"></td><td style="${b}"></td><td style="${b}"></td><td style="${b}"></td><td style="${b}${x||''}"></td>`;
@@ -16377,9 +16376,11 @@ function ctotHtml(D, pg){ /* v1484 «صفحتين»: pg=1/2 = الصفحة ال�
   <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:${two?15:17}px"><colgroup>${(two?cw.concat(cw):cw).map(w=>`<col style="width:${w}">`).join('')}</colgroup>
   <tr style="font-weight:800;background:#f1f5f9">${hd(two?mid:'')}${two?hd():''}</tr>${body}
   ${lastPg?`<tr style="font-weight:800;background:#f1f5f9;font-size:17px"><td style="${b}" colspan="${cols/2|0}">إجمالي النقلات: ${nfmt(D.nb)}</td><td style="${b}" colspan="${cols-(cols/2|0)}">إجمالي الكمية: ${Q(D.C.reduce((a,c)=>a+c.q,0))} متر</td></tr>`:''}</table>`; })():''}
+  ${pg===1?'':`<div style="font-size:18px;font-weight:800;margin:14px 0 4px">إجمالي الكميات بالأصناف</div><table style="width:100%;border-collapse:collapse"><tr style="font-weight:800;background:#f1f5f9"><td style="${B}">الصنف</td><td style="${B}">عدد البونات</td><td style="${B}">الكمية (متر)</td></tr>${rows}
+  <tr style="font-weight:800;background:#f1f5f9"><td style="${B}">إجمالي الكميات</td><td style="${B}">${nfmt(D.nb)}</td><td style="${B}">${Q(tq)}</td></tr></table>`}
 </div>`,1.1); }
 function ctotSplit(D){ /* صفحة A4 ≈ 1270px على عرض 900: الصفحة الأولى بعد الهيدر والأصناف، التانية بعد الهيدر بس؛ لو العربيات كتير السطور بتصغر عشان يفضلوا صفحتين */
-    const n=(D.C||[]).length, top1=330+56*(D.S.length+2), top2=290; let rh=40, fs=17, pad=4;
+    const n=(D.C||[]).length, top1=290, top2=330+56*(D.S.length+2); /* «عدد العربيات فوق والأصناف تحت» */ let rh=40, fs=17, pad=4;
     const H=1180, cap=h=>Math.max(0,Math.floor((H-h)/rh)); let c1=cap(top1), c2=cap(top2+60);
     if(n>c1+c2){ rh=Math.max(16,Math.floor((2*H-top1-top2-60)/n)); fs=Math.max(10,Math.min(17,Math.round(rh*0.5))); pad=0; c1=cap(top1); }
     return {k1:Math.min(n,c1), fs, pad, rh, two:n>c1}; }
