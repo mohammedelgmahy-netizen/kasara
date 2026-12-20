@@ -625,7 +625,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1483</span><span class="text-emerald-400 font-bold">الإصدار 1483</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1484</span><span class="text-emerald-400 font-bold">الإصدار 1483</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -16342,11 +16342,12 @@ function supBalRender(){ try{ const box=document.getElementById('supbal-pg'); if
 /* v1406 محمد 2026-12-09 «كشف لكل عميل لوحده … من يوم ما اشتغل … اللي اخده واللي دفعه والمتبقي» — عرض بس، من الحركات من أول يوم (من غير قفل على كشف محفوظ)، ما بيكتبش حاجة */
 function ctotNames(){ const seen=new Set(), L=[]; visClients().forEach(c=>{ const k=normName(c.name); if(!c.name||seen.has(k)) return; seen.add(k); L.push(c.name); }); return L.sort((a,b)=>a.localeCompare(b,'ar')); }
 function ctotData(name){ const bons=clientBons(name,'',''), rows=getClientAccountRowsAll(name), S={}; let bv=0;
+    const C={}; bons.forEach(r=>{ const k=(r.tractor||'-')+'|'+(r.trailer||'-'); const c=C[k]||(C[k]={tr:r.tractor||'-', tl:r.trailer||'-', n:0, q:0}); c.n++; c.q+=bonQtyTotal(r); }); /* v1484 محمد 20/12 «كل عربية جابت كام نقلة» — عرض بس */
     bons.forEach(r=>{ const pr=Number(r.price)||0; DL_SIZES.forEach(sz=>{ const v=Number((r.q||{})[sz.key])||0; if(!v) return; const o=S[sz.key]||(S[sz.key]={l:sz.label||sz.name||sz.key,q:0,v:0,n:0}); o.q+=v; o.v+=v*pr; o.n++; }); bv+=Number(bonValue(r))||0; });
     let deb=0,paid=0,np=0,open=0,first=''; rows.forEach(r=>{ if(r.openAdj || r.xfer){ open+=(r.debit||0)-(r.credit||0); return; } deb+=r.debit||0; if(r.credit>0){ paid+=r.credit; np++; } if(r.date&&(!first||r.date<first)) first=r.date; });
     const took=deb+(open>0?open:0), paidT=paid+(open<0?-open:0);
     const adj=Math.round((clientBalAt(name,todayISO())-(took-paidT))*100)/100; /* v1408: فرق الكشوفات المحفوظة عشان الرصيد = أرصدة العملاء */
-    return {name, first, S:Object.values(S), nb:bons.length, other:deb-bv, open, adj, took:took+adj, paid:paidT, np, bal:took+adj-paidT}; }
+    return {name, first, S:Object.values(S), C:Object.values(C).sort((x,y)=>y.n-x.n||y.q-x.q), nb:bons.length, other:deb-bv, open, adj, took:took+adj, paid:paidT, np, bal:took+adj-paidT}; }
 /* v1409 محمد «شوف الاسم عامل ازاي»: اسم فيه إنجليزي (شركهR S) كان بيتلخبط في صورة الواتساب (html2canvas ما بيعرفش يرتب عربي+إنجليزي في سطر واحد) — كل جزء في صندوق لوحده */
 function ctotNameHtml(name){ const esc=escapeHtmlSafe, box=(t,ltr)=>`<span${ltr?' dir="ltr"':''} style="display:inline-block;white-space:pre">${esc(t)}</span>`;
     const parts=String(name||'').trim().match(/[A-Za-z0-9][A-Za-z0-9 .&\-]*|[^A-Za-z0-9]+/g)||[];
@@ -16365,6 +16366,9 @@ function ctotHtml(D){ /* v1407 محمد «ايع الشكل ده» + «المس�
    <tr><td colspan="2" style="${B};font-weight:700">من أول يوم ${dmy(D.first)} حتى ${dmy(todayISO())}</td></tr></table>
   <table style="width:100%;border-collapse:collapse"><tr style="font-weight:800;background:#f1f5f9"><td style="${B}">الصنف</td><td style="${B}">عدد البونات</td><td style="${B}">الكمية (متر)</td><td style="${B}">القيمة</td></tr>${rows}
   <tr style="font-weight:800;background:#f1f5f9"><td style="${B}">إجمالي المبيعات</td><td style="${B}">${nfmt(D.nb)}</td><td style="${B}">${Q(tq)}</td><td style="${B}">${E(D.took)}</td></tr></table>
+  ${(D.C||[]).length?`<div style="font-size:19px;font-weight:800;margin:14px 0 6px">عدد النقلات لكل عربية (${nfmt(D.C.length)} عربية)</div>
+  <table style="width:100%;border-collapse:collapse"><tr style="font-weight:800;background:#f1f5f9"><td style="${B}">م</td><td style="${B}">الجرار</td><td style="${B}">المقطورة</td><td style="${B}">عدد النقلات</td><td style="${B}">الكمية (متر)</td></tr>${D.C.map((c,i)=>`<tr><td style="${B}">${i+1}</td><td style="${B}">${esc(c.tr)}</td><td style="${B}">${esc(c.tl)}</td><td style="${B}">${nfmt(c.n)}</td><td style="${B}">${Q(c.q)}</td></tr>`).join('')}
+  <tr style="font-weight:800;background:#f1f5f9"><td style="${B}" colspan="3">الإجمالي</td><td style="${B}">${nfmt(D.nb)}</td><td style="${B}">${Q(D.C.reduce((a,c)=>a+c.q,0))}</td></tr></table>`:''}
   <div style="height:14px"></div>
   <table style="width:100%;border-collapse:collapse">${sl('إجمالي المبيعات',E(D.took))}${sl('إجمالي التحصيلات ('+D.np+' دفعة)','− '+E(D.paid))}${sl(Math.round(D.bal)<0?'الرصيد المستحق له':'الرصيد المستحق عليه',E(Math.abs(D.bal)),1)}</table></div>`,1.1); }
 function ctotRender(){ try{ const box=document.getElementById('ctot-pg'); if(!box) return; const N=ctotNames(); if(!N.length){ box.innerHTML='<div class="mp-bar">لا يوجد عملاء</div>'; return; }
