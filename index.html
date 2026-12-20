@@ -16367,11 +16367,15 @@ function ctotHtml(D){ /* v1407 محمد «ايع الشكل ده» + «المس�
    <tr><td colspan="2" style="${B};font-weight:700">من أول يوم ${dmy(D.first)} حتى ${dmy(todayISO())}</td></tr></table>
   <table style="width:100%;border-collapse:collapse"><tr style="font-weight:800;background:#f1f5f9"><td style="${B}">الصنف</td><td style="${B}">عدد البونات</td><td style="${B}">الكمية (متر)</td></tr>${rows}
   <tr style="font-weight:800;background:#f1f5f9"><td style="${B}">الإجمالي</td><td style="${B}">${nfmt(D.nb)}</td><td style="${B}">${Q(tq)}</td></tr></table>
-  ${(D.C||[]).length?(()=>{ /* v1484 «صفحة واحدة»: سطور أصغر، ولو العربيات أكتر من 12 الجدول بيتقسم نصين جنب بعض */ const b='border:1px solid #111;padding:3px 6px;text-align:center;', two=D.C.length>12, h=Math.ceil(D.C.length/(two?2:1));
-   const tb=(L,o)=>`<table style="width:100%;border-collapse:collapse;font-size:${two?15:17}px"><tr style="font-weight:800;background:#f1f5f9"><td style="${b}">م</td><td style="${b}">الجرار</td><td style="${b}">المقطورة</td><td style="${b}">النقلات</td><td style="${b}">الكمية</td></tr>${L.map((c,i)=>`<tr><td style="${b}">${o+i+1}</td><td style="${b}">${esc(c.tr)}</td><td style="${b}">${esc(c.tl)}</td><td style="${b}">${nfmt(c.n)}</td><td style="${b}">${Q(c.q)}</td></tr>`).join('')}</table>`;
+  ${(D.C||[]).length?(()=>{ /* v1484 «صفحة واحدة» + «في لخبطة»: جدول واحد، ولو العربيات أكتر من 12 كل سطر فيه عربيتين (الأعمدة متساوية والإجمالي جوه نفس الجدول) */ const b='border:1px solid #111;padding:4px 6px;text-align:center;white-space:nowrap;', two=D.C.length>12, h=Math.ceil(D.C.length/(two?2:1)), mid='border-left:3px solid #111;';
+   const hd=x=>`<td style="${b}">م</td><td style="${b}">الجرار</td><td style="${b}">المقطورة</td><td style="${b}">النقلات</td><td style="${b}${x||''}">الكمية</td>`;
+   const cell=(c,k,x)=>c?`<td style="${b}">${nfmt(k+1)}</td><td style="${b}">${esc(c.tr)}</td><td style="${b}">${esc(c.tl)}</td><td style="${b}">${nfmt(c.n)}</td><td style="${b}${x||''}">${Q(c.q)}</td>`:`<td style="${b}"></td><td style="${b}"></td><td style="${b}"></td><td style="${b}"></td><td style="${b}${x||''}"></td>`;
+   let body=''; for(let k=0;k<h;k++) body+=`<tr>${cell(D.C[k],k,two?mid:'')}${two?cell(D.C[k+h],k+h):''}</tr>`;
+   const cols=two?10:5, cw=two?['5%','13%','13%','8%','11%']:['8%','28%','28%','16%','20%'];
    return `<div style="font-size:18px;font-weight:800;margin:10px 0 4px">عدد النقلات لكل عربية (${nfmt(D.C.length)} عربية)</div>
-  <div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1">${tb(D.C.slice(0,h),0)}</div>${two?`<div style="flex:1">${tb(D.C.slice(h),h)}</div>`:''}</div>
-  <table style="width:100%;border-collapse:collapse;margin-top:-1px"><tr style="font-weight:800;background:#f1f5f9"><td style="${B}">إجمالي النقلات ${nfmt(D.nb)}</td><td style="${B}">إجمالي الكمية ${Q(D.C.reduce((a,c)=>a+c.q,0))} متر</td></tr></table>`; })():''}
+  <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:${two?15:17}px"><colgroup>${(two?cw.concat(cw):cw).map(w=>`<col style="width:${w}">`).join('')}</colgroup>
+  <tr style="font-weight:800;background:#f1f5f9">${hd(two?mid:'')}${two?hd():''}</tr>${body}
+  <tr style="font-weight:800;background:#f1f5f9;font-size:17px"><td style="${b}" colspan="${cols/2|0}">إجمالي النقلات: ${nfmt(D.nb)}</td><td style="${b}" colspan="${cols-(cols/2|0)}">إجمالي الكمية: ${Q(D.C.reduce((a,c)=>a+c.q,0))} متر</td></tr></table>`; })():''}
 </div>`,1.1); }
 function ctotRender(){ try{ const box=document.getElementById('ctot-pg'); if(!box) return; const N=ctotNames(); if(!N.length){ box.innerHTML='<div class="mp-bar">لا يوجد عملاء</div>'; return; }
     const sel=N.includes(window.__ctotName)?window.__ctotName:N[0]; window.__ctotName=sel;
