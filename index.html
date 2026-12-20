@@ -625,7 +625,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1482</span><span class="text-emerald-400 font-bold">الإصدار 1480</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1483</span><span class="text-emerald-400 font-bold">الإصدار 1483</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -11787,7 +11787,10 @@ function deleteDailyLog(id){
 /* ===================== إضافات احترافية ===================== */
 /* ---- صور + واتساب لأي كارت ---- */
 // html2canvas بيقيس خط الأساس بـimg؛ Tailwind بيخلي img block فالنص بينزل لتحت في الصورة — نصلحه وقت الرسم بس
-async function H2C(box){ const st=document.createElement('style'); st.textContent='img{display:inline-block !important}'; document.head.appendChild(st); try{ return await html2canvas(box,{backgroundColor:'#ffffff',scale:2}); } finally{ st.remove(); } }
+/* v1483 محمد 20/12 «الصور ما بتظهرش أصلاً، بيفضل يحمّل»: على الموبايل الصورة بتتعمل بدقة 1.5 بدل 2 (أخف على الذاكرة)، ولو صورة علّقت أكتر من 45 ثانية بتقف وتقول بدل ما تفضل تحمّل */
+async function H2C(box){ const st=document.createElement('style'); st.textContent='img{display:inline-block !important}'; document.head.appendChild(st);
+    const phone = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+    try{ return await Promise.race([ html2canvas(box,{backgroundColor:'#ffffff',scale:phone?1.5:2, imageTimeout:5000, logging:false}), new Promise((_,no)=>setTimeout(()=>no(new Error('h2c-timeout')),45000)) ]); } finally{ st.remove(); } }
 async function elementToFile(el, name){
     await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
     const box=document.createElement('div'); box.style.cssText='position:fixed;left:-10000px;top:0;width:900px;background:#fff;padding:18px;direction:rtl;color:#000;font-family:inherit';
@@ -14571,13 +14574,14 @@ function bonsTableHtml(rows, withNet, compact, pg){
 }
 async function htmlToFiles(sections){
     await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-    const files=[];
+    const files=[], N=sections.length; let i=0;
     for(const [name, html] of sections){
+        i++; { const w=document.getElementById('wa-status'); if(w && N>1) w.textContent=`بجهّز صورة ${i} من ${N}...`; } await new Promise(r=>setTimeout(r,20)); /* v1483: العدّاد بيبان وهو بيجهز */
         const box=document.createElement('div'); box.style.cssText='position:fixed;left:-10000px;top:0;width:900px;background:#fff;padding:18px;direction:rtl;color:#000';
         box.innerHTML=html; document.body.appendChild(box);
         /* v1305: لو الجدول أعرض من 900 الصندوق يوسع عشان مفيش أعمدة تتقص من الشمال */
         if(box.scrollWidth>box.clientWidth+1) box.style.width=(box.scrollWidth+4)+'px';
-        try{ const canvas=await H2C(box); const blob=await new Promise(r=>canvas.toBlob(r,'image/png')); files.push(new File([blob], name.replace(/[\\/:*?"<>|]/g,'-')+'.png', {type:'image/png'})); }
+        try{ const canvas=await H2C(box); const blob=await new Promise(r=>canvas.toBlob(r,'image/png')); canvas.width=canvas.height=0; if(!blob) throw new Error('blob'); files.push(new File([blob], name.replace(/[\\/:*?"<>|]/g,'-')+'.png', {type:'image/png'})); }
         finally{ box.remove(); }
     }
     return files;
