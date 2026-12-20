@@ -606,7 +606,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1477</span><span class="text-emerald-400 font-bold">الإصدار 1476</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1479</span><span class="text-emerald-400 font-bold">الإصدار 1479</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -11422,14 +11422,25 @@ async function shareViaWhatsApp(day){
     const openText=()=>waSendText(txt);
     let files=[]; try{ files = await reportImageFiles(d); }catch(e){ console.warn('report images', e); }
     const st=document.getElementById('wa-status'), btn=document.getElementById('wa-send'); if(!st) return;
-    const canFiles = files.length && navigator.canShare && navigator.canShare({files});
     st.textContent = files.length ? `جاهز: ${files.length} صور` : 'مقدرتش أعمل الصور. اتأكد إن النت شغال وجرّب تاني.';
+    waShareButton(m, st, btn, files, 'الصور اتنزلت — ابعتها من واتساب.');
+}
+/* v1479 محمد 20/12 «لما باجي اشارك صور الواتساب… الصور ما بتتبعتش» (12 صورة بونات عماد):
+   كروم على الموبايل بيرفض يشارك أكتر من 10 صور مرة واحدة، فالبرنامج كان بينزّلهم بدل ما يفتح واتساب.
+   دلوقتي الصور بتتبعت 10 10: أول دوسة تفتح واتساب بأول 10، والزرار يكتب «ابعت الباقي» للباقي. */
+function waShareButton(m, st, btn, files, dlMsg){
+    const MAXF=10, parts=[]; for(let i=0;i<files.length;i+=MAXF) parts.push(files.slice(i,i+MAXF));
+    const canFiles = files.length && navigator.canShare && parts.every(p=>{ try{ return navigator.canShare({files:p}); }catch(e){ return false; } });
+    let pi=0;
+    const lbl=()=>{ btn.innerHTML = '<i class="fa-brands fa-whatsapp"></i> ' + (parts.length>1 ? (pi? `ابعت الباقي (${pi+1} من ${parts.length})` : `ابعت (1 من ${parts.length})`) : 'ابعت'); };
+    if(canFiles && parts.length>1){ lbl(); st.textContent += ` — هيتبعتوا على ${parts.length} مرات (كل مرة 10 صور بالكتير)`; }
     btn.disabled=false; btn.style.opacity='1';
     btn.onclick = async ()=>{
         if(canFiles){
-            try{ await navigator.share({files}); m.remove(); return; }catch(e){ if(e && e.name==='AbortError') return; }
+            try{ await navigator.share({files:parts[pi]}); }catch(e){ if(e && e.name==='AbortError') return; pi=-1; }
+            if(pi>=0){ pi++; if(pi>=parts.length){ m.remove(); return; } lbl(); st.textContent=`اتبعت ${pi*MAXF} صورة — دوس «ابعت الباقي» للباقي`; return; }
         }
-        if(files.length){ files.forEach(f=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); }); st.textContent='الصور اتنزلت — ابعتها من واتساب.'; }
+        if(files.length){ files.forEach(f=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); }); st.textContent=dlMsg; }
         else m.remove();
     };
 }
@@ -11786,14 +11797,8 @@ function shareImagesModal(title, filesPromise){
     document.body.appendChild(m);
     Promise.resolve(filesPromise).then(f=>[].concat(f||[])).catch(e=>{ console.warn(e); return []; }).then(files=>{
         const st=document.getElementById('wa-status'), btn=document.getElementById('wa-send'); if(!st) return;
-        const canFiles = files.length && navigator.canShare && navigator.canShare({files});
-        st.textContent = files.length ? 'جاهز' : 'مقدرتش أعمل الصورة. اتأكد إن النت شغال وجرّب تاني.';
-        btn.disabled=false; btn.style.opacity='1';
-        btn.onclick=async()=>{
-            if(canFiles){ try{ await navigator.share({files}); m.remove(); return; }catch(e){ if(e && e.name==='AbortError') return; } }
-            if(files.length){ files.forEach(f=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); }); st.textContent='الصورة اتنزلت — ابعتها من واتساب.'; }
-            else m.remove();
-        };
+        st.textContent = files.length ? (files.length>1 ? `جاهز: ${files.length} صور` : 'جاهز') : 'مقدرتش أعمل الصورة. اتأكد إن النت شغال وجرّب تاني.';
+        waShareButton(m, st, btn, files, 'الصورة اتنزلت — ابعتها من واتساب.');
     });
 }
 async function reportPartFiles(names, d){
@@ -14567,7 +14572,7 @@ function shareBonsWA(){
        v1306 محمد «كبر الخط شوية علشان اعرف اقرأ»: خط 20px، الأعمدة الفاضية في كل البونات مخفية، ولحد 15 بون في الصفحة (بيتوزعوا بالتساوي)
        v1307 محمد: شريط عدد البونات/التكعيب/صافي السن مرة واحدة بس تحت الجدول في آخر صفحة */
     const BIG=`<style>.wa-big .rep-tbl th,.wa-big .rep-tbl td{font-size:20px;padding:7px 9px;font-weight:700}.wa-big .rep-tbl td div{font-size:18px !important}.wa-big .rep-tbl td b{font-size:20px !important}.wa-big .rep-head{font-size:20px}.wa-big .rep-head img{width:60px;height:60px}.wa-big .rep-head div{font-size:16px !important}.wa-big .rep-head div div:first-child{font-size:24px !important}.wa-big .rep-head>div:last-child{font-size:24px !important}</style>`;
-    const PER=15, nP=Math.ceil(rows.length/PER), per=Math.ceil(rows.length/nP), secs=[];
+    const PER=15, nP=Math.min(10, Math.ceil(rows.length/PER)), per=Math.ceil(rows.length/nP), secs=[]; /* v1479 محمد 20/12 «خليه يبعت ال 12 على بعض»: واتساب من كروم بياخد 10 صور بالكتير في المرة، فالبونات الكتير بتتوزع على 10 صور بالكتير (الصورة بتطول شوية بدل ما تزيد صور) */
     for(let p=0;p<nP;p++){ const part=rows.slice(p*per,(p+1)*per), last=p===nP-1, pl=nP>1?`صفحة ${p+1} من ${nP}`:'';
         secs.push(['البونات'+(lbl?'-'+lbl:'')+(nP>1?'-'+(p+1):''), `${BIG}<div class="rep-sec wa-big" style="white-space:nowrap">${repHeadTxt('البونات'+(pl?' — '+pl:''), esc(lbl))}${bonsTableHtml(part,false,true,{off:p*per,all:rows,foot:last,noWorker:true})}</div>`]); }
     shareImagesModal('البونات'+(lbl?' — '+lbl:''), htmlToFiles(secs));
