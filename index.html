@@ -606,7 +606,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1479</span><span class="text-emerald-400 font-bold">الإصدار 1479</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1480</span><span class="text-emerald-400 font-bold">الإصدار 1480</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -11433,11 +11433,12 @@ function waShareButton(m, st, btn, files, dlMsg){
     btn.disabled=false; btn.style.opacity='1';
     if(canFiles && parts.length>1){
         /* محمد 20/12 «اختار انا اول 10 من 1 ل10 ومن 11 ل20 من 21 ل30 وهكذا»: زرار لكل 10 صور، تدوس على اللي عاوزه */
-        st.textContent += ` — كل زرار بيبعت 10 صور`;
+        st.innerHTML = `عدد الصور: <b style="font-size:20px;color:#0f172a">${files.length}</b> — كل زرار بيبعت 10 صور`;
+        const ORD=['أول','تاني','تالت','رابع','خامس','سادس','سابع','تامن','تاسع','عاشر'];
         const box=document.createElement('div'); box.style.cssText='display:flex;flex-direction:column;gap:8px';
         parts.forEach((p,k)=>{ const a=k*MAXF+1, b=k*MAXF+p.length, x=document.createElement('button');
-            x.style.cssText=btn.style.cssText; x.innerHTML=`<i class="fa-brands fa-whatsapp"></i> ابعت الصور من ${a} لـ ${b}`;
-            x.onclick=async()=>{ try{ await navigator.share({files:p}); x.style.background='#64748b'; x.innerHTML=`✓ اتبعتت الصور من ${a} لـ ${b}`; }catch(e){ if(!(e && e.name==='AbortError')) dl(); } };
+            x.style.cssText=btn.style.cssText; const nm=`${ORD[k]||('رقم '+(k+1))} ${p.length===MAXF?'10 صور':p.length+' صور'} (من ${a} لـ ${b})`; x.innerHTML=`<i class="fa-brands fa-whatsapp"></i> ابعت ${nm}`;
+            x.onclick=async()=>{ try{ await navigator.share({files:p}); x.style.background='#64748b'; x.innerHTML=`✓ اتبعت ${nm}`; }catch(e){ if(!(e && e.name==='AbortError')) dl(); } };
             box.appendChild(x); });
         btn.replaceWith(box); return;
     }
@@ -14574,7 +14575,7 @@ function bonsWASecs(){
        v1306 محمد «كبر الخط شوية علشان اعرف اقرأ»: خط 20px، الأعمدة الفاضية في كل البونات مخفية، ولحد 15 بون في الصفحة (بيتوزعوا بالتساوي)
        v1307 محمد: شريط عدد البونات/التكعيب/صافي السن مرة واحدة بس تحت الجدول في آخر صفحة */
     const BIG=`<style>.wa-big .rep-tbl th,.wa-big .rep-tbl td{font-size:20px;padding:7px 9px;font-weight:700}.wa-big .rep-tbl td div{font-size:18px !important}.wa-big .rep-tbl td b{font-size:20px !important}.wa-big .rep-head{font-size:20px}.wa-big .rep-head img{width:60px;height:60px}.wa-big .rep-head div{font-size:16px !important}.wa-big .rep-head div div:first-child{font-size:24px !important}.wa-big .rep-head>div:last-child{font-size:24px !important}</style>`;
-    const PER=15, nP=Math.min(10, Math.ceil(rows.length/PER)), per=Math.ceil(rows.length/nP), secs=[]; /* v1479 محمد 20/12 «خليه يبعت ال 12 على بعض»: واتساب من كروم بياخد 10 صور بالكتير في المرة، فالبونات الكتير بتتوزع على 10 صور بالكتير (الصورة بتطول شوية بدل ما تزيد صور) */
+    const PER=15, nP=Math.ceil(rows.length/PER), per=Math.ceil(rows.length/nP), secs=[]; /* v1480 محمد 20/12 «اول 10 صور، تاني 10 صور، تالت 10 صور اشاركهم»: رجع 15 بون في الصورة (حد الـ10 صور من v1479 اتشال)، والإرسال بزراير كل 10 صور */
     for(let p=0;p<nP;p++){ const part=rows.slice(p*per,(p+1)*per), last=p===nP-1, pl=nP>1?`صفحة ${p+1} من ${nP}`:'';
         secs.push(['البونات'+(lbl?'-'+lbl:'')+(nP>1?'-'+(p+1):''), `${BIG}<div class="rep-sec wa-big" style="white-space:nowrap">${repHeadTxt('البونات'+(pl?' — '+pl:''), esc(lbl))}${bonsTableHtml(part,false,true,{off:p*per,all:rows,foot:last,noWorker:true})}</div>`]); }
     return {title:'البونات'+(lbl?' — '+lbl:''), name:'البونات'+(lbl?'-'+lbl:''), secs};
