@@ -3,6 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<script>/* v1481 محمد 20/12 «خليه زي ما هوا… بس يتناسق مع حجم الفون»: الموبايل لو اتفتح على «موقع للكمبيوتر» كان بيعرض الصفحة متكبرة والشمال مقطوع (عرض 980 بمقاس 1 والتكبير/التصغير مقفول).
+   البرنامج بيعرف ده لوحده ويصغّر الصفحة كلها على قد عرض الشاشة (الشكل زي ما هو). */
+(function(){ try{
+  var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+  function lw(){ return document.documentElement.clientWidth||innerWidth; }
+  function deskOnPhone(){ var sw=screen.width||0; return coarse && sw>0 && sw<700 && lw() > sw*1.25; }
+  if(!deskOnPhone()) return;
+  var m=document.querySelector('meta[name=viewport]');
+  function fit(){ if(!deskOnPhone()) return; var w=lw(), s=Math.round(screen.width/w*1000)/1000;
+    m.setAttribute('content','width='+w+', initial-scale='+s+', minimum-scale='+s+', maximum-scale='+s+', user-scalable=no, viewport-fit=cover');
+    document.documentElement.classList.add('phone-desk'); }
+  /* محمد «تكون ثابتة… مش كل شوية تتغير وتتحرك»: بيتظبط مرة واحدة أول ما الصفحة تفتح، والتكبير/التصغير بالصوابع مقفول؛ بيتعاد بس لو الموبايل اتلف بالعرض */
+  fit(); addEventListener('orientationchange', function(){ setTimeout(fit, 300); });
+}catch(e){} })();</script>
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body{overflow-x:hidden}#acct-clients-tbl th,#acct-clients-tbl td{border:1px solid #475569 !important}#acct-clients-tbl{border-collapse:collapse}
 </style>
 <script>(function(){var b=function(e){e.preventDefault();};document.addEventListener("gesturestart",b,{passive:false});document.addEventListener("gesturechange",b,{passive:false});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});document.addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault();},{passive:false});document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&["+","-","=","_","0"].indexOf(e.key)>=0)e.preventDefault();});var lt=0;document.addEventListener("touchend",function(e){var n=Date.now();if(n-lt<300&&!(e.target.closest&&e.target.closest("input,textarea,select")))e.preventDefault();lt=n;},{passive:false});})();</script>
@@ -433,6 +447,10 @@ div.dlq-on:has(> input[id^="dl-q-"]){display:block}</style>
 #tab-pl, #tab-pl > *, #pl-print-area{ max-width:100%; min-width:0; }
 #tab-pl .text-white, #tab-pl .bg-slate-800 *, #tab-pl .bg-slate-900 *, #tab-pl [class*="bg-slate-8"] , #tab-pl [class*="bg-slate-9"]{ color:#fff !important; }
 </style>
+<style id="phone-desk-side">/* v1481 محمد 20/12 «كبر الايقونات… خليهم يوصلوا ب اخر الخط الاحمر» (حوالي تلات أرباع طول الشاشة): أزرار الشريط الجانبي على الموبايل أكبر — الموبايل بس */
+html.phone-desk aside#sidebar .tab-btn{padding:17px 6px !important;font-size:18px !important;gap:9px !important}
+html.phone-desk aside#sidebar .tab-btn .nav-ic{width:36px !important;height:36px !important;flex:0 0 36px !important;font-size:20px !important}
+</style>
 <style id="coarse-side">/* موبايل بوضع سطح المكتب: الشريط الجانبي أعرض لحد الخط اللي محمد رسمه (~ سدس الشاشة) والأسماء جنب الأيقونة — 2026-11-16 */
 @media (pointer:coarse) and (min-width:700px) and (max-width:1100px){
   aside#sidebar{width:17.5vw !important;min-width:150px !important}
@@ -606,7 +624,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1480</span><span class="text-emerald-400 font-bold">الإصدار 1480</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1481</span><span class="text-emerald-400 font-bold">الإصدار 1480</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
