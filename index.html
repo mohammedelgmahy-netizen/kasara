@@ -863,15 +863,13 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                         <!-- v1403 محمد 2026-12-09 «بلاش من بون ل بون بقي هبحث بالتاريخ»: خانتين من بون/إلى بون اتخفوا (فاضيين = مفيش فلتر بون). عرض بس --><span style="display:none" class="inline-flex items-center gap-1 text-xs font-bold text-slate-600">من بون <input id="dl-bon-from" type="number" inputmode="numeric" oninput="renderDailyLog()" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold w-20"> إلى بون <input id="dl-bon-to" type="number" inputmode="numeric" oninput="renderDailyLog()" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold w-20"></span>
                         <button type="button" id="dl-pay-kind" value="ALL" onclick="dlPayKindNext(this)" class="bg-white border border-amber-500 text-amber-700 rounded px-3 py-1 text-xs font-bold">نقدي + آجل (الكل)</button>
                         <select id="dl-filter-client" onchange="renderDailyLog()" style="display:none" class="bg-white border border-slate-200 rounded px-2 py-1 text-xs"></select>
-                        <button onclick="printSinBreakdown()" title="طباعة صافي السن" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-1 rounded text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-print"></i><span>طباعة</span></button>
                         <button onclick="exportDailyLogExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i><span>إكسيل</span></button>
                     </div>
                 </div>
                 <div id="dl-print-head" style="display:none" class="px-4 py-3 border-b border-slate-100 flex flex-wrap justify-between text-sm font-bold text-slate-700"></div>
                 <div class="pl-no-print-hide flex flex-wrap gap-2 px-3 pt-3">
+                    <!-- v1479 محمد 20/12 «بلاش بند الطباعة ده خالص… خليها مشاركة واتساب وخلاص»: زراير طباعة/طباعة البونات/طباعة كمية السن اتشالت من سجل البونات -->
                     <button type="button" onclick="shareBonsWA()" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-1.5 rounded"><i class="fa-brands fa-whatsapp"></i> واتساب البونات</button>
-                    <button type="button" onclick="printBonsOnly()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded">🖨️ طباعة البونات</button>
-                    <button type="button" onclick="printSinOnly()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded">🖨️ طباعة كمية السن</button>
                 </div>
                 <div id="dl-sin-summary" class="grid grid-cols-2 md:grid-cols-4 gap-1 px-3 py-2 text-center"></div>
                 <div id="dl-tip-box" class="mx-3 mb-3 p-3 rounded-lg bg-lime-50 border border-lime-200 flex flex-wrap items-center gap-3 text-sm"></div>
