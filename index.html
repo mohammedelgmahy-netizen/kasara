@@ -625,7 +625,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1484</span><span class="text-emerald-400 font-bold">الإصدار 1483</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1485</span><span class="text-emerald-400 font-bold">الإصدار 1483</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -16362,29 +16362,29 @@ function ctotHtml(D, pg){ /* v1484 «صفحتين»: pg=1/2 = الصفحة ال�
  const sl=(l,v,bg)=>`<tr style="font-weight:800${bg?';background:#f1f5f9':''}"><td style="${B};width:55%">${l}</td><td style="${B}">${v}</td></tr>`;
  return sheetDark(`<div class="cs-sheet" style="direction:rtl;color:#111;font-size:18px;font-weight:700;min-width:560px;max-width:900px;margin:0 auto">
   <table style="width:100%;border-collapse:collapse;margin-bottom:-1px"><tr>
-   <td style="${B};font-size:22px;font-weight:800;padding:14px">${ctotNameHtml(D.name)}<div style="font-size:17px;margin-top:6px">كشف كميات مجمع${pg?' — صفحة '+nfmt(pg)+' من '+nfmt(2):''}</div></td>
+   <td style="${B};font-size:22px;font-weight:800;padding:14px">${ctotNameHtml(D.name)}<div style="font-size:17px;margin-top:6px">كشف كميات مجمع${pg?' — صفحة '+nfmt(pg)+' من '+nfmt(ctotSplit(D).pages.length):''}</div></td>
    <td style="${B};width:24%;font-weight:800">${brandLogoSrc()?`<img src="${brandLogoSrc()}" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:8px;display:block;margin:0 auto 4px">`:''}كسارة الديار</td></tr>
    <tr><td colspan="2" style="${B};font-weight:700">من أول يوم ${dmy(D.first)} حتى ${dmy(todayISO())}</td></tr></table>
   
   ${(D.C||[]).length?(()=>{ /* v1484 «صفحة واحدة» + «في لخبطة»: جدول واحد، ولو العربيات أكتر من 12 كل سطر فيه عربيتين (الأعمدة متساوية والإجمالي جوه نفس الجدول) */ const b='border:1px solid #111;padding:'+(pg?ctotSplit(D).pad:4)+'px 6px;text-align:center;white-space:nowrap;', two=false /* محمد 20/12 «لو جت على صفحتين سهل» → عربية واحدة في السطر */, h=Math.ceil(D.C.length/(two?2:1)), mid='border-left:3px solid #111;';
    const hd=x=>`<td style="${b}">م</td><td style="${b}">الجرار</td><td style="${b}">المقطورة</td><td style="${b}">النقلات</td><td style="${b}${x||''}">الكمية</td>`;
    const cell=(c,k,x)=>c?`<td style="${b}">${nfmt(k+1)}</td><td style="${b}"><bdi style="unicode-bidi:isolate">${esc(c.tr)}</bdi></td><td style="${b}"><bdi style="unicode-bidi:isolate">${esc(c.tl)}</bdi></td><td style="${b}">${nfmt(c.n)}</td><td style="${b}${x||''}">${Q(c.q)}</td>`:`<td style="${b}"></td><td style="${b}"></td><td style="${b}"></td><td style="${b}"></td><td style="${b}${x||''}"></td>`;
-   const P=pg?ctotSplit(D):null, k0=pg===2?P.k1:0, k9=pg===1?P.k1:D.C.length, fs=P?P.fs:17, lastPg=!pg||pg===2;
+   const P=pg?ctotSplit(D):null, pp=P?P.pages[pg-1]:null, k0=pp?pp[0]:0, k9=pp?pp[1]:D.C.length, fs=P?P.fs:17, lastPg=!pg||pg===P.pages.length;
    let body=''; for(let k=k0;k<k9;k++) body+=`<tr style="font-size:${fs}px;height:${P?P.rh:36}px;line-height:1.15">${cell(D.C[k],k,'')}</tr>`;
    const cols=two?10:5, cw=two?['5%','13%','13%','8%','11%']:['8%','28%','28%','16%','20%'];
-   if(k9<=k0) return ''; return `<div style="font-size:18px;font-weight:800;margin:10px 0 4px">عدد النقلات لكل عربية (${nfmt(D.C.length)} عربية)${pg===2?' — تابع':''}</div>
+   if(k9<=k0 && !lastPg) return ''; if(k9<=k0) return `<table style="width:100%;border-collapse:collapse;margin-top:10px"><tr style="font-weight:800;background:#f1f5f9;font-size:17px"><td style="${b}">إجمالي النقلات: ${nfmt(D.nb)}</td><td style="${b}">إجمالي الكمية: ${Q(D.C.reduce((a,c)=>a+c.q,0))} متر</td></tr></table>`; return `<div style="font-size:18px;font-weight:800;margin:10px 0 4px">عدد النقلات لكل عربية (${nfmt(D.C.length)} عربية)${pg>1?' — تابع':''}</div>
   <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:${two?15:17}px"><colgroup>${(two?cw.concat(cw):cw).map(w=>`<col style="width:${w}">`).join('')}</colgroup>
   <tr style="font-weight:800;background:#f1f5f9">${hd(two?mid:'')}${two?hd():''}</tr>${body}
   ${lastPg?`<tr style="font-weight:800;background:#f1f5f9;font-size:17px"><td style="${b}" colspan="${cols/2|0}">إجمالي النقلات: ${nfmt(D.nb)}</td><td style="${b}" colspan="${cols-(cols/2|0)}">إجمالي الكمية: ${Q(D.C.reduce((a,c)=>a+c.q,0))} متر</td></tr>`:''}</table>`; })():''}
-  ${pg===1?'':`<div style="font-size:18px;font-weight:800;margin:14px 0 4px">إجمالي الكميات بالأصناف</div><table style="width:100%;border-collapse:collapse"><tr style="font-weight:800;background:#f1f5f9"><td style="${B}">الصنف</td><td style="${B}">عدد البونات</td><td style="${B}">الكمية (متر)</td></tr>${rows}
+  ${pg && pg<ctotSplit(D).pages.length?'':`<div style="font-size:18px;font-weight:800;margin:14px 0 4px">إجمالي الكميات بالأصناف</div><table style="width:100%;border-collapse:collapse"><tr style="font-weight:800;background:#f1f5f9"><td style="${B}">الصنف</td><td style="${B}">عدد البونات</td><td style="${B}">الكمية (متر)</td></tr>${rows}
   <tr style="font-weight:800;background:#f1f5f9"><td style="${B}">إجمالي الكميات</td><td style="${B}">${nfmt(D.nb)}</td><td style="${B}">${Q(tq)}</td></tr></table>`}
 </div>`,1.1); }
-function ctotSplit(D){ /* صفحة A4 ≈ 1270px على عرض 900: الصفحة الأولى بعد الهيدر والأصناف، التانية بعد الهيدر بس؛ لو العربيات كتير السطور بتصغر عشان يفضلوا صفحتين */
-    const n=(D.C||[]).length, top1=290, top2=330+56*(D.S.length+2); /* «عدد العربيات فوق والأصناف تحت» */ let rh=40, fs=17, pad=4;
-    const H=1180, cap=h=>Math.max(0,Math.floor((H-h)/rh)); let c1=cap(top1), c2=cap(top2+60);
-    if(n>c1+c2){ rh=Math.max(16,Math.floor((2*H-top1-top2-60)/n)); fs=Math.max(10,Math.min(17,Math.round(rh*0.5))); pad=0; c1=cap(top1); }
-    return {k1:Math.min(n,c1), fs, pad, rh, two:n>c1}; }
-function ctotPages(D){ const P=ctotSplit(D); return P.two?[ctotHtml(D,1),ctotHtml(D,2)]:[ctotHtml(D)]; }
+function ctotSplit(D){ /* v1485 محمد 20/12 «لو في بونات جديدة تطرحها للصفحة التالتة عادي… الكشف الصغير يكون في الآخر»: سطور بحجم ثابت، كل صفحة بعد الهيدر، والأصناف دايماً في آخر صفحة */
+    const n=(D.C||[]).length, top=290, sz=120+56*(D.S.length+2), rh=40, H=1180, per=Math.max(1,Math.floor((H-top)/rh)), lastCap=Math.max(0,Math.floor((H-top-sz)/rh));
+    const pages=[]; let k=0; while(n-k>lastCap){ const e=Math.min(n,k+per); pages.push([k,e]); k=e; if(k>=n) break; }
+    if(k<n || !pages.length) pages.push([k,n]); else if(n-pages[pages.length-1][0]>lastCap){ const m=Math.min(3,lastCap,pages[pages.length-1][1]-pages[pages.length-1][0]-1); pages[pages.length-1][1]-=m; pages.push([n-m,n]); } /* آخر صفحة فيها كام عربية مع الأصناف */
+    return {pages, fs:17, pad:4, rh}; }
+function ctotPages(D){ const P=ctotSplit(D); return P.pages.length>1?P.pages.map((_,i)=>ctotHtml(D,i+1)):[ctotHtml(D)]; }
 function ctotRender(){ try{ const box=document.getElementById('ctot-pg'); if(!box) return; const N=ctotNames(); if(!N.length){ box.innerHTML='<div class="mp-bar">لا يوجد عملاء</div>'; return; }
     const sel=N.includes(window.__ctotName)?window.__ctotName:N[0]; window.__ctotName=sel;
     box.innerHTML=`<div class="mp-bar">العميل: <select onchange="window.__ctotName=this.value;ctotRender()">${N.map(n=>`<option value="${escapeHtmlSafe(n)}"${n===sel?' selected':''}>${escapeHtmlSafe(n)}</option>`).join('')}</select>
