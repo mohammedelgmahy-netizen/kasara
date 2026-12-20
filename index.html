@@ -16354,23 +16354,25 @@ function ctotNameHtml(name){ const esc=escapeHtmlSafe, box=(t,ltr)=>`<span${ltr?
     return (/نقدي/.test(name)?'':box('السيد/ '))+parts.map(t=>/[A-Za-z0-9]/.test(t[0])?box(t.trim(),1):box(t)).join(' '); }
 function ctotHtml(D){ /* v1407 محمد «ايع الشكل ده» + «المسميات»: شكل كشف الحساب العادي (اختار الأول) + ألفاظ محاسبية */ const B='border:1px solid #111;padding:8px 10px;text-align:center;'; const E=v=>nfmt(Math.round(v)), Q=v=>nfmt(Math.round(v*100)/100), esc=escapeHtmlSafe;
  const tq=D.S.reduce((a,o)=>a+o.q,0);
- let rows=D.S.map(o=>`<tr><td style="${B}">${esc(o.l)}</td><td style="${B}">${nfmt(o.n)}</td><td style="${B}">${Q(o.q)}</td><td style="${B}">${E(o.v)}</td></tr>`).join('');
+ /* v1484 محمد 20/12 «شيل الفلوس»: الكشف المجمع كميات بس (من غير قيمة/تحصيلات/رصيد) */ let rows=D.S.map(o=>`<tr><td style="${B}">${esc(o.l)}</td><td style="${B}">${nfmt(o.n)}</td><td style="${B}">${Q(o.q)}</td></tr>`).join('');
+ if(0){
  if(Math.round(D.other)) rows+=`<tr><td style="${B}">فواتير أخرى</td><td style="${B}"></td><td style="${B}"></td><td style="${B}">${E(D.other)}</td></tr>`;
  if(Math.abs(D.adj)>=2) rows+=`<tr><td style="${B}">تسوية الكشوفات المحفوظة</td><td style="${B}"></td><td style="${B}"></td><td style="${B}">${D.adj<0?'− ':''}${E(Math.abs(D.adj))}</td></tr>`;
- if(D.open>0) rows+=`<tr><td style="${B}">رصيد أول المدة</td><td style="${B}"></td><td style="${B}"></td><td style="${B}">${E(D.open)}</td></tr>`;
+ if(D.open>0) rows+=`<tr><td style="${B}">رصيد أول المدة</td><td style="${B}"></td><td style="${B}"></td><td style="${B}">${E(D.open)}</td></tr>`; }
  const sl=(l,v,bg)=>`<tr style="font-weight:800${bg?';background:#f1f5f9':''}"><td style="${B};width:55%">${l}</td><td style="${B}">${v}</td></tr>`;
  return sheetDark(`<div class="cs-sheet" style="direction:rtl;color:#111;font-size:18px;font-weight:700;min-width:560px;max-width:900px;margin:0 auto">
   <table style="width:100%;border-collapse:collapse;margin-bottom:-1px"><tr>
-   <td style="${B};font-size:22px;font-weight:800;padding:14px">${ctotNameHtml(D.name)}<div style="font-size:17px;margin-top:6px">كشف حساب مجمع</div></td>
+   <td style="${B};font-size:22px;font-weight:800;padding:14px">${ctotNameHtml(D.name)}<div style="font-size:17px;margin-top:6px">كشف كميات مجمع</div></td>
    <td style="${B};width:24%;font-weight:800">${brandLogoSrc()?`<img src="${brandLogoSrc()}" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:8px;display:block;margin:0 auto 4px">`:''}كسارة الديار</td></tr>
    <tr><td colspan="2" style="${B};font-weight:700">من أول يوم ${dmy(D.first)} حتى ${dmy(todayISO())}</td></tr></table>
-  <table style="width:100%;border-collapse:collapse"><tr style="font-weight:800;background:#f1f5f9"><td style="${B}">الصنف</td><td style="${B}">عدد البونات</td><td style="${B}">الكمية (متر)</td><td style="${B}">القيمة</td></tr>${rows}
-  <tr style="font-weight:800;background:#f1f5f9"><td style="${B}">إجمالي المبيعات</td><td style="${B}">${nfmt(D.nb)}</td><td style="${B}">${Q(tq)}</td><td style="${B}">${E(D.took)}</td></tr></table>
-  ${(D.C||[]).length?`<div style="font-size:19px;font-weight:800;margin:14px 0 6px">عدد النقلات لكل عربية (${nfmt(D.C.length)} عربية)</div>
-  <table style="width:100%;border-collapse:collapse"><tr style="font-weight:800;background:#f1f5f9"><td style="${B}">م</td><td style="${B}">الجرار</td><td style="${B}">المقطورة</td><td style="${B}">عدد النقلات</td><td style="${B}">الكمية (متر)</td></tr>${D.C.map((c,i)=>`<tr><td style="${B}">${i+1}</td><td style="${B}">${esc(c.tr)}</td><td style="${B}">${esc(c.tl)}</td><td style="${B}">${nfmt(c.n)}</td><td style="${B}">${Q(c.q)}</td></tr>`).join('')}
-  <tr style="font-weight:800;background:#f1f5f9"><td style="${B}" colspan="3">الإجمالي</td><td style="${B}">${nfmt(D.nb)}</td><td style="${B}">${Q(D.C.reduce((a,c)=>a+c.q,0))}</td></tr></table>`:''}
-  <div style="height:14px"></div>
-  <table style="width:100%;border-collapse:collapse">${sl('إجمالي المبيعات',E(D.took))}${sl('إجمالي التحصيلات ('+D.np+' دفعة)','− '+E(D.paid))}${sl(Math.round(D.bal)<0?'الرصيد المستحق له':'الرصيد المستحق عليه',E(Math.abs(D.bal)),1)}</table></div>`,1.1); }
+  <table style="width:100%;border-collapse:collapse"><tr style="font-weight:800;background:#f1f5f9"><td style="${B}">الصنف</td><td style="${B}">عدد البونات</td><td style="${B}">الكمية (متر)</td></tr>${rows}
+  <tr style="font-weight:800;background:#f1f5f9"><td style="${B}">الإجمالي</td><td style="${B}">${nfmt(D.nb)}</td><td style="${B}">${Q(tq)}</td></tr></table>
+  ${(D.C||[]).length?(()=>{ /* v1484 «صفحة واحدة»: سطور أصغر، ولو العربيات أكتر من 12 الجدول بيتقسم نصين جنب بعض */ const b='border:1px solid #111;padding:3px 6px;text-align:center;', two=D.C.length>12, h=Math.ceil(D.C.length/(two?2:1));
+   const tb=(L,o)=>`<table style="width:100%;border-collapse:collapse;font-size:${two?15:17}px"><tr style="font-weight:800;background:#f1f5f9"><td style="${b}">م</td><td style="${b}">الجرار</td><td style="${b}">المقطورة</td><td style="${b}">النقلات</td><td style="${b}">الكمية</td></tr>${L.map((c,i)=>`<tr><td style="${b}">${o+i+1}</td><td style="${b}">${esc(c.tr)}</td><td style="${b}">${esc(c.tl)}</td><td style="${b}">${nfmt(c.n)}</td><td style="${b}">${Q(c.q)}</td></tr>`).join('')}</table>`;
+   return `<div style="font-size:18px;font-weight:800;margin:10px 0 4px">عدد النقلات لكل عربية (${nfmt(D.C.length)} عربية)</div>
+  <div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1">${tb(D.C.slice(0,h),0)}</div>${two?`<div style="flex:1">${tb(D.C.slice(h),h)}</div>`:''}</div>
+  <table style="width:100%;border-collapse:collapse;margin-top:-1px"><tr style="font-weight:800;background:#f1f5f9"><td style="${B}">إجمالي النقلات ${nfmt(D.nb)}</td><td style="${B}">إجمالي الكمية ${Q(D.C.reduce((a,c)=>a+c.q,0))} متر</td></tr></table>`; })():''}
+</div>`,1.1); }
 function ctotRender(){ try{ const box=document.getElementById('ctot-pg'); if(!box) return; const N=ctotNames(); if(!N.length){ box.innerHTML='<div class="mp-bar">لا يوجد عملاء</div>'; return; }
     const sel=N.includes(window.__ctotName)?window.__ctotName:N[0]; window.__ctotName=sel;
     box.innerHTML=`<div class="mp-bar">العميل: <select onchange="window.__ctotName=this.value;ctotRender()">${N.map(n=>`<option value="${escapeHtmlSafe(n)}"${n===sel?' selected':''}>${escapeHtmlSafe(n)}</option>`).join('')}</select>
