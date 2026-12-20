@@ -11428,21 +11428,25 @@ async function shareViaWhatsApp(day){
 }
 /* v1479 محمد 20/12 «لما باجي اشارك صور الواتساب… الصور ما بتتبعتش» (12 صورة بونات عماد):
    كروم على الموبايل بيرفض يشارك أكتر من 10 صور مرة واحدة، فالبرنامج كان بينزّلهم بدل ما يفتح واتساب.
-   دلوقتي الصور بتتبعت 10 10: أول دوسة تفتح واتساب بأول 10، والزرار يكتب «ابعت الباقي» للباقي. */
+   دلوقتي لو الصور أكتر من 10 بيظهر زرار لكل 10 صور (من 1 لـ 10، من 11 لـ 20...). */
 function waShareButton(m, st, btn, files, dlMsg){
     const MAXF=10, parts=[]; for(let i=0;i<files.length;i+=MAXF) parts.push(files.slice(i,i+MAXF));
     const canFiles = files.length && navigator.canShare && parts.every(p=>{ try{ return navigator.canShare({files:p}); }catch(e){ return false; } });
-    let pi=0;
-    const lbl=()=>{ btn.innerHTML = '<i class="fa-brands fa-whatsapp"></i> ' + (parts.length>1 ? (pi? `ابعت الباقي (${pi+1} من ${parts.length})` : `ابعت (1 من ${parts.length})`) : 'ابعت'); };
-    if(canFiles && parts.length>1){ lbl(); st.textContent += ` — هيتبعتوا على ${parts.length} مرات (كل مرة 10 صور بالكتير)`; }
+    const dl=()=>{ files.forEach(f=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); }); st.textContent=dlMsg; };
     btn.disabled=false; btn.style.opacity='1';
+    if(canFiles && parts.length>1){
+        /* محمد 20/12 «اختار انا اول 10 من 1 ل10 ومن 11 ل20 من 21 ل30 وهكذا»: زرار لكل 10 صور، تدوس على اللي عاوزه */
+        st.textContent += ` — كل زرار بيبعت 10 صور`;
+        const box=document.createElement('div'); box.style.cssText='display:flex;flex-direction:column;gap:8px';
+        parts.forEach((p,k)=>{ const a=k*MAXF+1, b=k*MAXF+p.length, x=document.createElement('button');
+            x.style.cssText=btn.style.cssText; x.innerHTML=`<i class="fa-brands fa-whatsapp"></i> ابعت الصور من ${a} لـ ${b}`;
+            x.onclick=async()=>{ try{ await navigator.share({files:p}); x.style.background='#64748b'; x.innerHTML=`✓ اتبعتت الصور من ${a} لـ ${b}`; }catch(e){ if(!(e && e.name==='AbortError')) dl(); } };
+            box.appendChild(x); });
+        btn.replaceWith(box); return;
+    }
     btn.onclick = async ()=>{
-        if(canFiles){
-            try{ await navigator.share({files:parts[pi]}); }catch(e){ if(e && e.name==='AbortError') return; pi=-1; }
-            if(pi>=0){ pi++; if(pi>=parts.length){ m.remove(); return; } lbl(); st.textContent=`اتبعت ${pi*MAXF} صورة — دوس «ابعت الباقي» للباقي`; return; }
-        }
-        if(files.length){ files.forEach(f=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); }); st.textContent=dlMsg; }
-        else m.remove();
+        if(canFiles){ try{ await navigator.share({files}); m.remove(); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+        if(files.length) dl(); else m.remove();
     };
 }
 
