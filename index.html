@@ -870,6 +870,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <div id="dl-print-head" style="display:none" class="px-4 py-3 border-b border-slate-100 flex flex-wrap justify-between text-sm font-bold text-slate-700"></div>
                 <div class="pl-no-print-hide flex flex-wrap gap-2 px-3 pt-3">
                     <button type="button" onclick="shareBonsWA()" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-1.5 rounded"><i class="fa-brands fa-whatsapp"></i> واتساب البونات</button>
+                    <button type="button" onclick="pdfBonsWA()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded">📄 PDF البونات</button>
                     <button type="button" onclick="printBonsOnly()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded">🖨️ طباعة البونات</button>
                     <button type="button" onclick="printSinOnly()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded">🖨️ طباعة كمية السن</button>
                 </div>
@@ -14560,8 +14561,8 @@ async function htmlToFiles(sections){
     }
     return files;
 }
-function shareBonsWA(){
-    const rows=dlRows(); if(!rows.length){ alert('لا توجد بونات في هذا العرض'); return; }
+function bonsWASecs(){
+    const rows=dlRows(); if(!rows.length){ alert('لا توجد بونات في هذا العرض'); return null; }
     /* v1301 محمد: الأيام والفترة ملهاش لازمة في الصورة — اسم العميل بس لو بيدور بيه + شريط عدد البونات/التكعيب/صافي السن */
     /* v1307 محمد: لو كل البونات لعميل واحد يتكتب اسمه كامل، وعماد ناجي = «م/ عماد ناجي» (في الصورة بس) */
     const cls=[...new Set(rows.map(r=>(r.client||'').trim()))]; let lbl=(cls.length===1&&cls[0]) ? cls[0] : (dlClientQuery()||'');
@@ -14575,7 +14576,38 @@ function shareBonsWA(){
     const PER=15, nP=Math.min(10, Math.ceil(rows.length/PER)), per=Math.ceil(rows.length/nP), secs=[]; /* v1479 محمد 20/12 «خليه يبعت ال 12 على بعض»: واتساب من كروم بياخد 10 صور بالكتير في المرة، فالبونات الكتير بتتوزع على 10 صور بالكتير (الصورة بتطول شوية بدل ما تزيد صور) */
     for(let p=0;p<nP;p++){ const part=rows.slice(p*per,(p+1)*per), last=p===nP-1, pl=nP>1?`صفحة ${p+1} من ${nP}`:'';
         secs.push(['البونات'+(lbl?'-'+lbl:'')+(nP>1?'-'+(p+1):''), `${BIG}<div class="rep-sec wa-big" style="white-space:nowrap">${repHeadTxt('البونات'+(pl?' — '+pl:''), esc(lbl))}${bonsTableHtml(part,false,true,{off:p*per,all:rows,foot:last,noWorker:true})}</div>`]); }
-    shareImagesModal('البونات'+(lbl?' — '+lbl:''), htmlToFiles(secs));
+    return {title:'البونات'+(lbl?' — '+lbl:''), name:'البونات'+(lbl?'-'+lbl:''), secs};
+}
+function shareBonsWA(){ const b=bonsWASecs(); if(b) shareImagesModal(b.title, htmlToFiles(b.secs)); }
+/* v1479 محمد 20/12 «لما بنزل PDF برضو ما برضاش ينزل، عاوزك تخليه ينزل PDF بنفس نفس الصورة بتاعت الواتساب»:
+   زرار «PDF البونات» = نفس صور واتساب البونات بالظبط، كل صورة صفحة، وبيتنزل ملف PDF واحد */
+async function pdfBonsWA(){
+    const b=bonsWASecs(); if(!b) return;
+    document.getElementById('wa-modal')?.remove();
+    const m=document.createElement('div'); m.id='wa-modal';
+    m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+    m.innerHTML=`<div dir="rtl" style="background:#fff;border-radius:16px;max-width:380px;width:100%;padding:18px;text-align:center">
+        <div style="font-weight:800;font-size:17px;margin-bottom:10px">${esc(b.title)}</div>
+        <div id="pdf-status" style="color:#475569;font-size:14px;margin-bottom:14px">بجهّز الـ PDF...</div>
+        <button onclick="document.getElementById('wa-modal').remove()" style="margin-top:8px;color:#64748b;font-weight:700;padding:6px">إغلاق</button></div>`;
+    document.body.appendChild(m);
+    const st=()=>document.getElementById('pdf-status');
+    try{
+        const files=await htmlToFiles(b.secs); if(!files.length) throw new Error('no images');
+        await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+        const {jsPDF}=window.jspdf; let doc=null;
+        for(const f of files){
+            const url=URL.createObjectURL(f);
+            const img=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url; });
+            const c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight;
+            const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0); URL.revokeObjectURL(url);
+            const W=210, H=Math.round(W*c.height/c.width*100)/100, o=H>W?'p':'l';
+            if(!doc) doc=new jsPDF({orientation:o, unit:'mm', format:[W,H]}); else doc.addPage([W,H], o);
+            doc.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,H);
+        }
+        doc.save(b.name.replace(/[\\/:*?"<>|]/g,'-')+'.pdf');
+        if(st()) st().textContent=`الـ PDF اتنزل (${files.length} صفحة)`;
+    }catch(e){ console.warn('pdf', e); if(st()) st().textContent='مقدرتش أعمل الـ PDF. اتأكد إن النت شغال وجرّب تاني.'; }
 }
 function printBonsOnly(){
     const rows = dlRows();
