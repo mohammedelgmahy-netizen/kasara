@@ -470,6 +470,19 @@ body > header .hdr-actions > button#exit-btn{background:#dc2626 !important;borde
 body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important}
 @media (max-width:900px){ body > header .hdr-actions > button#exit-btn{padding:8px 10px !important;font-size:14px} }
 @media screen{ main #acct-sheet.acct-fitz, #cstv-modal #cstv-body.acct-fitz{zoom:var(--az,1)} } /* كشف الحساب كله في شاشة اللابتوب (محمد 2026-11-25) */
+/* v1489 كشف حساب العملاء — شريط أدوات مترتب (شكل بس) */
+#acct-card .acct-head{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+#acct-card .acct-tb{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px 12px;width:100%;align-items:end}
+#acct-card .tb-f{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:800;color:#334155;margin:0}
+#acct-card .tb-f input,#acct-card .tb-f select{height:46px;width:100%;min-width:0;font-size:17px;font-weight:800;color:#0f172a;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:0 12px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+#acct-card .tb-f input:focus,#acct-card .tb-f select:focus{outline:none;border-color:#1f4b73;box-shadow:0 0 0 3px rgba(31,75,115,.15)}
+#acct-card .tb-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;padding-top:12px;margin-top:2px;border-top:1px solid #e2e8f0}
+#acct-card .tb-acts #cs-unpriced-bar,#acct-card .tb-acts #cs-unpriced-bar > div{display:contents}
+#acct-card .tb-acts button{height:46px !important;padding:0 18px !important;font-size:16px !important;font-weight:800 !important;border-radius:10px !important;display:inline-flex;align-items:center;gap:8px;box-shadow:0 1px 3px rgba(15,23,42,.12);margin:0 !important}
+#acct-card .tb-acts #cst-save-btn{margin-inline-start:auto !important}
+#acct-card #acct-back-ppl{grid-column:1/-1;justify-self:start}
+@media (max-width:700px){ #acct-card .acct-tb{grid-template-columns:1fr 1fr} #acct-card .tb-name{grid-column:1/-1} #acct-card .tb-acts button{flex:1 1 45%;justify-content:center} #acct-card .tb-acts #cst-save-btn{margin-inline-start:0 !important} }
+@media print{ #acct-card .acct-tb{display:none !important} }
 </style>
 </head>
 <body class="h-screen overflow-hidden flex flex-col">
@@ -2211,23 +2224,24 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             </div><!-- /sub-ledger-cx -->
             <div id="sub-ledger-form" class="subpage active">
             <div id="acct-card" data-no-brand="1" class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b border-slate-100 pb-3">
+                <div class="acct-head mb-4 border-b border-slate-100 pb-3"><!-- v1489 محمد 21/12 «عاوز الشكل يكون بروفيشنال»: الخانات بعناوين وصف واحد، والزراير كلها في شريط واحد بنفس المقاس (شكل بس) -->
                     <h3 class="font-bold text-lg text-slate-900"><i class="fa-solid fa-file-invoice text-indigo-500"></i> <span id="acct-head-lbl">كشف حساب العملاء</span></h3>
-                    <div class="pl-no-print-hide flex flex-wrap gap-2 items-center">
+                    <div class="pl-no-print-hide acct-tb">
                         <select id="acct-type" onchange="onAcctTypeChange()" style="display:none" class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-bold">
                             <option value="client">حسابات العملاء</option>
                             <option value="person">حسابات الأفراد</option>
                         </select>
                         <button type="button" id="acct-back-ppl" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="display:none" class="bg-violet-600 hover:bg-violet-700 text-white rounded-lg px-3 py-2 text-sm font-extrabold">⬆ قايمة الأفراد</button>
-                        <input id="acct-search" type="text" placeholder="بحث بالاسم..." oninput="renderAccounts()" class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs w-36">
-                        <label class="text-xs font-bold text-slate-600">من <input id="acct-from" type="date" onchange="renderAccountStatement()" class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-xs"></label>
-                        <label class="text-xs font-bold text-slate-600">إلى <input id="acct-to" type="date" onchange="renderAccountStatement()" class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-xs"></label>
-                        <select id="acct-name" onchange="renderAccountStatement()" class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs min-w-[11rem]"></select>
+                        <label class="tb-f tb-name"><span>الاسم</span><select id="acct-name" onchange="renderAccountStatement()" class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs min-w-[11rem]"></select></label>
+                        <label class="tb-f"><span>من يوم</span><input id="acct-from" type="date" onchange="renderAccountStatement()" class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-xs"></label>
+                        <label class="tb-f"><span>إلى يوم</span><input id="acct-to" type="date" onchange="renderAccountStatement()" class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-xs"></label>
+                        <label class="tb-f"><span>بحث</span><input id="acct-search" type="text" placeholder="بحث بالاسم..." oninput="renderAccounts()" class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs w-36"></label>
+                        <div class="tb-acts">
                         <button type="button" onclick="csMarkStmt();shareCard('acct-card','كشف حساب '+((v=>v===ALL_BONS?'كل البونات':v)(document.getElementById('acct-name').value||'')))" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i><span>واتساب</span></button>
-                        <button type="button" id="cst-save-btn" onclick="saveClientStmt()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5"><span>💾 حفظ الكشف وترحيل المتبقي</span></button>
+                                                <span id="cs-unpriced-bar" class="no-print"></span>
                         <button type="button" id="acct-fit-btn" onclick="acctFitToggle()" style="display:none" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🔍 حجم كبير</button>
-                        <!-- v1488 محمد 21/12 «الكشوف المحفوظة دي ملهاش لازمة… موجودة تحت»: زرار «الكشوفات المحفوظة» اتشال (السجل تحت زي ما هو) -->
-                        <!-- v1487 محمد 21/12 «دول ملهمش لازمة»: زرار «طباعة الكشف» و«إكسيل» اتشالوا (الطباعة والواتساب اللي فوق في الشريط فاضلين) -->
+                        <button type="button" id="cst-save-btn" onclick="saveClientStmt()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5"><span>💾 حفظ الكشف وترحيل المتبقي</span></button>
+                        </div>
                     </div>
                 </div>
                 <div id="acct-title" class="font-bold text-slate-800 mb-1"></div>
