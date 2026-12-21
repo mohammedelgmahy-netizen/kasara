@@ -7773,7 +7773,7 @@ function csEditPrice(key){
 /* v1487 محمد 21/12 «في كشف الحساب… خصم لنقلة، اكتب فيها رقم العربية والتكعيب بتاعها واعملها خصم» + «تتخصم برضه في الكشف المجمع»:
    سطر إيراد بقيمة سالبة (زي «خصم مع التحصيل»، مش خزنة) فيه tripDed {tractor,trailer,cube,size,price} — المبلغ = التكعيب × سعر متر الصنف بتاع العميل */
 function csDedPrice(name, key, from, to){ const sd=clientSheetData(name); const p=sd.priceOf(key); if(p>0) return p; const L=clientBons(name,'','').filter(r=>(Number((r.q||{})[key])||0)>0 && Number(r.price)>0); return L.length?Number(L[L.length-1].price):0; }
-function csDedForm(){
+function csDedForm(){ window.__csdCar=null;
     if(isRO()) return; const g=id=>document.getElementById(id); if(g('acct-type').value!=='client') return;
     const name=g('acct-name').value; if(!name || name===ALL_BONS) return; const D=clientSheetData(name);
     const sz=D.sizes.filter(x=>Number(D.tot[x.key])>0); const szL=sz.length?sz:D.sizes;
@@ -7785,7 +7785,8 @@ function csDedForm(){
     const dflt=D.to && D.to<todayISO() ? D.to : todayISO();
     box.innerHTML=`<div dir="rtl" style="background:#fff;color:#0f172a;border-radius:14px;max-width:520px;width:100%;padding:18px;font-size:19px;font-weight:800">
       <h3 style="font-weight:800;font-size:22px;margin-bottom:10px;color:#b91c1c">➖ خصم نقلة — ${esc(name)}</h3>
-      <label style="display:block;margin-bottom:8px">رقم العربية<input id="csd-car" list="csd-cars" style="${I}" oninput="csDedCar()" autocomplete="off"><datalist id="csd-cars">${D.cars.map(c=>`<option value="${esc(c.tractor)}${c.trailer&&c.trailer!=='-'?' / '+esc(c.trailer):''}">`).join('')}</datalist></label>
+      <label style="display:block;margin-bottom:8px">رقم العربية<input id="csd-car" list="csd-cars" style="${I}" oninput="csDedCar()" autocomplete="off"><datalist id="csd-cars">${csDedCars(name).map(c=>`<option value="${esc(c.tractor)}${c.trailer&&c.trailer!=='-'?' / '+esc(c.trailer):''}">`).join('')}</datalist></label>
+      <div id="csd-carinfo" style="display:none;margin:-2px 0 10px;padding:8px 10px;border:2px solid #1f4b73;border-radius:8px;background:#eff6ff;font-size:19px"></div>
       <label style="display:block;margin-bottom:8px">التكعيب (متر)<input id="csd-cube" type="number" step="any" min="0" style="${I}" oninput="csDedCalc()"></label>
       <label style="display:block;margin-bottom:8px">الصنف<select id="csd-size" style="${I}" onchange="csDedCalc(1)">${szL.map(x=>`<option value="${x.key}">${esc(x.label)}</option>`).join('')}</select></label>
       <label style="display:block;margin-bottom:8px">سعر المتر<input id="csd-price" type="number" step="any" min="0" style="${I}" oninput="csDedCalc()"></label>
@@ -7796,16 +7797,27 @@ function csDedForm(){
 }
 function csDedNum(t){ return Number(String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(',','.').replace(/[^0-9.]/g,''))||0; }
 function csDedSplit(v){ const p=String(v||'').split('/').map(x=>x.trim()); return {tractor:p[0]||'', trailer:p[1]||''}; }
-function csDedCar(){ const g=id=>document.getElementById(id), name=g('acct-name').value, c=csDedSplit(g('csd-car').value); if(!c.tractor) return;
-    const V=vehCoded(c.tractor, c.trailer); let cube=V&&V.cube?csDedNum(V.cube):0;
-    if(!cube){ const L=clientBons(name,'','').filter(r=>String(r.tractor||'').trim()===c.tractor && (!c.trailer || String(r.trailer||'').trim()===c.trailer) && r.cube); if(L.length) cube=csDedNum(L[L.length-1].cube); }
-    if(cube && !g('csd-cube').value) g('csd-cube').value=cube; csDedCalc(); }
+/* v1490 محمد 21/12 «لما اكتب رقم العربية يظهر لي برضو رقم الجرار… العربية اللي سجلتها في المبيعات»: عربيات العميل من بوناته (الأحدث الأول) */
+function csDedCars(name){ const M=new Map(); (db.dailyLog||[]).filter(r=>normName(r.client)===normName(name) && r.tractor).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(r=>{ const k=normPlate(r.tractor)+'|'+normPlate(r.trailer||'-'); if(!M.has(k)) M.set(k,{tractor:String(r.tractor).trim(), trailer:String(r.trailer||'-').trim(), cube:r.cube||''}); }); return [...M.values()]; }
+function csDedCar(){ const g=id=>document.getElementById(id), name=g('acct-name').value, c=csDedSplit(g('csd-car').value); window.__csdCar=null; const inf=g('csd-carinfo'); if(inf){ inf.style.display='none'; inf.innerHTML=''; } if(!c.tractor) return;
+    /* v1490 محمد 21/12 (عماد ناجي، عربية 1835 التكعيب ما اتملاش): الرقم بيتدور عليه في الجرار أو المقطورة، بالأرقام بس، في التكويد والبونات */
+    const dg=v=>String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,''), same=(x,y)=>{ if(!x||!y) return false; if(normPlate(x)===normPlate(y)) return true; const a=dg(x), b=dg(y); return a.length>=2 && a===b; };
+    const hit=(tr,tl)=>same(tr,c.tractor)||same(tl,c.tractor)||(c.trailer && (same(tl,c.trailer)||same(tr,c.trailer)));
+    let cube=0; const V=vehCoded(c.tractor, c.trailer)||(db.vehicles||[]).find(v=>v.cube && hit(v.plate,v.trailer)); if(V && V.cube) cube=csDedNum(V.cube);
+    if(!cube){ const L=(db.dailyLog||[]).filter(r=>r.cube && hit(r.tractor,r.trailer)); const own=L.filter(r=>normName(r.client)===normName(name)); const X=own.length?own:L; if(X.length) cube=csDedNum(X[X.length-1].cube); }
+    /* العربية نفسها زي ما اتسجلت في البونات (جرار + مقطورة) */
+    const mine=csDedCars(name).filter(x=>hit(x.tractor,x.trailer)); let car=mine[0]||null;
+    if(!car){ const v=(db.vehicles||[]).find(v=>hit(v.plate,v.trailer)); if(v) car={tractor:String(v.plate||'').trim(), trailer:String(v.trailer||'-').trim(), cube:v.cube}; }
+    if(car){ window.__csdCar={tractor:car.tractor, trailer:car.trailer==='-'?'':car.trailer}; if(!cube){ const V2=vehCoded(car.tractor, car.trailer==='-'?'':car.trailer); cube=csDedNum((V2&&V2.cube)||car.cube); }
+        if(inf){ inf.style.display=''; inf.innerHTML=`🚛 الجرار: <bdi style="unicode-bidi:isolate">${esc(car.tractor)}</bdi> — المقطورة: <bdi style="unicode-bidi:isolate">${esc(car.trailer||'-')}</bdi>${mine.length>1?`<div style="font-size:15px;color:#b45309">⚠️ الرقم ده في ${mine.length} عربيات للعميل — اختار العربية كاملة من القايمة</div>`:''}${!mine.length?'<div style="font-size:15px;color:#b45309">⚠️ العربية دي مش في بونات العميل ده</div>':''}`; } }
+    else if(inf){ inf.style.display=''; inf.innerHTML='<span style="color:#b91c1c">⚠️ الرقم ده مش لاقيه في البونات ولا التكويد — اكتب التكعيب بإيدك</span>'; }
+    if(cube) g('csd-cube').value=cube; csDedCalc(); }
 function csDedCalc(sizeChanged){ const g=id=>document.getElementById(id); if(!g('csd-modal')) return; const name=g('acct-name').value;
     if(sizeChanged){ const p=csDedPrice(name, g('csd-size').value); g('csd-price').value=p||''; }
     const v=csDedNum(g('csd-cube').value)*csDedNum(g('csd-price').value); g('csd-amt').textContent='قيمة الخصم: '+(v?nfmt(Math.round(v*100)/100):'—'); }
 function csDedSave(){
     if(isRO()) return; const g=id=>document.getElementById(id), name=g('acct-name').value; if(!name) return;
-    const c=csDedSplit(g('csd-car').value), cube=csDedNum(g('csd-cube').value), size=g('csd-size').value, price=csDedNum(g('csd-price').value), date=g('csd-date').value||todayISO();
+    const c=window.__csdCar||csDedSplit(g('csd-car').value), cube=csDedNum(g('csd-cube').value), size=g('csd-size').value, price=csDedNum(g('csd-price').value), date=g('csd-date').value||todayISO();
     if(!c.tractor){ alert('اكتب رقم العربية'); return; } if(!(cube>0)){ alert('اكتب التكعيب'); return; } if(!(price>0)){ alert('اكتب سعر المتر'); return; }
     const cto=csClosedTo(name); if(cto && date<=cto){ alert('التاريخ ده جوه كشف محفوظ لحد '+dmy(cto)+' — مقفول. اختار تاريخ بعده.'); return; }
     const amt=Math.round(cube*price*100)/100, szl=(DL_SIZES.find(x=>x.key===size)||{label:size}).label, car=c.tractor+(c.trailer?' / '+c.trailer:'');
