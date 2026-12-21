@@ -16341,14 +16341,14 @@ function supBalRender(){ try{ const box=document.getElementById('supbal-pg'); if
   }catch(e){ console.warn('supBal', e); } }
 /* v1406 محمد 2026-12-09 «كشف لكل عميل لوحده … من يوم ما اشتغل … اللي اخده واللي دفعه والمتبقي» — عرض بس، من الحركات من أول يوم (من غير قفل على كشف محفوظ)، ما بيكتبش حاجة */
 function ctotNames(){ const seen=new Set(), L=[]; visClients().forEach(c=>{ const k=normName(c.name); if(!c.name||seen.has(k)) return; seen.add(k); L.push(c.name); }); return L.sort((a,b)=>a.localeCompare(b,'ar')); }
-function ctotData(name){ const bons=clientBons(name,'',''), rows=getClientAccountRowsAll(name), S={}; let bv=0;
+function ctotData(name, from, to){ /* v1486 محمد 21/12 «كشف مجمع من يوم ليوم» */ const bons=clientBons(name,from||'',to||''), rows=getClientAccountRowsAll(name), S={}; let bv=0;
     const C={}; bons.forEach(r=>{ const k=(r.tractor||'-')+'|'+(r.trailer||'-'); const c=C[k]||(C[k]={tr:r.tractor||'-', tl:r.trailer||'-', n:0, q:0}); c.n++; c.q+=bonQtyTotal(r); }); /* v1484 محمد 20/12 «كل عربية جابت كام نقلة» — عرض بس */
     const G={}; bons.forEach(r=>{ const seen={}; DL_SIZES.forEach(sz=>{ const v=Number((r.q||{})[sz.key])||0; if(!v) return; const l=String(sz.label||sz.name||sz.key), g=/^\s*سن/.test(l)?'سن':/طبقة/.test(l)?'طبقة':l; const o=G[g]||(G[g]={l:g,q:0,n:0}); o.q+=v; if(!seen[g]){ seen[g]=1; o.n++; } }); }); /* v1486 محمد 20/12 «خليها سن وطبقة بس… شيل سن 3»: كل أصناف السن سطر «سن» وكل الطبقة سطر «طبقة» */
     bons.forEach(r=>{ const pr=Number(r.price)||0; DL_SIZES.forEach(sz=>{ const v=Number((r.q||{})[sz.key])||0; if(!v) return; const o=S[sz.key]||(S[sz.key]={l:sz.label||sz.name||sz.key,q:0,v:0,n:0}); o.q+=v; o.v+=v*pr; o.n++; }); bv+=Number(bonValue(r))||0; });
     let deb=0,paid=0,np=0,open=0,first=''; rows.forEach(r=>{ if(r.openAdj || r.xfer){ open+=(r.debit||0)-(r.credit||0); return; } deb+=r.debit||0; if(r.credit>0){ paid+=r.credit; np++; } if(r.date&&(!first||r.date<first)) first=r.date; });
     const took=deb+(open>0?open:0), paidT=paid+(open<0?-open:0);
     const adj=Math.round((clientBalAt(name,todayISO())-(took-paidT))*100)/100; /* v1408: فرق الكشوفات المحفوظة عشان الرصيد = أرصدة العملاء */
-    return {name, first, S:Object.values(S), G:Object.values(G).sort((a,b)=>(a.l==='سن'?0:a.l==='طبقة'?1:2)-(b.l==='سن'?0:b.l==='طبقة'?1:2)), C:Object.values(C).sort((x,y)=>y.n-x.n||y.q-x.q), nb:bons.length, other:deb-bv, open, adj, took:took+adj, paid:paidT, np, bal:took+adj-paidT}; }
+    return {name, from:from||'', to:to||'', first:(from||'')||(bons[0]&&bons[0].date)||first, S:Object.values(S), G:Object.values(G).sort((a,b)=>(a.l==='سن'?0:a.l==='طبقة'?1:2)-(b.l==='سن'?0:b.l==='طبقة'?1:2)), C:Object.values(C).sort((x,y)=>y.n-x.n||y.q-x.q), nb:bons.length, other:deb-bv, open, adj, took:took+adj, paid:paidT, np, bal:took+adj-paidT}; }
 /* v1409 محمد «شوف الاسم عامل ازاي»: اسم فيه إنجليزي (شركهR S) كان بيتلخبط في صورة الواتساب (html2canvas ما بيعرفش يرتب عربي+إنجليزي في سطر واحد) — كل جزء في صندوق لوحده */
 function ctotNameHtml(name){ const esc=escapeHtmlSafe, box=(t,ltr)=>`<span${ltr?' dir="ltr"':''} style="display:inline-block;white-space:pre">${esc(t)}</span>`;
     const parts=String(name||'').trim().match(/[A-Za-z0-9][A-Za-z0-9 .&\-]*|[^A-Za-z0-9]+/g)||[];
@@ -16365,7 +16365,7 @@ function ctotHtml(D, pg){ /* v1484 «صفحتين»: pg=1/2 = الصفحة ال�
   <table style="width:100%;border-collapse:collapse;margin-bottom:-1px"><tr>
    <td style="${B};font-size:22px;font-weight:800;padding:14px">${ctotNameHtml(D.name)}<div style="font-size:17px;margin-top:6px">كشف كميات مجمع${pg?' — صفحة '+nfmt(pg)+' من '+nfmt(ctotSplit(D).pages.length):''}</div></td>
    <td style="${B};width:24%;font-weight:800">${brandLogoSrc()?`<img src="${brandLogoSrc()}" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:8px;display:block;margin:0 auto 4px">`:''}كسارة الديار</td></tr>
-   <tr><td colspan="2" style="${B};font-weight:700">من أول يوم ${dmy(D.first)} حتى ${dmy(todayISO())}</td></tr></table>
+   <tr><td colspan="2" style="${B};font-weight:700">${D.from?'من '+dmy(D.from):'من أول يوم '+dmy(D.first)} حتى ${dmy(D.to||todayISO())}</td></tr></table>
   
   ${(D.C||[]).length?(()=>{ /* v1484 «صفحة واحدة» + «في لخبطة»: جدول واحد، ولو العربيات أكتر من 12 كل سطر فيه عربيتين (الأعمدة متساوية والإجمالي جوه نفس الجدول) */ const b='border:1px solid #111;padding:'+(pg?ctotSplit(D).pad:4)+'px 6px;text-align:center;white-space:nowrap;', two=false /* محمد 20/12 «لو جت على صفحتين سهل» → عربية واحدة في السطر */, h=Math.ceil(D.C.length/(two?2:1)), mid='border-left:3px solid #111;';
    const hd=x=>`<td style="${b}">م</td><td style="${b}">الجرار</td><td style="${b}">المقطورة</td><td style="${b}">النقلات</td><td style="${b}${x||''}">الكمية</td>`;
@@ -16388,11 +16388,14 @@ function ctotSplit(D){ /* v1485 محمد 20/12 «لو في بونات جديدة
 function ctotPages(D){ const P=ctotSplit(D); return P.pages.length>1?P.pages.map((_,i)=>ctotHtml(D,i+1)):[ctotHtml(D)]; }
 function ctotRender(){ try{ const box=document.getElementById('ctot-pg'); if(!box) return; const N=ctotNames(); if(!N.length){ box.innerHTML='<div class="mp-bar">لا يوجد عملاء</div>'; return; }
     const sel=N.includes(window.__ctotName)?window.__ctotName:N[0]; window.__ctotName=sel;
+    const _di='font-size:18px;font-weight:800;border:2px solid #1f4b73;border-radius:8px;padding:4px 8px';
     box.innerHTML=`<div class="mp-bar">العميل: <select onchange="window.__ctotName=this.value;ctotRender()">${N.map(n=>`<option value="${escapeHtmlSafe(n)}"${n===sel?' selected':''}>${escapeHtmlSafe(n)}</option>`).join('')}</select>
-      <div class="mp-btns"><button type="button" style="background:#16a34a" onclick="ctotShare()"><i class="fa-brands fa-whatsapp"></i> واتساب</button><button type="button" style="background:#1f4b73" onclick="ctotPrint()">🖨 طباعة</button></div></div>`+ctotHtml(ctotData(sel));
+      من يوم <input type="date" value="${window.__ctotFrom||''}" onchange="window.__ctotFrom=this.value;ctotRender()" style="${_di}"> إلى يوم <input type="date" value="${window.__ctotTo||''}" onchange="window.__ctotTo=this.value;ctotRender()" style="${_di}">
+      <button type="button" style="background:#475569;color:#fff;padding:6px 14px;border-radius:8px;font-size:17px;font-weight:800" onclick="window.__ctotFrom='';window.__ctotTo='';ctotRender()">من أول يوم</button>
+      <div class="mp-btns"><button type="button" style="background:#16a34a" onclick="ctotShare()"><i class="fa-brands fa-whatsapp"></i> واتساب</button><button type="button" style="background:#1f4b73" onclick="ctotPrint()">🖨 طباعة</button></div></div>`+ctotHtml(ctotData(sel,window.__ctotFrom,window.__ctotTo));
   }catch(e){ console.warn('ctot', e); } }
-function ctotShare(){ const n=window.__ctotName; if(!n) return; shareImagesModal('كشف مجمع — '+n, htmlToFiles(ctotPages(ctotData(n)).map((h,i,a)=>['كشف-مجمع-'+n+'-'+todayISO()+(a.length>1?'-'+(i+1):''), h]))); }
-function ctotPrint(){ const n=window.__ctotName; if(!n) return; printHtml(ctotPages(ctotData(n)).join('<div style="page-break-after:always;break-after:page"></div>')); }
+function ctotShare(){ const n=window.__ctotName; if(!n) return; shareImagesModal('كشف مجمع — '+n, htmlToFiles(ctotPages(ctotData(n,window.__ctotFrom,window.__ctotTo)).map((h,i,a)=>['كشف-مجمع-'+n+'-'+todayISO()+(a.length>1?'-'+(i+1):''), h]))); }
+function ctotPrint(){ const n=window.__ctotName; if(!n) return; printHtml(ctotPages(ctotData(n,window.__ctotFrom,window.__ctotTo)).join('<div style="page-break-after:always;break-after:page"></div>')); }
 /* v1430 محمد 17/12 «كشف حساب للموردين، اطلعه كل اسبوع اشوف جبت منه ايه ودفعت له ايه» — عرض بس، نفس حسابات كشف المورد (renderSupplierStmt) */
 function swkNames(){ return [...new Set([...(db.suppliers||[]).map(x=>x.name), ...(db.procurements||[]).map(p=>p.supplier), ...(db.payments||[]).map(p=>p.supplier)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar')); }
 function swkWeek(off){ const d=new Date(todayISO()+'T12:00:00'); d.setDate(d.getDate()-((d.getDay()-4+7)%7)+7*(off||0)); const f=d.toISOString().slice(0,10); d.setDate(d.getDate()+6); return [f, d.toISOString().slice(0,10)]; }
