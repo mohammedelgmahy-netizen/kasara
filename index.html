@@ -2239,7 +2239,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                         <div class="tb-acts">
                         <button type="button" onclick="csMarkStmt();shareCard('acct-card','كشف حساب '+((v=>v===ALL_BONS?'كل البونات':v)(document.getElementById('acct-name').value||'')))" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i><span>واتساب</span></button>
                                                 <span id="cs-unpriced-bar" class="no-print"></span>
-                        <button type="button" id="acct-fit-btn" onclick="acctFitToggle()" style="display:none" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🔍 حجم كبير</button>
+                        <!-- v1489 «حجم كبير» اتشال («ملوش لازمة») -->
                         <button type="button" id="cst-save-btn" onclick="saveClientStmt()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5"><span>💾 حفظ الكشف وترحيل المتبقي</span></button>
                         </div>
                     </div>
@@ -8239,7 +8239,7 @@ function fitPage(){ try{ const m=document.querySelector('main'), t=document.quer
   window.addEventListener('resize',()=>setTimeout(fitPage,50)); }
 /* محمد 2026-11-25: «كشف الحساب لما باجي افتحه على اللابتوب ما بيظهرش كامل» — على اللابتوب الكشف بيتصغّر على قد ارتفاع الشاشة
    ويتعرض كله مرة واحدة (والشاشة بتنزل لأوله). زرار «🔍 حجم كبير» يرجعه بحجمه الكامل. عرض بس: الطباعة وصورة الواتساب زي ما هم. */
-function acctFitOn(){ try{ return localStorage.getItem('kasara-acct-full')!=='1'; }catch(e){ return true; } }
+function acctFitOn(){ return true; } /* v1489 زرار «حجم كبير» اتشال — الكشف دايماً على قد الشاشة */
 function acctFitDesk(){ return innerWidth>=901 && !(window.matchMedia && matchMedia('(pointer:coarse)').matches); }
 function acctFitBtn(){ const b=document.getElementById('acct-fit-btn'); if(!b) return; const sh=document.getElementById('acct-sheet');
     b.style.display = (acctFitDesk() && sh && sh.dataset.fit==='1' && sh.style.display!=='none') ? '' : 'none';
