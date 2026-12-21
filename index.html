@@ -7121,7 +7121,7 @@ function getClientAccountRows(name){
     Object.values(groups).forEach(g=>rows.push({ date:g.date, desc:`فاتورة ${g.invoiceNumber||''} — ${g.items.join('، ')}`, debit:g.total, credit:0 }));
     (db.expensesData||[]).filter(x=>x.category==='إيراد' && normName(x.name)===normName(name)).forEach(x=>{
         if(!x.saleId && (Number(x.total)||0)>0) rows.push({ date:x.date, desc:x.notes||'إيراد مسجّل', debit:Number(x.total)||0, credit:0 });
-        if(!x.saleId && (Number(x.total)||0)<0) rows.push({ date:x.date, desc:'خصم — '+(x.desc||x.notes||''), debit:0, credit:-(Number(x.total)||0) }); // خصم/تسوية للعميل
+        if(!x.saleId && (Number(x.total)||0)<0) rows.push({ date:x.date, desc:'خصم — '+(x.desc||x.notes||''), debit:0, credit:-(Number(x.total)||0), ...(x.tripDed?{ded:true, trip:x.tripDed, expId:x.id}:{}) }); // خصم/تسوية للعميل (v1487 خصم نقلة = ded)
         const paid = Number(x.paid)||0;
         if(paid>0) rows.push({ date:x.date, desc: x.saleId ? 'تحصيل نقدي مع البون' : ('تحصيل — '+(x.desc||x.notes||'')), debit:0, credit:paid });
         if(paid<0) rows.push({ date:x.date, desc:'رد للعميل — '+(x.desc||x.notes||''), debit:-paid, credit:0 });
@@ -7246,7 +7246,7 @@ function renderAccountStatement(){ try{ const ub=document.getElementById('cs-unp
         { const fl=[CS_BASE_CLOSE, ...(db.clientStmts||[]).filter(x=>normName(x.name)===normName(name) && x.to).map(x=>x.to)].sort().pop(); const d=new Date(fl+'T12:00:00'); d.setDate(d.getDate()+1); const nx=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
           const fa=document.getElementById('acct-from'), ta=document.getElementById('acct-to'); if(window.__csLastName!==name){ window.__csLastName=name; if(ta) ta.value=''; if(fa) fa.value=nx; } if(fa && (!fa.value || fa.value<nx)) fa.value=nx; if(ta && ta.value && ta.value<nx) ta.value=''; }
         if(wrapEl) wrapEl.style.display='none';
-        if(sheetEl){ sheetEl.style.display=''; window.__csEditing=!isRO(); try{ sheetEl.innerHTML=clientSheetHtml(name); } finally { window.__csEditing=false; } try{ let ub=document.getElementById('cs-unpriced-bar'); if(!ub){ ub=document.createElement('div'); ub.id='cs-unpriced-bar'; ub.className='no-print'; sheetEl.parentNode.insertBefore(ub, sheetEl); } ub.innerHTML=(isRO()?'':`<div style="direction:rtl;margin:0 0 10px"><button type="button" onclick="csSavePrices()" style="background:#16a34a;color:#fff;padding:8px 16px;border-radius:8px;font-weight:800;font-size:16px">💾 حفظ أسعار العميل</button></div>`); }catch(e){} }
+        if(sheetEl){ sheetEl.style.display=''; window.__csEditing=!isRO(); try{ sheetEl.innerHTML=clientSheetHtml(name); } finally { window.__csEditing=false; } try{ let ub=document.getElementById('cs-unpriced-bar'); if(!ub){ ub=document.createElement('div'); ub.id='cs-unpriced-bar'; ub.className='no-print'; sheetEl.parentNode.insertBefore(ub, sheetEl); } ub.innerHTML=(isRO()?'':`<div style="direction:rtl;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px"><button type="button" onclick="csSavePrices()" style="background:#16a34a;color:#fff;padding:8px 16px;border-radius:8px;font-weight:800;font-size:16px">💾 حفظ أسعار العميل</button><button type="button" onclick="csDedForm()" style="background:#dc2626;color:#fff;padding:8px 16px;border-radius:8px;font-weight:800;font-size:16px">➖ خصم نقلة</button></div>`); }catch(e){} }
         return;
     }
     if(wrapEl) wrapEl.style.display=''; if(sheetEl){ sheetEl.style.display='none'; sheetEl.innerHTML=''; }
@@ -7306,14 +7306,17 @@ function clientSheetData(name){
     const cl = start ? csClosedBefore(name, start) : null;
     if(cl) prev = (Number(cl.bal)||0) + allRows.filter(r=>!r.openAdj && (r.date||'')>cl.to && (r.date||'')<start).reduce((a,r)=>a+(r.debit||0)-(r.credit||0),0);
     const inRange = d => (!start || (d||'')>=start);
-    const bonsTotal = bons.reduce((a,r)=>a+(Number(bonValue(r))||0),0); // نفس قيمة البون في الرصيد (عشان التقريب)
+    /* v1487 محمد 21/12 «خصم لنقلة… رقم العربية والتكعيب بتاعها»: سطر في جدول العربيات، بيتطرح من الكمية والمبلغ والعدد (مش تحصيل) */
+    const deds = allRows.filter(r=>r.ded && r.trip && inRange(r.date) && (!to || (r.date||'')<=to)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+    let dedTotal=0; deds.forEach(r=>{ const k=r.trip.size, q=Number(r.trip.cube)||0; dedTotal+=r.credit||0; if(k){ tot[k]=(tot[k]||0)-q; amt[k]=(amt[k]||0)-(r.credit||0); totCnt[k]=(totCnt[k]||0)-1; } });
+    const bonsTotal = bons.reduce((a,r)=>a+(Number(bonValue(r))||0),0) - dedTotal; // نفس قيمة البون في الرصيد (عشان التقريب) ناقص خصم النقلات
     // مديونيات تانية في الفترة (فواتير مش مربوطة ببون)
     const otherDebit = allRows.filter(r=>!r.bon && !r.openAdj && !r.xfer && r.debit>0 && inRange(r.date) && (!to || r.date<=to)).reduce((a,r)=>a+r.debit,0);
-    const credits = allRows.filter(r=>r.credit>0 && !r.openAdj && !r.xfer && inRange(r.date)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+    const credits = allRows.filter(r=>r.credit>0 && !r.openAdj && !r.xfer && !r.ded && inRange(r.date)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
     const xfers = allRows.filter(r=>r.xfer && inRange(r.date) && (!to || (r.date||'')<=to)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
     const pFrom = from || (bons[0]&&bons[0].date) || '', pTo = to || (bons.length?bons[bons.length-1].date:'') || '';
     const used = sizes.filter(sz=>tot[sz.key] || DL_BASE_SIZES.some(b=>b.key===sz.key) || DL_BUILTIN_EXTRA.some(b=>b.key===sz.key));
-    return {from:pFrom, to:pTo, cars:Object.values(cars), sizes:used, tot, totCnt, amt, priceOf, n:bons.length, prev, bonsTotal, otherDebit, credits, xfers};
+    return {from:pFrom, to:pTo, cars:Object.values(cars), sizes:used, tot, totCnt, amt, priceOf, n:bons.length-deds.length, prev, bonsTotal, otherDebit, credits, xfers, deds};
 }
 function csClosedBefore(name, start){ return (db.clientStmts||[]).filter(x=>normName(x.name)===normName(name) && x.to && x.to<start).sort((a,b)=>b.to.localeCompare(a.to))[0]||null; }
 const CS_BASE_CLOSE='2026-11-11'; /* أرصدة 11/11 اتظبطت على شيت محمد = أول كشف مقفول لكل العملاء */
@@ -7585,6 +7588,7 @@ function clientSheetHtml0(name){
     const cubeOf=c=>{ const V=vehCoded(c.tractor, c.trailer==='-'?'':c.trailer); if(V && V.cube) return nfmt(Number(String(V.cube).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.]/g,''))); const S=[...new Set(clientBons(name, D.from, D.to).filter(r=>(r.tractor||'-')===c.tractor && (r.trailer||'-')===c.trailer).map(r=>String(r.cube||(V&&V.cube)||'').replace(/[^0-9.٠-٩]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))).filter(Boolean))]; return S.map(v=>nfmt(Number(v))).join(' / '); };
     const head=`<tr><th style="${B}">سيارة</th><th style="${B}">مقطورة</th><th style="${B}">العدد</th><th style="${B}">التكعيب</th>${sz.map(x=>`<th style="${B}">${esc(x.label)}${x.key==='tabaqa'&&tbPct?' '+tbPct:''}</th>`).join('')}</tr>`;
     const rows=D.cars.map((c,ci)=>`<tr style="cursor:pointer" title="دوس لتعديل كميات بونات العربية" onclick="csCarBons(${ci})"><td style="${B}">${esc(c.tractor)}</td><td style="${B}">${esc(c.trailer)}</td><td style="${B}">${nfmt(c.n)}</td><td style="${B}">${cubeOf(c)}</td>${sz.map(x=>`<td style="${B}">${nb(c.q[x.key])}</td>`).join('')}</tr>`); /* محمد 2026-11-18: عدد نقلات كل صنف جنب كميته */
+    (D.deds||[]).forEach(r=>{ const t=r.trip||{}, q=Number(t.cube)||0; rows.push(`<tr style="color:#b91c1c${isRO()?'':';cursor:pointer'}" title="خصم نقلة ${dmy(r.date)}${isRO()?'':' — دوس للمسح'}"${isRO()?'':` onclick="csDedDel(${Number(r.expId)})"`}><td style="${B}">خصم نقلة <bdi style="unicode-bidi:isolate">${esc(t.tractor||'-')}</bdi></td><td style="${B}"><bdi style="unicode-bidi:isolate">${esc(t.trailer||'-')}</bdi></td><td style="${B}">− 1</td><td style="${B}">${nfmt(q)}</td>${sz.map(x=>`<td style="${B}">${x.key===t.size?'− '+nfmt(q):''}</td>`).join('')}</tr>`); }); /* v1487 خصم نقلة */
     while(rows.length<4) rows.push(`<tr>${('<td style="'+B+'height:30px"></td>').repeat(4+sz.length)}</tr>`);
     /* محمد 2026-11-18: عدد عربيات كل صنف فوق إجمالي تكعيبه */
     const totRow=`<tr style="font-weight:800"><td style="${B}" colspan="2">الإجمالي</td><td style="${B}">${D.n?nfmt(D.n):''}</td><td style="${B}"></td>${sz.map(x=>`<td style="${B}">${sz.length>1?n0(D.tot[x.key]):''}</td>`).join('')}</tr>`; /* محمد 2026-11-16: إجمالي كل عمود صنف لما يبقى فيه أكتر من صنف (صنف واحد = نفس «إجمالي الكميات») — وعمود «التكعيب» اتشال */
@@ -7724,6 +7728,7 @@ function csSavePrices(quiet){
     const before=plan.reduce((a,p)=>a+p.list.reduce((b,r)=>b+(Number(bonValue(r))||0),0),0);
     if(!confirm(`هيتسجل السعر على بونات «${name}»${from||to?' من '+(from?dmy(from):'الأول')+' لـ '+(to?dmy(to):'النهارده'):''}:\n`+plan.map(p=>p.pr>0?`• ${p.sz.label}: ${p.list.length} بون × ${nfmt(p.pr)}`:`• ${p.sz.label}: ${p.list.length} بون — السعر هيتمسح ويخرج من الحساب`).join('\n')+(skip?`\n(${skip} بون مربوط بفاتورة مش هيتغير)`:'')+'\n\nتمام؟')) return;
     let n=0; plan.forEach(p=>p.list.forEach(r=>{ csSetPrice(r, p.pr); n++; }));
+    /* v1487: خصم النقلات في الفترة بيتحسب بنفس سعر الصنف الجديد */ plan.forEach(p=>{ if(!(p.pr>0)) return; (db.expensesData||[]).forEach(x=>{ const t=x.tripDed; if(!t || t.size!==p.key || normName(x.name)!==normName(name) || (from && x.date<from) || (to && x.date>to) || (cto && x.date<=cto)) return; t.price=p.pr; x.total=-Math.round((Number(t.cube)||0)*p.pr*100)/100; }); });
     const after=plan.reduce((a,p)=>a+p.list.reduce((b,r)=>b+(Number(bonValue(r))||0),0),0);
     /* محمد 2026-11-14: «لما أحفظ الباقي يترحل للي جاي» — الحفظ بيعلّم آخر كشف للعميل، فالكشف الجاي بيبدأ من اليوم اللي بعده والباقي بيظهر «المتبقي» من قبل */
     logAudit('update','تعديل سعر من كشف الحساب', `${name} — ${n} بون — `+plan.map(p=>`${p.sz.label} ${p.pr>0?nfmt(p.pr):'مسح السعر'}`).join(' ، '), {total:Math.round(before)}, {total:Math.round(after), from, to});
@@ -7752,6 +7757,62 @@ function csEditPrice(key){
     scheduleSave(); renderAll(); try{ renderAccountStatement(); }catch(e){}
 }
 /* تعديل كمية بون من كشف حساب العميل: دوسة على سطر العربية تفتح بوناتها في الفترة (محمد 2026-11-12) */
+/* v1487 محمد 21/12 «في كشف الحساب… خصم لنقلة، اكتب فيها رقم العربية والتكعيب بتاعها واعملها خصم» + «تتخصم برضه في الكشف المجمع»:
+   سطر إيراد بقيمة سالبة (زي «خصم مع التحصيل»، مش خزنة) فيه tripDed {tractor,trailer,cube,size,price} — المبلغ = التكعيب × سعر متر الصنف بتاع العميل */
+function csDedPrice(name, key, from, to){ const sd=clientSheetData(name); const p=sd.priceOf(key); if(p>0) return p; const L=clientBons(name,'','').filter(r=>(Number((r.q||{})[key])||0)>0 && Number(r.price)>0); return L.length?Number(L[L.length-1].price):0; }
+function csDedForm(){
+    if(isRO()) return; const g=id=>document.getElementById(id); if(g('acct-type').value!=='client') return;
+    const name=g('acct-name').value; if(!name || name===ALL_BONS) return; const D=clientSheetData(name);
+    const sz=D.sizes.filter(x=>Number(D.tot[x.key])>0); const szL=sz.length?sz:D.sizes;
+    document.getElementById('csd-modal')?.remove();
+    const box=document.createElement('div'); box.id='csd-modal';
+    box.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px';
+    box.onclick=e=>{ if(e.target===box) box.remove(); };
+    const I='width:100%;border:2px solid #334155;border-radius:8px;padding:8px;font-weight:800;font-size:20px;color:#000;background:#fff';
+    const dflt=D.to && D.to<todayISO() ? D.to : todayISO();
+    box.innerHTML=`<div dir="rtl" style="background:#fff;color:#0f172a;border-radius:14px;max-width:520px;width:100%;padding:18px;font-size:19px;font-weight:800">
+      <h3 style="font-weight:800;font-size:22px;margin-bottom:10px;color:#b91c1c">➖ خصم نقلة — ${esc(name)}</h3>
+      <label style="display:block;margin-bottom:8px">رقم العربية<input id="csd-car" list="csd-cars" style="${I}" oninput="csDedCar()" autocomplete="off"><datalist id="csd-cars">${D.cars.map(c=>`<option value="${esc(c.tractor)}${c.trailer&&c.trailer!=='-'?' / '+esc(c.trailer):''}">`).join('')}</datalist></label>
+      <label style="display:block;margin-bottom:8px">التكعيب (متر)<input id="csd-cube" type="number" step="any" min="0" style="${I}" oninput="csDedCalc()"></label>
+      <label style="display:block;margin-bottom:8px">الصنف<select id="csd-size" style="${I}" onchange="csDedCalc(1)">${szL.map(x=>`<option value="${x.key}">${esc(x.label)}</option>`).join('')}</select></label>
+      <label style="display:block;margin-bottom:8px">سعر المتر<input id="csd-price" type="number" step="any" min="0" style="${I}" oninput="csDedCalc()"></label>
+      <label style="display:block;margin-bottom:8px">التاريخ<input id="csd-date" type="date" value="${dflt}" style="${I}"></label>
+      <div id="csd-amt" style="margin:10px 0;padding:10px;border:2px solid #dc2626;border-radius:8px;background:#fef2f2;text-align:center;font-size:22px">قيمة الخصم: —</div>
+      <div style="display:flex;gap:8px"><button type="button" onclick="csDedSave()" style="flex:1;background:#dc2626;color:#fff;font-weight:800;border-radius:10px;padding:12px;font-size:19px">✔ سجل الخصم</button><button type="button" onclick="document.getElementById('csd-modal').remove()" style="flex:1;background:#e2e8f0;color:#0f172a;font-weight:800;border-radius:10px;padding:12px;font-size:19px">إلغاء</button></div></div>`;
+    document.body.appendChild(box); csDedCalc(1); setTimeout(()=>g('csd-car')?.focus(),50);
+}
+function csDedNum(t){ return Number(String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(',','.').replace(/[^0-9.]/g,''))||0; }
+function csDedSplit(v){ const p=String(v||'').split('/').map(x=>x.trim()); return {tractor:p[0]||'', trailer:p[1]||''}; }
+function csDedCar(){ const g=id=>document.getElementById(id), name=g('acct-name').value, c=csDedSplit(g('csd-car').value); if(!c.tractor) return;
+    const V=vehCoded(c.tractor, c.trailer); let cube=V&&V.cube?csDedNum(V.cube):0;
+    if(!cube){ const L=clientBons(name,'','').filter(r=>String(r.tractor||'').trim()===c.tractor && (!c.trailer || String(r.trailer||'').trim()===c.trailer) && r.cube); if(L.length) cube=csDedNum(L[L.length-1].cube); }
+    if(cube && !g('csd-cube').value) g('csd-cube').value=cube; csDedCalc(); }
+function csDedCalc(sizeChanged){ const g=id=>document.getElementById(id); if(!g('csd-modal')) return; const name=g('acct-name').value;
+    if(sizeChanged){ const p=csDedPrice(name, g('csd-size').value); g('csd-price').value=p||''; }
+    const v=csDedNum(g('csd-cube').value)*csDedNum(g('csd-price').value); g('csd-amt').textContent='قيمة الخصم: '+(v?nfmt(Math.round(v*100)/100):'—'); }
+function csDedSave(){
+    if(isRO()) return; const g=id=>document.getElementById(id), name=g('acct-name').value; if(!name) return;
+    const c=csDedSplit(g('csd-car').value), cube=csDedNum(g('csd-cube').value), size=g('csd-size').value, price=csDedNum(g('csd-price').value), date=g('csd-date').value||todayISO();
+    if(!c.tractor){ alert('اكتب رقم العربية'); return; } if(!(cube>0)){ alert('اكتب التكعيب'); return; } if(!(price>0)){ alert('اكتب سعر المتر'); return; }
+    const cto=csClosedTo(name); if(cto && date<=cto){ alert('التاريخ ده جوه كشف محفوظ لحد '+dmy(cto)+' — مقفول. اختار تاريخ بعده.'); return; }
+    const amt=Math.round(cube*price*100)/100, szl=(DL_SIZES.find(x=>x.key===size)||{label:size}).label, car=c.tractor+(c.trailer?' / '+c.trailer:'');
+    if(!confirm(`خصم نقلة من حساب «${name}»:
+العربية ${car} — ${nfmt(cube)} متر ${szl} × ${nfmt(price)}
+= ${nfmt(amt)} هيتخصم من حسابه
+تمام؟`)) return;
+    const act=(db.activities||[]).find(a=>a.categories&&a.categories.includes('إيراد')), project=(db.projects&&db.projects[0]&&db.projects[0].name)||'';
+    const rec={ id: db.nextId.exp++, category:'إيراد', activity:act?act.name:((db.activities||[])[0]||{}).name||'', name, project, total:-amt, paid:0, remaining:0, executedValue:0, date, account:'', notes:'خصم نقلة', desc:`خصم نقلة — عربية ${car} — ${nfmt(cube)} م ${szl}`, tripDed:{tractor:c.tractor, trailer:c.trailer, cube, size, price} };
+    db.expensesData.push(rec); logAudit('create','خصم نقلة', `${name} — ${car} — ${nfmt(cube)} م × ${nfmt(price)} = ${nfmt(amt)}`, null, rec);
+    g('csd-modal')?.remove(); scheduleSave(); renderAll(); try{ renderAccountStatement(); }catch(e){}
+}
+function csDedDel(id){
+    if(isRO()) return; const L=db.expensesData||[], i=L.findIndex(x=>Number(x.id)===Number(id) && x.tripDed); if(i<0) return; const x=L[i], t=x.tripDed;
+    const cto=csClosedTo(x.name); if(cto && x.date<=cto){ alert('الخصم ده جوه كشف محفوظ — مقفول.'); return; }
+    if(!confirm(`تمسح خصم النقلة؟
+${x.name} — عربية ${t.tractor}${t.trailer?' / '+t.trailer:''} — ${nfmt(t.cube)} م = ${nfmt(-x.total)}`)) return;
+    L.splice(i,1); logAudit('delete','مسح خصم نقلة', `${x.name} — ${t.tractor} — ${nfmt(-x.total)}`, x, null);
+    scheduleSave(); renderAll(); try{ renderAccountStatement(); }catch(e){}
+}
 function csCarBons(ci){
     const g=id=>document.getElementById(id); if(g('acct-type').value!=='client') return;
     const name=g('acct-name').value, from=g('acct-from').value, to=g('acct-to').value; if(!name) return;
@@ -16345,10 +16406,14 @@ function ctotData(name, from, to){ /* v1486 محمد 21/12 «كشف مجمع م�
     const C={}; bons.forEach(r=>{ const k=(r.tractor||'-')+'|'+(r.trailer||'-'); const c=C[k]||(C[k]={tr:r.tractor||'-', tl:r.trailer||'-', n:0, q:0}); c.n++; c.q+=bonQtyTotal(r); }); /* v1484 محمد 20/12 «كل عربية جابت كام نقلة» — عرض بس */
     const G={}; bons.forEach(r=>{ const seen={}; DL_SIZES.forEach(sz=>{ const v=Number((r.q||{})[sz.key])||0; if(!v) return; const l=String(sz.label||sz.name||sz.key), g=/^\s*سن/.test(l)?'سن':/طبقة/.test(l)?'طبقة':l; const o=G[g]||(G[g]={l:g,q:0,n:0}); o.q+=v; if(!seen[g]){ seen[g]=1; o.n++; } }); }); /* v1486 محمد 20/12 «خليها سن وطبقة بس… شيل سن 3»: كل أصناف السن سطر «سن» وكل الطبقة سطر «طبقة» */
     bons.forEach(r=>{ const pr=Number(r.price)||0; DL_SIZES.forEach(sz=>{ const v=Number((r.q||{})[sz.key])||0; if(!v) return; const o=S[sz.key]||(S[sz.key]={l:sz.label||sz.name||sz.key,q:0,v:0,n:0}); o.q+=v; o.v+=v*pr; o.n++; }); bv+=Number(bonValue(r))||0; });
+    /* v1487 محمد 21/12 «لما اعملها خصم في كشف العميل تتخصم برضه في الكشف المجمع»: خصم النقلة بيطرح نقلة وتكعيبها من العربية والصنف والإجمالي */
+    const dd=rows.filter(r=>r.ded && r.trip && (!from || (r.date||'')>=from) && (!to || (r.date||'')<=to)); let dq=0;
+    dd.forEach(r=>{ const t=r.trip, q=Number(t.cube)||0; dq+=q; const k=(t.tractor||'-')+'|'+(t.trailer||'-'); const c=C[k]||Object.values(C).find(x=>String(x.tr).trim()===String(t.tractor).trim())||(C[k]={tr:t.tractor||'-', tl:t.trailer||'-', n:0, q:0}); c.n--; c.q-=q;
+        const sz=DL_SIZES.find(z=>z.key===t.size)||{key:t.size,label:t.size}; const l=String(sz.label||sz.name||sz.key), gk=/^\s*سن/.test(l)?'سن':/طبقة/.test(l)?'طبقة':l; const o=G[gk]||(G[gk]={l:gk,q:0,n:0}); o.q-=q; o.n--; const s2=S[sz.key]||(S[sz.key]={l,q:0,v:0,n:0}); s2.q-=q; s2.n--; });
     let deb=0,paid=0,np=0,open=0,first=''; rows.forEach(r=>{ if(r.openAdj || r.xfer){ open+=(r.debit||0)-(r.credit||0); return; } deb+=r.debit||0; if(r.credit>0){ paid+=r.credit; np++; } if(r.date&&(!first||r.date<first)) first=r.date; });
     const took=deb+(open>0?open:0), paidT=paid+(open<0?-open:0);
     const adj=Math.round((clientBalAt(name,todayISO())-(took-paidT))*100)/100; /* v1408: فرق الكشوفات المحفوظة عشان الرصيد = أرصدة العملاء */
-    return {name, from:from||'', to:to||'', first:(from||'')||(bons[0]&&bons[0].date)||first, S:Object.values(S), G:Object.values(G).sort((a,b)=>(a.l==='سن'?0:a.l==='طبقة'?1:2)-(b.l==='سن'?0:b.l==='طبقة'?1:2)), C:Object.values(C).sort((x,y)=>y.n-x.n||y.q-x.q), nb:bons.length, other:deb-bv, open, adj, took:took+adj, paid:paidT, np, bal:took+adj-paidT}; }
+    return {name, from:from||'', to:to||'', first:(from||'')||(bons[0]&&bons[0].date)||first, S:Object.values(S), G:Object.values(G).sort((a,b)=>(a.l==='سن'?0:a.l==='طبقة'?1:2)-(b.l==='سن'?0:b.l==='طبقة'?1:2)), C:Object.values(C).filter(c=>c.n||Math.round(c.q*100)).sort((x,y)=>y.n-x.n||y.q-x.q), nb:bons.length-dd.length, nd:dd.length, dq, other:deb-bv, open, adj, took:took+adj, paid:paidT, np, bal:took+adj-paidT}; }
 /* v1409 محمد «شوف الاسم عامل ازاي»: اسم فيه إنجليزي (شركهR S) كان بيتلخبط في صورة الواتساب (html2canvas ما بيعرفش يرتب عربي+إنجليزي في سطر واحد) — كل جزء في صندوق لوحده */
 function ctotNameHtml(name){ const esc=escapeHtmlSafe, box=(t,ltr)=>`<span${ltr?' dir="ltr"':''} style="display:inline-block;white-space:pre">${esc(t)}</span>`;
     const parts=String(name||'').trim().match(/[A-Za-z0-9][A-Za-z0-9 .&\-]*|[^A-Za-z0-9]+/g)||[];
