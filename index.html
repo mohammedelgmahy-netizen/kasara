@@ -597,10 +597,6 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             <button onclick="switchTab('expenses')" id="btn-expenses" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white">
                 <i class="fa-solid fa-money-bill-wave nav-ic" style="--c:#10b981"></i><span>المصروفات</span>
             </button>
-            <!-- v1445 محمد 2026-12-18: تاب «العهد» لوحده تحت المصروفات -->
-            <button onclick="switchTab('ohda')" id="btn-ohda" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white">
-                <i class="fa-solid fa-wallet nav-ic" style="--c:#e07a36"></i><span>العهد</span>
-            </button>
             <button onclick="switchTab('commission')" id="btn-commission" class="hidden tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white">
                 <i class="fa-solid fa-handshake nav-ic" style="--c:#f59e0b"></i><span>حساب عماد ناجي</span>
             </button>
@@ -638,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1496</span><span class="text-emerald-400 font-bold">الإصدار 1483</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1497</span><span class="text-emerald-400 font-bold">الإصدار 1483</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -4998,7 +4994,7 @@ function switchSub(tab, which){ if(tab==='ledger' && which==='cx') which='form';
     if(tab==='dailylog') setTimeout(fitBonForm,0);
     try{ if(db && !db.meta) db.meta={}; if(db && db.meta){ db.meta.subPage = db.meta.subPage||{}; db.meta.subPage[tab]=which; } }catch(e){}
 }
-function switchTab(tabId){
+function switchTab(tabId){ if(tabId==='ohda') tabId='home'; /* v1497 محمد 2026-12-23: «الغي تاب العهد» — البيانات زي ما هي والمصروف اللي اتسجل فاضل مصروف */
     if(tabId==='home') renderHomeGrid();
     else if(tabPerm(tabId)==='none') return;
     if(tabId==='users'){ setTimeout(renderUsersTab,0); renderPending(); renderJoins(); renderLockCard(); }
