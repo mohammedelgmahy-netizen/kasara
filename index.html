@@ -17534,38 +17534,53 @@ function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.
  #tab-ohda .ohsv-grid th,#tab-ohda .ohsv-grid td{white-space:normal !important;padding:6px 4px !important;font-size:15px !important}
 }
 </style>
-<script>/* v1499: على اللابتوب الكشف بحجمه الكامل (مش متصغر) ويتمرر تحت الشريط الثابت */ acctFitOn=function(){ return false; };</script>
 <style id="lt-variants">
 @media screen and (min-width:901px) and (pointer:fine){
 /* مشترك: الكشف مفتوح */
-body:is(.ltA,.ltB,.ltC) #tab-ledger:not(.lg-home):not(.lg-saved){gap:6px !important}
-body:is(.ltA,.ltB,.ltC) #tab-ledger:not(.lg-home):not(.lg-saved) > .tab-brand{display:none !important}
-body:is(.ltA,.ltB,.ltC) #tab-ledger #acct-card{padding:8px 12px !important}
-body:is(.ltA,.ltB,.ltC) #tab-ledger #acct-card .acct-head{margin-bottom:6px !important;padding-bottom:6px !important;gap:6px !important}
-body:is(.ltA,.ltB,.ltC) #tab-ledger #acct-card .acct-head > h3{display:none !important}
-body:is(.ltA,.ltB,.ltC) #tab-ledger #acct-card .tb-acts{padding-top:6px !important;gap:6px !important}
-body:is(.ltA,.ltB,.ltC) #tab-ledger #acct-card .tb-acts button{height:34px !important;padding:0 12px !important;font-size:14px !important}
-body:is(.ltA,.ltB,.ltC) #tab-ledger #acct-card .tb-f input,body:is(.ltA,.ltB,.ltC) #tab-ledger #acct-card .tb-f select{height:36px !important;font-size:15px !important}
-body:is(.ltA,.ltB,.ltC) #tab-ledger .lg-back button{padding:4px 12px !important;font-size:14px !important}
-/* شكل 1: التنبيهات زراير صغيرة في سطر واحد، والرجوع والاسم والتاريخ في صف واحد */
-body.ltA #tab-ledger:not(.lg-home) #lg-alerts{display:flex;flex-wrap:wrap;gap:6px}
-body.ltA #tab-ledger:not(.lg-home) #lg-alerts > *{display:contents}
-body.ltA #tab-ledger:not(.lg-home) #lg-alerts button{width:auto !important;padding:3px 10px !important;margin:0 !important;font-size:13px !important;min-height:0 !important;border-radius:999px !important;flex:0 0 auto}
-body.ltA #tab-ledger #acct-card .tb-f{flex-direction:row !important;align-items:center;gap:6px !important;font-size:13px !important}
-body.ltA #tab-ledger #acct-card .tb-f > span{white-space:nowrap}
-/* شكل 2: التنبيهات مستخبية في صفحة الكشف (موجودة في صفحة الكشوفات)، والخانات من غير عناوين فوقها */
-body.ltB #tab-ledger:not(.lg-home) #lg-alerts{display:none !important}
-body.ltB #tab-ledger #acct-card .tb-f > span{display:none !important}
-/* شكل 3: كل حاجة في شريط واحد: الرجوع + الخانات + الزراير، والتنبيهات مستخبية */
-body.ltC #tab-ledger:not(.lg-home) #lg-alerts{display:none !important}
-body.ltC #tab-ledger:not(.lg-home):not(.lg-saved) > .lg-back{display:none !important}
-body.ltC #tab-ledger #acct-card .acct-tb{display:flex !important;flex-wrap:wrap;gap:6px !important;align-items:center}
-body.ltC #tab-ledger #acct-card .tb-f{flex:1 1 140px}
-body.ltC #tab-ledger #acct-card .tb-f.tb-name{flex:2 1 200px}
-body.ltC #tab-ledger #acct-card .tb-f > span{display:none !important}
-body.ltC #tab-ledger #acct-card .tb-acts{display:contents !important}
-body.ltC #tab-ledger #acct-card .tb-acts button{font-size:13px !important;padding:0 9px !important}
+body #tab-ledger:not(.lg-home):not(.lg-saved){gap:6px !important}
+body #tab-ledger:not(.lg-home):not(.lg-saved) > .tab-brand{display:none !important}
+body #tab-ledger #acct-card{padding:8px 12px !important}
+body #tab-ledger #acct-card .acct-head{margin-bottom:6px !important;padding-bottom:6px !important;gap:6px !important}
+body #tab-ledger #acct-card .acct-head > h3{display:none !important}
+body #tab-ledger #acct-card .tb-acts{padding-top:6px !important;gap:6px !important}
+body #tab-ledger #acct-card .tb-acts button{height:34px !important;padding:0 12px !important;font-size:14px !important}
+body #tab-ledger #acct-card .tb-f input,body #tab-ledger #acct-card .tb-f select{height:36px !important;font-size:15px !important}
+body #tab-ledger .lg-back button{padding:4px 12px !important;font-size:14px !important}
+/* v1499 محمد 27/12 «ارفع لي الجزء ده بحيث ان كشف الحساب يظهر كله» (كشف حساب العملاء وصفحة مجدي بس): اللي فوق الكشف بقى شريط واحد صغير ثابت (الخانات والزراير)، والتنبيهات وشريط كسارة الديار ورجوع مستخبيين في صفحة الكشف (موجودين في صفحة الكشوفات) */
+body #tab-ledger:not(.lg-home) #lg-alerts{display:none !important}
+body #tab-ledger:not(.lg-home):not(.lg-saved) > .lg-back{display:none !important}
+body #tab-ledger #acct-card .acct-tb{display:flex !important;flex-wrap:wrap;gap:6px !important;align-items:center}
+body #tab-ledger #acct-card .tb-f{flex:1 1 140px}
+body #tab-ledger #acct-card .tb-f.tb-name{flex:2 1 200px}
+body #tab-ledger #acct-card .tb-f > span{display:none !important}
+body #tab-ledger #acct-card .tb-acts{display:contents !important}
+body #tab-ledger #acct-card .tb-acts button{font-size:13px !important;padding:0 9px !important}
 }
 </style>
+<style id="lt-shapes">
+@media screen and (min-width:901px) and (pointer:fine){
+  /* الكشف: سطور أوطى على الشاشة بس (الطباعة وصورة الواتساب زي ما هم) عشان يدخل في الشاشة بخط أكبر */
+  main #tab-ledger #acct-sheet td,main #tab-ledger #acct-sheet th{padding-top:3px !important;padding-bottom:3px !important;line-height:1.2 !important}
+  /* شكل 2 و3: وانت فاتح الكشف، شريط البرنامج اللي فوق وتنبيه النسخة الاحتياطية بيستخبوا عشان الكشف ياخد الشاشة */
+  body:is(.shp2,.shp3):has(#tab-ledger.active:not(.lg-home):not(.lg-saved) > #sub-ledger-form.active) > header,
+  body:is(.shp2,.shp3):has(#tab-ledger.active:not(.lg-home):not(.lg-saved) > #sub-ledger-form.active) #backup-reminder{display:none !important}
+  body:is(.shp2,.shp3):has(#tab-ledger.active > #sub-ledger-mech.active) > header,
+  body:is(.shp2,.shp3):has(#tab-ledger.active > #sub-ledger-mech.active) #backup-reminder{display:none !important}
+  /* شكل 3: كمان الخانات والزراير بتستخبى، وزرار صغير «✏️ تغيير» بيرجعهم */
+  body.shp3:not(.lt-head) #tab-ledger #acct-card .acct-head{display:none !important}
+  #lt-head-btn{display:none}
+  body.shp3:has(#tab-ledger.active:not(.lg-home):not(.lg-saved) > #sub-ledger-form.active) #lt-head-btn{display:block;position:fixed;top:8px;left:12px;z-index:80;background:#1f4b73;color:#fff;font-weight:800;font-size:15px;border:0;border-radius:10px;padding:6px 14px;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer}
+}
+</style>
+<script>
+/* صفحة مجدي عبد الغني: بتصغر على قد الشاشة لحد ما تدخل كلها (لحد 60%) */
+function mechFit(){ try{ const sub=document.getElementById('sub-ledger-mech'), m=document.querySelector('main'); if(!sub||!m) return; sub.style.zoom='';
+    if(!sub.classList.contains('active') || !dfxDesk()) return; const t=document.getElementById('tab-ledger'); if(!t||!t.classList.contains('active')) return;
+    m.scrollTop=0; let z=1; for(let i=0;i<20 && m.scrollHeight>m.clientHeight+1 && z>0.6;i++){ z=Math.max(0.6, z-0.025); sub.style.zoom=z.toFixed(3); }
+    if(m.scrollHeight<=m.clientHeight+1) m.style.overflowY='hidden'; }catch(e){} }
+{ const _fm=fitPage; fitPage=function(){ const r=_fm.apply(this,arguments); setTimeout(mechFit,40); return r; }; }
+document.addEventListener('DOMContentLoaded',()=>{ const b=document.createElement('button'); b.id='lt-head-btn'; b.type='button'; b.textContent='✏️ تغيير العميل / التاريخ';
+  b.onclick=()=>{ document.body.classList.toggle('lt-head'); window.__acctFitKey=''; setTimeout(()=>{ try{ fitPage(); acctFitSheet(); }catch(e){} },30); }; document.body.appendChild(b); });
+</script>
 </body>
 </html>
