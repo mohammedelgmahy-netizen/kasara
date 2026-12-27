@@ -17534,5 +17534,38 @@ function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.
  #tab-ohda .ohsv-grid th,#tab-ohda .ohsv-grid td{white-space:normal !important;padding:6px 4px !important;font-size:15px !important}
 }
 </style>
+<script>/* v1499: على اللابتوب الكشف بحجمه الكامل (مش متصغر) ويتمرر تحت الشريط الثابت */ acctFitOn=function(){ return false; };</script>
+<style id="lt-variants">
+@media screen and (min-width:901px) and (pointer:fine){
+/* مشترك: الكشف مفتوح */
+body:is(.ltA,.ltB,.ltC) #tab-ledger:not(.lg-home):not(.lg-saved){gap:6px !important}
+body:is(.ltA,.ltB,.ltC) #tab-ledger:not(.lg-home):not(.lg-saved) > .tab-brand{display:none !important}
+body:is(.ltA,.ltB,.ltC) #tab-ledger #acct-card{padding:8px 12px !important}
+body:is(.ltA,.ltB,.ltC) #tab-ledger #acct-card .acct-head{margin-bottom:6px !important;padding-bottom:6px !important;gap:6px !important}
+body:is(.ltA,.ltB,.ltC) #tab-ledger #acct-card .acct-head > h3{display:none !important}
+body:is(.ltA,.ltB,.ltC) #tab-ledger #acct-card .tb-acts{padding-top:6px !important;gap:6px !important}
+body:is(.ltA,.ltB,.ltC) #tab-ledger #acct-card .tb-acts button{height:34px !important;padding:0 12px !important;font-size:14px !important}
+body:is(.ltA,.ltB,.ltC) #tab-ledger #acct-card .tb-f input,body:is(.ltA,.ltB,.ltC) #tab-ledger #acct-card .tb-f select{height:36px !important;font-size:15px !important}
+body:is(.ltA,.ltB,.ltC) #tab-ledger .lg-back button{padding:4px 12px !important;font-size:14px !important}
+/* شكل 1: التنبيهات زراير صغيرة في سطر واحد، والرجوع والاسم والتاريخ في صف واحد */
+body.ltA #tab-ledger:not(.lg-home) #lg-alerts{display:flex;flex-wrap:wrap;gap:6px}
+body.ltA #tab-ledger:not(.lg-home) #lg-alerts > *{display:contents}
+body.ltA #tab-ledger:not(.lg-home) #lg-alerts button{width:auto !important;padding:3px 10px !important;margin:0 !important;font-size:13px !important;min-height:0 !important;border-radius:999px !important;flex:0 0 auto}
+body.ltA #tab-ledger #acct-card .tb-f{flex-direction:row !important;align-items:center;gap:6px !important;font-size:13px !important}
+body.ltA #tab-ledger #acct-card .tb-f > span{white-space:nowrap}
+/* شكل 2: التنبيهات مستخبية في صفحة الكشف (موجودة في صفحة الكشوفات)، والخانات من غير عناوين فوقها */
+body.ltB #tab-ledger:not(.lg-home) #lg-alerts{display:none !important}
+body.ltB #tab-ledger #acct-card .tb-f > span{display:none !important}
+/* شكل 3: كل حاجة في شريط واحد: الرجوع + الخانات + الزراير، والتنبيهات مستخبية */
+body.ltC #tab-ledger:not(.lg-home) #lg-alerts{display:none !important}
+body.ltC #tab-ledger:not(.lg-home):not(.lg-saved) > .lg-back{display:none !important}
+body.ltC #tab-ledger #acct-card .acct-tb{display:flex !important;flex-wrap:wrap;gap:6px !important;align-items:center}
+body.ltC #tab-ledger #acct-card .tb-f{flex:1 1 140px}
+body.ltC #tab-ledger #acct-card .tb-f.tb-name{flex:2 1 200px}
+body.ltC #tab-ledger #acct-card .tb-f > span{display:none !important}
+body.ltC #tab-ledger #acct-card .tb-acts{display:contents !important}
+body.ltC #tab-ledger #acct-card .tb-acts button{font-size:13px !important;padding:0 9px !important}
+}
+</style>
 </body>
 </html>
