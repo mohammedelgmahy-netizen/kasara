@@ -17534,5 +17534,34 @@ function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.
  #tab-ohda .ohsv-grid th,#tab-ohda .ohsv-grid td{white-space:normal !important;padding:6px 4px !important;font-size:15px !important}
 }
 </style>
+<script>
+/* v1498 محمد 27/12 «عاوز شاشات اللابتوب سلسة زي التليفون… كشف الحساب مش عارف اشوف بقيته»:
+   على اللابتوب (ماوس، مش لمس) الصفحة كلها بتتمرر بالماوس زي التليفون: مفيش تصغير للصفحة ولا للكشف، ومفيش صناديق صغيرة جوه الصفحة.
+   كشف الحساب بحجمه الكامل وتنزل لتحت تشوف باقيه. صفحات السجلات بتفتح على آخر سطر (الأحدث تحت زي الشات). الموبايل زي ما هو. عرض بس. */
+function lapFlow(){ return innerWidth>=901 && !(window.matchMedia && matchMedia('(pointer:coarse)').matches); }
+{ const _dd=dfxDesk; dfxDesk=function(){ return lapFlow() ? false : _dd.apply(this,arguments); };
+  const _ad=acctFitDesk; acctFitDesk=function(){ return lapFlow() ? false : _ad.apply(this,arguments); };
+  const _fp=fitPage; fitPage=function(){ if(!lapFlow()) return _fp.apply(this,arguments);
+      document.body.classList.add('dfx'); /* خط السجلات المضغوط زي ما هو */ const m=document.querySelector('main'), t=document.querySelector('main .tab-content.active'); if(t) t.style.zoom=''; if(m) m.style.overflowY='auto'; };
+  const _pf=pinFit; pinFit=function(reset){ if(!lapFlow()) return _pf.apply(this,arguments); const m=document.querySelector('main'); if(!m) return;
+      document.querySelectorAll('[data-pin]').forEach(w=>{ w.style.removeProperty('max-height'); w.style.removeProperty('height'); w.style.removeProperty('overflow-y'); delete w.dataset.pin; });
+      delete m.dataset.pinLock; m.style.overflowY='auto';
+      if(reset===true){ const t=document.querySelector('main .tab-content.active'), sub=t && (t.querySelector(':scope > .subpage.active')||t);
+          const logOnly=sub && /-log$/.test(sub.id||'') && !sub.querySelector('form') && CHATREG.some(id=>{ const e=document.getElementById(id); return e && sub.contains(e) && e.offsetParent; });
+          m.scrollTop = logOnly ? m.scrollHeight : 0; } /* السجل بيفتح على الأحدث تحت؛ شاشات التسجيل بتفتح على الفورم فوق */ };
+}
+/* سجل البونات: لما تطلع لفوق بالماوس بيجيب البونات الأقدم 150 150 وانت مكانك */
+document.addEventListener('DOMContentLoaded',()=>{ const m=document.querySelector('main'); if(!m) return; m.addEventListener('wheel',()=>{ m.__wheel=Date.now(); },{passive:true});
+  m.addEventListener('scroll',()=>{ if(!lapFlow() || m.scrollTop>600 || !(m.__wheel && Date.now()-m.__wheel<1500)) return; const tb=document.getElementById('tbody-dailylog'); if(!tb || !tb.offsetParent || !tb.__farHtml || !tb.__farHtml.length) return;
+    const h0=m.scrollHeight, t0=m.scrollTop; dlMore(tb,null); m.scrollTop=t0+(m.scrollHeight-h0); },{passive:true}); });
+</script>
+<style>
+@media screen and (min-width:901px) and (pointer:fine){
+  aside#sidebar > div:first-child{overflow-y:auto !important;overscroll-behavior:contain}
+  aside#sidebar .tab-btn{min-height:30px !important} /* الشاشة القصيرة: الأسامي ما تركبش على بعض، والشريط يتمرر لوحده */
+  main [data-dfx]{max-height:none !important}
+}
+@media screen and (min-width:901px) and (pointer:fine) and (max-height:700px){ #side-logo img{height:80px !important} #side-logo{padding:6px 8px !important} }
+</style>
 </body>
 </html>
