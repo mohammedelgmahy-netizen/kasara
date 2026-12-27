@@ -2237,6 +2237,8 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                                                 <span id="cs-unpriced-bar" class="no-print"></span>
                         <!-- v1489 «حجم كبير» اتشال («ملوش لازمة») -->
                         <button type="button" id="cst-save-btn" onclick="saveClientStmt()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5"><span>💾 حفظ الكشف وترحيل المتبقي</span></button>
+                        <!-- v1498 محمد 27/12 «كشوفات الحساب دي اعمل لها زرار… الكشوفات المحفوظة»: بتتفتح لوحدها من الزرار ومش تحت الكشف -->
+                        <button type="button" onclick="lgOpen('saved')" class="bg-cyan-600 hover:bg-cyan-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5"><span>📁 الكشوفات المحفوظة</span></button>
                         </div>
                     </div>
                 </div>
@@ -17534,5 +17536,41 @@ function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.
  #tab-ohda .ohsv-grid th,#tab-ohda .ohsv-grid td{white-space:normal !important;padding:6px 4px !important;font-size:15px !important}
 }
 </style>
+<style>
+/* v1498 محمد 27/12 «شاشات التسجيل صغرها… الجزء الثابت اللي هنسجل فيه ده صغره شوية، يلمه بحيث يبقى حاجة بسيطة فوق»:
+   على اللابتوب بس: كارت الفورم في شاشات التسجيل ملموم (مسافات أقل، خانات أوطى، الخانات 6 في الصف بدل 4) والخط مقروء،
+   فالسجل اللي تحته ياخد مساحة أكبر. + الكشوفات المحفوظة ورا زرار في كشف حساب العملاء. الموبايل والطباعة زي ما هم. */
+#tab-ledger:not(.lg-saved) #sub-ledger-form #cst-card{display:none !important}
+@media screen and (min-width:901px) and (pointer:fine){ body.dfx #sub-ledger-form #acct-card > div:first-child > h3{display:none !important} } /* العنوان مكرر مع «كشف حساب العملاء» اللي فوق */
+@media screen and (min-width:901px) and (pointer:fine){
+  body.dfx main .tab-content.active > .tab-brand{padding:3px 12px !important;min-height:0 !important}
+  body.dfx main .tab-content.active > .tab-brand img{width:26px !important;height:26px !important}
+  body.dfx main .tab-content.active > .subnav-bar{padding:.2rem !important;gap:.25rem !important}
+  body.dfx main .tab-content.active > .subnav-bar .subnav-btn{padding:.3rem .5rem !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0 !important;font-size:14px !important}
+  body.dfx main .tab-content.active .rounded-xl:has(form){padding:.4rem .7rem !important}
+  body.dfx main .tab-content.active .rounded-xl:has(form) > h3{margin:0 0 .25rem !important;padding-top:.15rem !important;padding-bottom:.15rem !important;font-size:15px !important}
+  body.dfx main .tab-content.active form{gap:.3rem .55rem !important}
+  body.dfx main .tab-content.active form label{margin-bottom:1px !important;font-size:12.5px !important;line-height:1.2 !important}
+  body.dfx main .tab-content.active form :is(input:not([type=checkbox]):not([type=radio]),select){padding-top:0 !important;padding-bottom:0 !important;height:36px !important;min-height:0 !important;font-size:14.5px !important}
+  body.dfx main .tab-content.active form button{padding-top:.25rem !important;padding-bottom:.25rem !important;min-height:34px !important}
+  body.dfx main .tab-content.active form [id$="-info"] > div{padding:.15rem .7rem !important}
+  aside#sidebar > div:first-child{overflow-y:auto !important;overscroll-behavior:contain}
+  aside#sidebar .tab-btn{min-height:30px !important} /* الشاشة القصيرة: أسامي التابات ما تركبش على بعض */
+}
+@media screen and (min-width:1280px) and (pointer:fine){ /* الشاشة العريضة: 6 خانات في الصف بدل 4 */
+  body.dfx main .tab-content.active form.md\:grid-cols-4,body.dfx main .tab-content.active form.md\:grid-cols-5{grid-template-columns:repeat(6,minmax(0,1fr)) !important}
+  body.dfx main .tab-content.active form.md\:grid-cols-4 > .md\:col-span-4,body.dfx main .tab-content.active form.md\:grid-cols-5 > .md\:col-span-5{grid-column:1 / -1 !important}
+}
+@media screen and (min-width:901px) and (pointer:fine) and (max-height:700px){ #side-logo img{height:80px !important} #side-logo{padding:6px 8px !important} }
+</style>
+<script>
+/* v1498 محمد 27/12 «كشف الحساب على اللابتوب مش عارف اشوف بقيته»: الكشف ما بيتصغرش تاني؛ بيتعرض بحجمه الكامل
+   وتنزل بالماوس لحد المتبقي (رأس الكشف بالاسم والأزرار ثابت فوق). عرض بس، الطباعة والواتساب زي ما هم. */
+acctFitDesk=function(){ return false; };
+/* وصفحة الكشف بتتمرر كلها بالماوس (كان صندوق الكشف بيطلع تحت الشاشة والصفحة مقفولة فالباقي ما بيبانش) */
+{ const _dk=deskFix; deskFix=function(){ const t=document.querySelector('main .tab-content.active'), sub=t && t.querySelector(':scope > .subpage.active');
+    if(dfxDesk() && sub && sub.id==='sub-ledger-form' && !t.classList.contains('lg-home')){ document.body.classList.add('dfx'); dfxClear(); t.style.zoom=''; const m=document.querySelector('main'); if(m) m.style.overflowY='auto'; return true; }
+    return _dk.apply(this,arguments); }; }
+</script>
 </body>
 </html>
