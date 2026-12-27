@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1497</span><span class="text-emerald-400 font-bold">الإصدار 1483</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1498</span><span class="text-emerald-400 font-bold">الإصدار 1498</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -17534,5 +17534,47 @@ function pinFit(reset){ try{ const m=document.querySelector('main'), t=document.
  #tab-ohda .ohsv-grid th,#tab-ohda .ohsv-grid td{white-space:normal !important;padding:6px 4px !important;font-size:15px !important}
 }
 </style>
+<style id="lt-variants">
+@media screen and (min-width:901px) and (pointer:fine){
+/* مشترك: الكشف مفتوح */
+body #tab-ledger:not(.lg-home):not(.lg-saved){gap:6px !important}
+body #tab-ledger:not(.lg-home):not(.lg-saved) > .tab-brand{display:none !important}
+body #tab-ledger #acct-card{padding:8px 12px !important}
+body #tab-ledger #acct-card .acct-head{margin-bottom:6px !important;padding-bottom:6px !important;gap:6px !important}
+body #tab-ledger #acct-card .acct-head > h3{display:none !important}
+body #tab-ledger #acct-card .tb-acts{padding-top:6px !important;gap:6px !important}
+body #tab-ledger #acct-card .tb-acts button{height:34px !important;padding:0 12px !important;font-size:14px !important}
+body #tab-ledger #acct-card .tb-f input,body #tab-ledger #acct-card .tb-f select{height:36px !important;font-size:15px !important}
+body #tab-ledger .lg-back button{padding:4px 12px !important;font-size:14px !important}
+/* v1499 محمد 27/12 «ارفع لي الجزء ده بحيث ان كشف الحساب يظهر كله» (كشف حساب العملاء وصفحة مجدي بس): اللي فوق الكشف بقى شريط واحد صغير ثابت (الخانات والزراير)، والتنبيهات وشريط كسارة الديار ورجوع مستخبيين في صفحة الكشف (موجودين في صفحة الكشوفات) */
+body #tab-ledger:not(.lg-home) #lg-alerts{display:none !important}
+body #tab-ledger:not(.lg-home):not(.lg-saved) > .lg-back{display:none !important}
+body #tab-ledger #acct-card .acct-tb{display:flex !important;flex-wrap:wrap;gap:6px !important;align-items:center}
+body #tab-ledger #acct-card .tb-f{flex:1 1 140px}
+body #tab-ledger #acct-card .tb-f.tb-name{flex:2 1 200px}
+body #tab-ledger #acct-card .tb-f > span{display:none !important}
+body #tab-ledger #acct-card .tb-acts{display:contents !important}
+body #tab-ledger #acct-card .tb-acts button{font-size:13px !important;padding:0 9px !important}
+}
+</style>
+<style id="lt-shapes">
+@media screen and (min-width:901px) and (pointer:fine){
+  /* الكشف: سطور أوطى على الشاشة بس (الطباعة وصورة الواتساب زي ما هم) عشان يدخل في الشاشة بخط أكبر */
+  main #tab-ledger #acct-sheet td,main #tab-ledger #acct-sheet th{padding-top:3px !important;padding-bottom:3px !important;line-height:1.2 !important}
+  /* v1498 محمد 27/12 «اعمل لي رقم 1»: وانت فاتح كشف العميل أو صفحة مجدي، شريط البرنامج اللي فوق وتنبيه النسخة الاحتياطية بيستخبوا عشان الكشف ياخد الشاشة كلها */
+  body:has(#tab-ledger.active:not(.lg-home):not(.lg-saved) > #sub-ledger-form.active) > header,
+  body:has(#tab-ledger.active:not(.lg-home):not(.lg-saved) > #sub-ledger-form.active) #backup-reminder{display:none !important}
+  body:has(#tab-ledger.active > #sub-ledger-mech.active) > header,
+  body:has(#tab-ledger.active > #sub-ledger-mech.active) #backup-reminder{display:none !important}
+}
+</style>
+<script>
+/* صفحة مجدي عبد الغني: بتصغر على قد الشاشة لحد ما تدخل كلها (لحد 60%) */
+function mechFit(){ try{ const sub=document.getElementById('sub-ledger-mech'), m=document.querySelector('main'); if(!sub||!m) return; sub.style.zoom='';
+    if(!sub.classList.contains('active') || !dfxDesk()) return; const t=document.getElementById('tab-ledger'); if(!t||!t.classList.contains('active')) return;
+    m.scrollTop=0; let z=1; for(let i=0;i<20 && m.scrollHeight>m.clientHeight+1 && z>0.6;i++){ z=Math.max(0.6, z-0.025); sub.style.zoom=z.toFixed(3); }
+    if(m.scrollHeight<=m.clientHeight+1) m.style.overflowY='hidden'; }catch(e){} }
+{ const _fm=fitPage; fitPage=function(){ const r=_fm.apply(this,arguments); setTimeout(mechFit,40); return r; }; }
+</script>
 </body>
 </html>
