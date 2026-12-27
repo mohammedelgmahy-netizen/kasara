@@ -17557,6 +17557,25 @@ body #tab-ledger #acct-card .tb-acts{display:contents !important}
 body #tab-ledger #acct-card .tb-acts button{font-size:13px !important;padding:0 9px !important}
 }
 </style>
+<style id="mech-compact">
+/* v1499 محمد 27/12 «الكشف بتاع مجدي عبد الغني هيبقى نازل تحت… المربعات اللي فوق دي ارفعها لفوق، صغرها»: على اللابتوب بس —
+   الشهر والزراير في سطر واحد، والمربعات التلاتة (المتبقي/المستحق/المسحوب) شريط صغير، عشان جدول المسحوب يبان تحتهم. الطباعة والواتساب زي ما هم. */
+@media screen and (min-width:901px) and (pointer:fine){
+  main #sub-ledger-mech .mp-bar{display:flex !important;flex-wrap:nowrap !important;align-items:center;gap:8px !important;padding:6px 10px !important;margin-bottom:8px !important;font-size:16px !important;white-space:nowrap}
+  main #sub-ledger-mech .mp-bar select{font-size:16px !important;padding:3px 8px !important;flex:0 1 auto;min-width:0}
+  main #sub-ledger-mech .mp-bar > span{display:none !important}
+  main #sub-ledger-mech .mp-bar .mp-btns{margin:0 !important;margin-inline-start:auto !important}
+  main #sub-ledger-mech .mp-bar .mp-btns button{padding:4px 12px !important;font-size:14px !important}
+  main #sub-ledger-mech .mp-cards{gap:8px !important;margin-bottom:6px !important}
+  main #sub-ledger-mech .mp-c{padding:6px 12px !important;display:flex !important;align-items:center;justify-content:space-between;gap:8px;min-height:0 !important;border-top-width:4px !important}
+  main #sub-ledger-mech .mp-c .l{font-size:15px !important;margin:0 !important}
+  main #sub-ledger-mech .mp-c .v{font-size:22px !important;line-height:1.2 !important;margin:0 !important}
+  main #sub-ledger-mech .mp-c .n{display:none !important}
+  main #sub-ledger-mech .mp-eq{padding:4px 10px !important;margin:0 0 6px !important;font-size:15px !important}
+  main #sub-ledger-mech .mp-eq b{font-size:17px !important}
+  main #sub-ledger-mech h4{margin:4px 0 !important}
+}
+</style>
 <style id="lt-shapes">
 @media screen and (min-width:901px) and (pointer:fine){
   /* الكشف: سطور أوطى على الشاشة بس (الطباعة وصورة الواتساب زي ما هم) عشان يدخل في الشاشة بخط أكبر */
