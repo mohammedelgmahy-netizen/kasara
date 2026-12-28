@@ -1090,7 +1090,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <button type="button" id="subnav-payroll-wd" class="subnav-btn" onclick="switchSub('payroll','wd'); wdRender()">📋 مسحوبات موظف</button>
                 <button type="button" id="subnav-payroll-pm" class="subnav-btn" onclick="switchSub('payroll','pm'); pmRender()">📅 مرتبات كل شهر</button>
                 <button type="button" id="subnav-payroll-es" class="subnav-btn" onclick="switchSub('payroll','es'); esRender()">📒 كشف حساب موظف</button><!-- v1472 محمد 2026-12-19: «عاوز كشف حساب موظف» + «تصفية حتي تاريخ اليوم» — عرض بس --><!-- محمد 2026-12-04: «صفحة بمرتبات كل شهر لوحده والمسحوب والمرحل» — عرض بس -->
-                <button type="button" id="subnav-payroll-emc" class="subnav-btn" style="background:#fffbeb;color:#92400e;border:1px solid #fcd34d" onclick="switchTab('commission')">💼 عمولة عماد ناجي</button><!-- محمد 2026-11-24: زرار فوق في الرواتب بيفتح كشف العمولة؛ عماد نفسه مش ظاهر كموظف -->
+                <button type="button" id="subnav-payroll-emc" class="subnav-btn" style="display:none;background:#fffbeb;color:#92400e;border:1px solid #fcd34d" onclick="switchTab('commission')">💼 عمولة عماد ناجي</button><!-- محمد 2026-11-24: زرار فوق في الرواتب بيفتح كشف العمولة؛ عماد نفسه مش ظاهر كموظف -->
             </div>
             <div id="sub-payroll-form" class="subpage active">
             <div id="att-card" style="display:none !important" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-3"><!-- قائمة حضور الموظفين اتخفت بطلب محمد 2026-11-12: «ملهمش لازمة هنا» -->
@@ -1246,7 +1246,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                     <thead class="bg-slate-100"><tr><th class="p-2">#</th><th class="p-2">التاريخ</th><th class="p-2">المبلغ</th><th class="p-2">الخزينة</th><th class="p-2">البيان</th></tr></thead>
                     <tbody id="emc-wd"></tbody></table></div>
             </div>
-            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm pl-no-print-hide">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm pl-no-print-hide" style="display:none"><!-- v1499 محمد 28/12: الصرف بيتسجل من المصروفات (بند بدل إدارة عماد ناجي) -->
                 <h3 class="font-bold text-slate-900 mb-3">💵 صرف مبلغ لعماد ناجي (من عمولته)</h3>
                 <form onsubmit="emcPay(event)" class="grid grid-cols-2 md:grid-cols-5 gap-3 items-end">
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">المبلغ</label><input id="emc-amount" type="number" step="any" min="0" required class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
@@ -2187,6 +2187,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <button type="button" id="subnav-ledger-ppl" class="subnav-btn" onclick="switchSub('ledger','ppl');acctMode('person');renderAccounts()">👷 حسابات الأفراد</button>
                 <button type="button" id="subnav-ledger-bal" class="subnav-btn" onclick="switchSub('ledger','bal')">📋 كشف الأرصدة المدينة والدائنة</button>
                 <button type="button" id="subnav-ledger-mech" class="subnav-btn" style="display:none" onclick="switchSub('ledger','mech');mechPgRender()">🔧 مجدي عبد الغني</button>
+                <button type="button" id="subnav-ledger-emad" class="subnav-btn" style="display:none" onclick="switchSub('ledger','emad');emcLedger()">💼 بدل إدارة عماد ناجي</button>
                 <button type="button" id="subnav-ledger-ctb" class="subnav-btn" onclick="switchSub('ledger','ctb')">🚜 أصحاب المعدات (دائن / مدين)</button>
                 <button type="button" id="subnav-ledger-cx" class="subnav-btn" style="display:none" onclick="switchSub('ledger','cx')">🧾 مستخلص عميل</button>
                 <button type="button" id="subnav-ledger-xfer" class="subnav-btn" style="display:none" onclick="switchSub('ledger','xfer');cxfOpen()">↔️ نقل رصيد عميل لعميل</button>
@@ -2198,6 +2199,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
             <div id="sub-ledger-ctb" class="subpage"><div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3"><div id="ctb-tools" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px"></div><div id="ctb-body" style="overflow-x:auto"></div></div></div>
             <!-- v1345 محمد 2026-12-04: صفحة مجدي عبد الغني — المتبقي له + المستحق هذا الشهر + المسحوب خلال الشهر (عرض بس) -->
             <div id="sub-ledger-mech" class="subpage"><div id="mech-pg" class="mech-pg"></div></div>
+            <div id="sub-ledger-emad" class="subpage"><div id="emc-ledger-host"></div></div><!-- v1499 محمد 28/12 «كشف حساب في كشوفات الحساب زي ميكانيك الكسارة» -->
             <!-- v1406 محمد 2026-12-09 «كشف لكل عميل لوحده … اللي اخده واللي دفعه والمتبقي» من أول يوم — عرض بس -->
             <div id="sub-ledger-xfer" class="subpage"><div id="cxf-pg"></div></div>
             <div id="sub-ledger-ctot" class="subpage"><div id="ctot-pg" class="mech-pg"></div></div>
@@ -4047,7 +4049,7 @@ function accShort(n){ n=n||((db.accounts&&db.accounts[0]&&db.accounts[0].name)||
 const QUARRY_CAT='شراء محجر', QUARRY_IDS=['1795000000300098']; /* v1286: محمد «احنا مش شيلنا موالي اصلاً… وخليناها شراء محجر ب 340000» — موالي محجر 40,000 جوه شراء محجر مش الغفرة */
 function expViewCat(x){ return (x && QUARRY_IDS.includes(String(x.id))) ? QUARRY_CAT : (x&&x.category); }
 function expCatsView(){ const L=(db.expenses||[]).filter(c=>c.name!=='إيراد'); if(!L.some(c=>c.name===QUARRY_CAT)) L.push({code:4099, name:QUARRY_CAT, plType:'operating', plBucket:'other_operating', nameType:'none', _virtual:true}); return L; }
-/* v1370 */ function catLabel(n){ return n==='مقاولين' ? 'أصحاب المعدات' : n==='معلق عماد ناجي' ? 'المعلق' : /^\s*تشغيل\s+الكسار[ةه]\s*\(/.test(String(n||'')) ? 'تشغيل الكسارة وإعاشة' /* محمد 2026-12-06: «غيرها لـ تشغل الكسارة واعاشة من غير سولار» — اسم عرض بس (كود 4001)، البيانات زي ما هي */ : n; } // اسم العرض بس، البيانات زي ما هي
+/* v1370 */ function catLabel(n){ return n==='مقاولين' ? 'أصحاب المعدات' : n==='بدل إدارة وتشغيل — عماد ناجي' ? 'بدل إدارة عماد ناجي' /* v1499 محمد 28/12: اسم عرض بس (كود 4014) */ : n==='معلق عماد ناجي' ? 'المعلق' : /^\s*تشغيل\s+الكسار[ةه]\s*\(/.test(String(n||'')) ? 'تشغيل الكسارة وإعاشة' /* محمد 2026-12-06: «غيرها لـ تشغل الكسارة واعاشة من غير سولار» — اسم عرض بس (كود 4001)، البيانات زي ما هي */ : n; } // اسم العرض بس، البيانات زي ما هي
 /* محمد 2026-11-13: عملاء «اتشالوا من البرنامج» — إخفاء من القوايم بس، حركاتهم وأرصدتهم محسوبة زي ما هي */
 const HIDE_CLIENTS = new Set(['حاتم ماهر','عماد ناجى']); /* م\\اسامه شلبى رجع ظاهر 2026-11-14: محمد «عليه 55,200» */
 function clientHidden(n){ return HIDE_CLIENTS.has(String(n||'').trim()); }
@@ -4937,7 +4939,7 @@ function renderAll(){
     try{ if(activeTab==='bs') renderFinPosition(); }catch(e){ console.warn(e); }
     try{ if(activeTab==='tb') tbRender(); }catch(e){ console.warn(e); }
     try{ if(activeTab==='zakat') zakatRender(); }catch(e){ console.warn(e); }
-    try{ if(activeTab==='commission') renderCommission(); }catch(e){ console.warn(e); }
+    try{ if(activeTab==='commission') renderCommission(); else if(activeTab==='ledger' && document.getElementById('sub-ledger-emad')?.classList.contains('active')) emcLedger(); }catch(e){ console.warn(e); }
     try{ renderTaxTable(); }catch(e){ console.warn(e); }
     try{ renderAccounts(); }catch(e){ console.warn(e); }
     try{ renderInvestorFunding(); }catch(e){ console.warn(e); }
@@ -5184,7 +5186,7 @@ function masterBal(cat, it){
         if(cat==='accounts'){ return chip(mfmt(accBalance(it.name)),'bg-teal-50 text-teal-700'); }
         if(cat==='supplies'){ const b=itemStockBalance(it.name).balance; return b?chip(nfmt(b)+' '+(it.unit||''),'bg-slate-100 text-slate-700'):''; }
         if((cat==='names'||cat==='persons') && Number(it.perMeter)>0){ let b=null; try{ const D=emcData(); if(D && D.n.name===it.name) b=D.bal; }catch(e){} /* محمد 2026-11-24: كشف العمولة تحت البند */
-            return `<button type="button" onclick="event.stopPropagation(); switchTab('commission')" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 shrink-0" title="كشف العمولة من البداية">📄 كشف العمولة${b==null?'':' — '+(b<0?'عليه ':'ليه ')+mfmt(Math.abs(b))}</button>`; }
+            return `<button type="button" onclick="event.stopPropagation(); switchTab('ledger'); lgOpen('emad')" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 shrink-0" title="كشف العمولة من البداية">📄 كشف العمولة${b==null?'':' — '+(b<0?'عليه ':'ليه ')+mfmt(Math.abs(b))}</button>`; }
         /* محمد 2026-11-26: رصيد مجدي في دليل الأكواد بيتغير حسب شغله والمدفوع له (نفس كشفه) — عرض بس */
         if(((cat==='names'||cat==='persons') && isMechPayee(it.name)) || (cat==='expenses' && mechCat() && it.name===mechCat().name)){ const b=mechBalNow();
             return `<button type="button" onclick="event.stopPropagation(); try{openMechStmt()}catch(e){}" class="text-xs font-extrabold px-2 py-0.5 rounded-full ${b>=0?'bg-emerald-50 text-emerald-700 border border-emerald-300':'bg-rose-50 text-rose-700 border border-rose-300'} shrink-0" title="كشف مجدي">🔧 ${b>=0?'فاضل له ':'عليه '}${mfmt(Math.abs(b))}</button>`; }
@@ -5984,7 +5986,7 @@ function openMechStmt(){ try{ switchTab('ledger'); }catch(e){} try{ switchSub('l
     ['acct-from','acct-to'].forEach(id=>{ const e=document.getElementById(id); if(e) e.value=''; }); try{ renderAccountStatement(); }catch(e){}
     try{ document.getElementById('acct-card').scrollIntoView({behavior:'smooth'}); }catch(e){} }
 function openPaidCash(c){ try{ if(c && mechAccrualOn() && c===mechPerson()) return MECH_CASH_OLD; }catch(e){} return c && c.openPaidCash!=null ? Number(c.openPaidCash)||0 : Number(c&&c.openPaid)||0; }
-function catPayees(c){ if(!c) return null; if(Array.isArray(c.payees)) return c.payees; return c.code===4011 ? ['موالي الصريحي'] : null; }
+function catPayees(c){ if(!c) return null; if(Array.isArray(c.payees)) return c.payees; return c.code===4011 ? ['موالي الصريحي'] : (typeof COM_CAT!=='undefined' && c.name===COM_CAT) ? [COM_PERSON] /* v1499 */ : null; }
 function expPayeeNew(){ const sel=document.getElementById('exp-name'); if(!sel || sel.value!=='__new') return;
     const c=(db.expenses||[]).find(x=>x.name===document.getElementById('exp-category').value); const list=catPayees(c);
     const nm=(prompt('اسم المستفيد الجديد:')||'').trim();
@@ -6040,7 +6042,7 @@ function isWageCat(c){ if(c && c.code===4012) return false; /* «مصروف أج
 const EXP_MERGE={'مصروف إعاشة':'تشغيل الكسارة (سولار وصيانة)'};
 /* اسم بند تشغيل الكسارة زي ما محمد كاتبه في دليل الأكواد (كود 4001) — قائمة الدخل بتكتبه بالاسم ده (محمد 2026-11-25) */
 function crusherCatName(){ const c=(db.expenses||[]).find(e=>Number(e.code)===4001) || (db.expenses||[]).find(e=>/^\s*تشغيل\s+الكسار[ةه]/.test(e.name||'')); return (c&&c.name) || 'تشغيل الكسارة (سولار وصيانة)'; }
-function expTypes(){ try{ fixDupOps(); }catch(e){} let __ec=''; try{ __ec=(typeof __editSnap!=='undefined' && __editSnap) ? (document.getElementById('exp-category')||{}).value||'' : ''; }catch(e){} return expCatsView().filter(c=>c.name!=='إيراد' && c.name!==COM_CAT && !isWageCat(c) && !EXP_MERGE[c.name] && (c.code!==4012 || c.name===__ec) /* 1233: «أجور ومرتبات» اتشال من اختيارات المصروفات — الرواتب بتتسجل من تابها وبتدخل سطر الأجور في قائمة الدخل (محمد 2026-11-26) */).sort((x,y)=>x.code-y.code); }
+function expTypes(){ try{ fixDupOps(); }catch(e){} let __ec=''; try{ __ec=(typeof __editSnap!=='undefined' && __editSnap) ? (document.getElementById('exp-category')||{}).value||'' : ''; }catch(e){} return expCatsView().filter(c=>c.name!=='إيراد' && !isWageCat(c) /* v1499 محمد 28/12: «التسجيل هيبقى في المصروفات تحت بند بدل إدارة عماد ناجي» — البند 4014 رجع في المصروفات */ && !EXP_MERGE[c.name] && (c.code!==4012 || c.name===__ec) /* 1233: «أجور ومرتبات» اتشال من اختيارات المصروفات — الرواتب بتتسجل من تابها وبتدخل سطر الأجور في قائمة الدخل (محمد 2026-11-26) */).sort((x,y)=>x.code-y.code); }
 function renderExpQuick(){
     const box=document.getElementById('exp-quick'); if(!box) return;
     const selC=document.getElementById('exp-category'); let cur=selC?.value||'';
@@ -6063,6 +6065,7 @@ function filterActivitiesByName(){
             box.innerHTML=`مرتب ${esc(nm)}: <b>${mfmt(n.salary)}</b> — اتصرف له الشهر ده: <b class="text-rose-700">${mfmt(used)}</b> — الباقي: <b class="text-emerald-700">${mfmt(Number(n.salary)-used)}</b>`; box.classList.remove('hidden'); }
         else if(box && c && (c.mech || c.name===MECH_CAT) && nm && nm!=='__new'){ const P=mechPeriodOf(todayISO()), used=mechPaidBetween(nm,P.from,P.to), due=mechMonthly();
             box.innerHTML=`🔧 ${esc(nm)} — مستحق شهره (${dmy(P.from)} لـ ${dmy(P.to)}): <b>${mfmt(due)}</b> (${nfmt(mechDays())} يوم × ${nfmt(Math.round(due/mechDays()))}) — اتصرف له الشهر ده: <b class="text-rose-700">${mfmt(used)}</b> — الباقي: <b class="text-emerald-700">${mfmt(due-used)}</b>`; box.classList.remove('hidden'); }
+        else if(box && c && c.name===COM_CAT && nm===COM_PERSON){ const D=emcData(); if(D){ box.innerHTML=`💼 بدل إدارة عماد ناجي (4 ج × صافي متر السن) — إجمالي اللي ليه: <b>${mfmt(D.owed)}</b> — خد منهم: <b class="text-rose-700">${mfmt(D.took)}</b> — الباقي له: <b class="text-emerald-700">${mfmt(D.bal)}</b>`; box.classList.remove('hidden'); } } /* v1499 */
         else if(box && box.dataset.sal!==undefined){ box.classList.add('hidden'); }
         if(box) box.dataset.sal='1';
     }catch(e){}
@@ -6327,6 +6330,7 @@ function emcData(){
     return {n, rows, owed, took, bal:owed-took, wd, loan};
 }
 /* الكشف بيتعرض في مكانين: تاب العمولة وقسم «عمولة عماد ناجي» في الدليل — نفس العناصر بتتنقل */
+function emcLedger(){ const w=document.getElementById('emc-wrap'), h=document.getElementById('emc-ledger-host'); if(w&&h){ h.appendChild(w); renderCommission(); } } /* v1499 */
 function emcHome(){ const w=document.getElementById('emc-wrap'), t=document.getElementById('tab-commission'); if(w && t && !t.contains(w)) t.appendChild(w); }
 function renderCommission(){
     try{ if(typeof activeTab!=='undefined' && activeTab==='commission') emcHome(); }catch(e){}
@@ -6338,7 +6342,7 @@ function renderCommission(){
     body.innerHTML=D.rows.map(r=>`<tr style="${r.old?'background:#fffbeb':''}"><td class="p-2 font-bold" style="${c}">${esc(r.label)}</td><td class="p-2" style="${c}">${r.sin==null?'—':nfmt(Math.round(r.sin*100)/100)}</td><td class="p-2 font-bold text-amber-700" style="${c}">${mfmt(r.owed)}</td><td class="p-2 font-bold text-rose-700" style="${c}">${r.took?mfmt(r.took):'—'}${r.ded?`<div class="text-[11px] text-slate-500">منها خصم غياب ${mfmt(r.ded)}</div>`:''}</td><td class="p-2 font-extrabold ${r.bal<0?'text-rose-700':'text-emerald-700'}" style="${c}">${mfmt(Math.abs(r.bal))}${r.bal<0?' عليه':''}</td></tr>`).join('')
         + `<tr class="bg-amber-50 font-extrabold"><td class="p-2" style="${c}">الإجمالي من البداية</td><td class="p-2" style="${c}"></td><td class="p-2 text-amber-700" style="${c}">${mfmt(D.owed)}</td><td class="p-2 text-rose-700" style="${c}">${mfmt(D.took)}</td><td class="p-2 ${D.bal<0?'text-rose-700':'text-emerald-700'}" style="${c}">${mfmt(Math.abs(D.bal))}${D.bal<0?' عليه':''}</td></tr>`;
     document.getElementById('emc-summary').innerHTML=[['إجمالي اللي ليه',D.owed,'#b45309','#fffbeb'],['خد منهم',D.took,'#be123c','#fff1f2'],[D.bal<0?'زيادة عليه':'الباقي له',Math.abs(D.bal),'#047857','#ecfdf5']].map(([l,v,col,bg])=>`<div style="background:${bg};border:1px solid ${col}33;border-radius:12px;padding:12px"><div style="font-size:13px;color:#475569;font-weight:700">${l}</div><div style="font-size:1.35rem;font-weight:900;color:${col}">${mfmt(v)}</div></div>`).join('');
-    let tot=0; document.getElementById('emc-wd').innerHTML=(D.wd.length?D.wd.map((x,i)=>{ tot+=Number(x.paid)||0; return `<tr class="border-b border-slate-100"><td class="p-2 text-slate-500">${i+1}</td><td class="p-2 whitespace-nowrap">${dmy(x.date)}</td><td class="p-2 font-bold text-rose-700">${mfmt(x.paid)}</td><td class="p-2">${esc(x.account||'')}</td><td class="p-2">${esc(x.notes||x.desc||x.category||'')}</td></tr>`; }).join('')+`<tr class="bg-slate-50 font-extrabold"><td class="p-2" colspan="2">الإجمالي (${nfmt(D.wd.length)} مرة)</td><td class="p-2 text-rose-700">${mfmt(tot)}</td><td colspan="2"></td></tr>`:'<tr><td colspan="5" class="p-3 text-center text-slate-400">لا يوجد صرف مسجل باسمه في البرنامج الجديد</td></tr>');
+    let tot=0; document.getElementById('emc-wd').innerHTML=(D.wd.length?D.wd.map((x,i)=>{ tot+=Number(x.paid)||0; return `<tr class="border-b border-slate-100"><td class="p-2 text-slate-500">${i+1}</td><td class="p-2 whitespace-nowrap">${dmy(x.date)}</td><td class="p-2 font-bold text-rose-700">${mfmt(x.paid)}</td><td class="p-2">${esc(x.account||'')}</td><td class="p-2">${esc(x.notes||x.desc||catLabel(x.category)||'')}</td></tr>`; }).join('')+`<tr class="bg-slate-50 font-extrabold"><td class="p-2" colspan="2">الإجمالي (${nfmt(D.wd.length)} مرة)</td><td class="p-2 text-rose-700">${mfmt(tot)}</td><td colspan="2"></td></tr>`:'<tr><td colspan="5" class="p-3 text-center text-slate-400">لا يوجد صرف مسجل باسمه في البرنامج الجديد</td></tr>');
     if(0) document.getElementById('emc-loan').innerHTML=D.loan?`ملحوظة: سلفة عماد ناجي للكسارة (فلوسه اللي سلفها) ${mfmt(D.loan.op)} — اترد له ${mfmt(D.loan.back)} — ${Math.abs(D.loan.rest)<1?'خلصت':'باقي له '+mfmt(D.loan.rest)}. دي حساب لوحدها ومش داخلة في العمولة.`:'';
 }
 function emcExcel(){ const D=emcData(); if(!D) return;
@@ -6807,6 +6811,7 @@ function computePL(projectFilter, dateFrom, dateTo){
         if(catDef && catDef.nameType==='contractors'){ contractorPayments += Number(x.paid)||0; return; }
         if(x.tipDeposit){ tipsIncome += Number(x.total)||0; return; }
         if(x.category==='إيراد' && x.saleId) return; // قيمة الفاتورة محسوبة من البون/الفاتورة نفسها
+        if(x.category===COM_CAT && typeof emadPerson==='function' && emadPerson()) return; /* v1499 الصرف لعماد من بند بدل الإدارة بيسدد المستحق — المصروف في قائمة الدخل هو سطر «بدل إدارة عماد ناجي» (4 ج × صافي السن) زي ما هو */
         if(typeof mechAccrualOn==='function' && mechAccrualOn() && x.category===mechCat().name) return; /* دفعات مجدي بتسدد المستحق، المصروف هو المستحق نفسه */
         /* تسوية حساب عميل «بدون خصم» (محمد 2026-11-13): مش بتنزل في خصومات العملاء — بتتقفل في بند إيرادات الفترة قبل 11/11 (تحصيلاتهم كانت جواه) */
         if(x.category==='إيراد' && x.noDisc){ settleNoDisc += Number(x.total)||0; return; }
@@ -16324,7 +16329,7 @@ function trvMark(){ const on='px-4 py-2 rounded-lg text-sm font-bold bg-rose-600
 </style>
 <script>
 /* v1294 محمد 2026-11-28: تاب كشف الحساب بيفتح على أزرار كبيرة، وكل زرار بيفتح كشفه لوحده + زرار «الكشوفات المحفوظة». بيستعمل نفس أزرار الشريط القديم (اتخفى) — عرض بس، ولا رقم بيتغير */
-const LG_ITEMS=[['form','📄','كشف حساب العملاء','#4f46e5','كشف عميل بالفترة'],['log','👥','أرصدة العملاء','#0891b2','رصيد كل عميل'],['ppl','👷','حسابات الأفراد','#7c3aed','كشف كل فرد'],['bal','📋','كشف الأرصدة','#059669','لينا وعلينا'],['ctb','🚜','أصحاب المعدات','#d97706','ليهم وعليهم'],['saved','📁','الكشوفات المحفوظة','#475569','كشوفات العملاء المحفوظة'],['mech','🔧','مجدي عبد الغني','#1f4b73','المتبقي والمستحق والمسحوب'],['ctot','🧮','كشف مجمع','#be185d','كل عميل من أول يوم'],['xfer','↔️','نقل رصيد عميل لعميل','#0f766e','الرصيد المتبقي ليه أو عليه']];
+const LG_ITEMS=[['form','📄','كشف حساب العملاء','#4f46e5','كشف عميل بالفترة'],['log','👥','أرصدة العملاء','#0891b2','رصيد كل عميل'],['ppl','👷','حسابات الأفراد','#7c3aed','كشف كل فرد'],['bal','📋','كشف الأرصدة','#059669','لينا وعلينا'],['ctb','🚜','أصحاب المعدات','#d97706','ليهم وعليهم'],['saved','📁','الكشوفات المحفوظة','#475569','كشوفات العملاء المحفوظة'],['mech','🔧','مجدي عبد الغني','#1f4b73','المتبقي والمستحق والمسحوب'],['emad','💼','بدل إدارة عماد ناجي','#b45309','ليه وخد والباقي له'],['ctot','🧮','كشف مجمع','#be185d','كل عميل من أول يوم'],['xfer','↔️','نقل رصيد عميل لعميل','#0f766e','الرصيد المتبقي ليه أو عليه']];
 /* v1423 محمد «خليها زي سجل»: النقلات اللي اتعملت = جدول سجل بأعمدة. v1422 محمد 2026-12-14: «نقل رصيد عميل لعميل» — بينقل الرصيد المتبقي (ليه أو عليه) يوم النقل من عميل لعميل. سطر في الكشفين بس:
    مش خزنة ولا ربح، وحركات العميل القديمة زي ما هي. محمد هو اللي بيعمل النقل بإيده. db.clientXfers [{id,date,from,to,amount}] amount موجب = كان عليه */
 function cxfBal(n, d){ if(!n) return 0; let b=0; try{ getClientAccountRowsAll(n).forEach(r=>{ if(r.openAdj || !d || (r.date||'')<=d) b+=(r.debit||0)-(r.credit||0); }); }catch(e){} return Math.round(b*100)/100; }
