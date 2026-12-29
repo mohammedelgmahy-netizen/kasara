@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1500</span><span class="text-emerald-400 font-bold">الإصدار 1499</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1501</span><span class="text-emerald-400 font-bold">الإصدار 1501</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -12498,7 +12498,7 @@ function dlModeChanged(){
     }
     renderDailyLog();
 }
-function dlAllDays(){ const ds=(db.dailyLog||[]).map(r=>r.date).filter(Boolean).sort(); if(!ds.length) return; document.getElementById('dl-view-from').value=ds[0]; document.getElementById('dl-view-to').value=ds[ds.length-1]; dlRangeChanged(); }
+function dlAllDays(){ window.__dlUserRange=true; /* v1501: ما يرجعش لآخر يوم مع المزامنة */ const ds=(db.dailyLog||[]).map(r=>r.date).filter(Boolean).sort(); if(!ds.length) return; document.getElementById('dl-view-from').value=ds[0]; document.getElementById('dl-view-to').value=ds[ds.length-1]; dlRangeChanged(); }
 function dlRangeChanged(){ const m=document.getElementById('dl-view-mode'); if(m && m.value!=='RANGE'){ m.value='RANGE'; document.getElementById('dl-day-nav').style.display='none'; } renderDailyLog(); }
 function dlClientQuery(){ return (document.getElementById('dl-client-search')?.value||'').replace(/\s+/g,' ').trim(); }
 /* v1290 محمد 2026-11-28 «عاوز ابحث عن بونات عميل من يوم كذا ليوم كذا»: البحث باسم العميل بياخد بـ«من/إلى» لو اختارهم (وضع الفترة)، وإلا كل بوناته من البداية. عرض بس */
@@ -17454,13 +17454,13 @@ document.addEventListener('DOMContentLoaded',()=>setTimeout(chrWatch,0)); window
    وهو بس اللي بيتمرر (لفوق للقديم). مفيش تحريك للصفحة: الصفحة بتفضل عند أولها. */
 /* v1465 محمد 19/12 «سجل الحركات صغير… ارصدة المخزون نعملها زرار»: أرصدة المخزون واستهلاك الكسارة مقفولين بزرار «عرض»، والسجل بياخد المساحة */
 /* v1468 محمد 19/12 «لما افتح سجل البونات يظهر لي سجل البونات كلها… على آخر بونات انا مسجلها»: السجل بيفتح على كل الأيام (من أول بون لحد النهارده) ونازل على آخر بون؛ من يوم/إلى يوم موجودين لو عاوز فترة */
-function dlOpenAll(){ try{ const ds=(db.dailyLog||[]).map(r=>r.date).filter(Boolean).sort(); if(!ds.length) return; const f=document.getElementById('dl-view-from'), t=document.getElementById('dl-view-to'); if(!f||!t) return; const last=ds[ds.length-1], td=todayISO(); f.value=ds[0]; t.value= last>td ? last : td; dlRangeChanged(); const b=document.getElementById('tbody-dailylog'); if(b) chrBottom(b,true); }catch(e){ console.warn('dlOpenAll',e); } }
+function dlOpenAll(){ try{ const ds=(db.dailyLog||[]).map(r=>r.date).filter(Boolean).sort(); if(!ds.length) return; const f=document.getElementById('dl-view-from'), t=document.getElementById('dl-view-to'); if(!f||!t) return; const td=todayISO(); /* v1501 محمد 29/12 «اليوم الحالي هو اللي يظهر فقط… لما احتاج كل الايام هدوس على زر كل الايام»: السجل بيفتح على النهارده بس */ f.value=td; t.value=td; dlRangeChanged(); const b=document.getElementById('tbody-dailylog'); if(b) chrBottom(b,true); }catch(e){ console.warn('dlOpenAll',e); } }
 function dlLogShown(){ const s=document.getElementById('sub-dailylog-log'); return !!(s && s.classList.contains('active') && s.offsetParent); }
 function dlOpenNow(){ window.__dlUserRange=false; setTimeout(dlOpenAll,0); }
 { const _so=switchSub; switchSub=function(tab,which){ const r=_so.apply(this,arguments); if(tab==='dailylog' && which==='log') dlOpenNow(); return r; };
   const _sto=switchTab; switchTab=function(id){ const r=_sto.apply(this,arguments); if(id==='dailylog') setTimeout(()=>{ if(dlLogShown()) dlOpenNow(); },0); return r; };
   /* لما البيانات توصل من النت بعد الفتح: لو محمد ما اختارش فترة بإيده، السجل يفضل على كل الأيام لحد آخر بون */
-  const _rao=renderAll; renderAll=function(){ const r=_rao.apply(this,arguments); try{ if(dlLogShown() && !window.__dlUserRange && !window.__dlOpening){ const ds=(db.dailyLog||[]).map(x=>x.date).filter(Boolean).sort(), f=document.getElementById('dl-view-from'), t=document.getElementById('dl-view-to'), td=todayISO(); if(ds.length && f && t){ const want=[ds[0], ds[ds.length-1]>td?ds[ds.length-1]:td]; if(f.value!==want[0] || t.value!==want[1]){ window.__dlOpening=1; setTimeout(()=>{ dlOpenAll(); window.__dlOpening=0; },0); } } } }catch(e){} return r; }; }
+  const _rao=renderAll; renderAll=function(){ const r=_rao.apply(this,arguments); try{ if(dlLogShown() && !window.__dlUserRange && !window.__dlOpening){ const ds=(db.dailyLog||[]).map(x=>x.date).filter(Boolean).sort(), f=document.getElementById('dl-view-from'), t=document.getElementById('dl-view-to'), td=todayISO(); if(ds.length && f && t){ const want=[td, td]; if(f.value!==want[0] || t.value!==want[1]){ window.__dlOpening=1; setTimeout(()=>{ dlOpenAll(); window.__dlOpening=0; },0); } } } }catch(e){} return r; }; }
 document.addEventListener('change',e=>{ if(e.isTrusted && e.target && (e.target.id==='dl-view-from' || e.target.id==='dl-view-to')) window.__dlUserRange=true; },true);
 ['DOMContentLoaded','load'].forEach(ev=>window.addEventListener(ev,()=>setTimeout(()=>{ if(dlLogShown()) dlOpenNow(); },500)));
 /* v1471 محمد «لما اشد لتحت بيظهر من بون 1… البرنامج بيهنج»: سجل البونات بيرسم آخر 150 بون بس (مش 3,000 مرة واحدة)، ولما تسحب لفوق للقديم بيضيف 150 قبلهم وانت مكانك (زي الشات). الإجماليات محسوبة على كل الفترة زي ما هي */
