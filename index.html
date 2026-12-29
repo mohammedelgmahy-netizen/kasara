@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1499</span><span class="text-emerald-400 font-bold">الإصدار 1499</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1500</span><span class="text-emerald-400 font-bold">الإصدار 1499</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -8989,7 +8989,7 @@ function invLumpOpen(skipId){
     return P.filter(p=>left.get(p)>0).map(p=>({p, left:left.get(p)}));
 }
 function invLumpBuyUI(){ const g=id=>document.getElementById(id); const on=(g('buy-item')||{}).value===INV_LUMP_ITEM;
-    const b=g('buy-qty-box'), l=g('buy-price-lbl'); if(b) b.style.display=on?'none':''; if(on && g('buy-qty')) g('buy-qty').value=1; if(l) l.textContent=on?'مبلغ الفاتورة':'سعر الوحدة'; }
+    const b=g('buy-qty-box'), l=g('buy-price-lbl'); if(b) b.style.display=on?'none':''; if(g('buy-qty')){ g('buy-qty').required=!on; if(on) g('buy-qty').value=1; } /* v1500 محمد 29/12 «شيل خانة الكمية خالص»: الفاتورة ملهاش كمية */ if(l) l.textContent=on?'مبلغ الفاتورة':'سعر الوحدة'; }
 function invLumpIssueUI(){ const g=id=>document.getElementById(id); const on=(g('stock-item')||{}).value===INV_LUMP_ITEM, box=g('stock-inv-box'), sel=g('stock-inv'); if(!box||!sel) return;
     box.style.display=on?'':'none'; const qb=g('stock-qty')&&g('stock-qty').closest('div'), pb=g('stock-price')&&g('stock-price').closest('div'), ub=g('stock-unit')&&g('stock-unit').closest('div');
     [qb,pb,ub,g('stock-bon-box')].forEach(d=>{ if(d) d.style.display=on?'none':''; });
@@ -9957,7 +9957,7 @@ function addQuickPurchase(e){
     e.preventDefault();
     if(isRO()) return;
     const g = id=>document.getElementById(id);
-    const item = g('buy-item').value, qty = Number(g('buy-qty').value)||0, price = Number(g('buy-price').value)||0;
+    const item = g('buy-item').value, qty = (item===INV_LUMP_ITEM ? 1 : Number(g('buy-qty').value)||0), price = Number(g('buy-price').value)||0;
     let supplier = g('buy-supplier').value;
     const invTyped = ((g('buy-invno')||{}).value||'').trim(); /* v1432/v1433 رقم الفاتورة بإيد محمد: إجباري («متحفظش غير برقم») ومش متكرر («متكرر لأ») */
     if(!invTyped){ alert('اكتب رقم الفاتورة'); try{ g('buy-invno').focus(); }catch(e){} return; }
@@ -9982,7 +9982,7 @@ function addQuickPurchase(e){
         if(buySari) addLinkedSariLoan(date, Math.round(qty*price), `شراء ${item} ${supplier} ${nfmt(qty)} × ${nfmt(price)}`, buyAcc, {procGroupId:groupId});
     }
     logAudit('create','شراء صنف',L.map(l=>`${l.item} - ${nfmt(l.qty)} × ${nfmt(l.price)}`).join(' ، ')+` (${cash?'نقدي':'آجل'})`,null,{groupId,lines:L});
-    g('buy-qty').value=''; g('buy-price').value=''; g('buy-notes').value=''; if(g('buy-invno')) g('buy-invno').value=''; { const bx=g('buy-extra'); if(bx) bx.innerHTML=''; } buyTotal();
+    g('buy-qty').value=''; g('buy-price').value=''; g('buy-notes').value=''; if(g('buy-invno')) g('buy-invno').value=''; { const bx=g('buy-extra'); if(bx) bx.innerHTML=''; } try{ invLumpBuyUI(); }catch(e){} buyTotal();
     scheduleSave(); renderAll();
 }
 function deleteQuickPurchase(groupId){
