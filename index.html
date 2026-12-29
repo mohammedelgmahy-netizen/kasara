@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1501</span><span class="text-emerald-400 font-bold">الإصدار 1501</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1502</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -11814,7 +11814,7 @@ function addDailyLog(e){
     if(!EB && window.__manualBon){
         const mn=bonNum({bon:g('dl-bon').value}); if(!isFinite(mn)){ alert('اكتب رقم البون'); g('dl-bon').focus(); return; }
         if(dlIsCash()){ if(cashBonUsed(mn)){ alert('البون النقدي رقم '+mn+' متسجل قبل ذلك'); g('dl-bon').focus(); return; } } else
-        if(db.dailyLog.some(r=>bonNum(r)===mn)){ bonShiftAsk(mn); return; } /* محمد 2026-11-24: «بون فات» برقم متسجل = يتسجل برقمه ويزحلق اللي بعده (زي التسجيل العادي) */
+        if(db.dailyLog.some(r=>bonNum(r)===mn)){ const o=db.dailyLog.find(r=>bonNum(r)===mn); alert('❌ البون رقم '+mn+' متسجل قبل كده (يوم '+dmy(o.date)+' — '+(o.client||'')+'). مينفعش يتسجل مرتين.'); g('dl-bon').focus(); return; } /* v1502 محمد 29/12 «هيبقى بون سجل مرتين»: رقم متسجل بيترفض حتى من «بون فات» (كان بيزحلق) — محمد 2026-11-24: «بون فات» برقم متسجل = يتسجل برقمه ويزحلق اللي بعده (زي التسجيل العادي) */
         if(!dlIsCash() && cancelledList().some(x=>x.n===mn)){ alert('البون رقم '+mn+' متسجل ملغي — شيله من الملغي الأول'); return; }
     } else if(!EB && dlIsCash()){ if(!g('dl-bon').value.trim()) g('dl-bon').value=nextCashBonNo();
         const mn=bonNum({bon:g('dl-bon').value}); if(!isFinite(mn)){ alert('اكتب رقم البون'); g('dl-bon').focus(); return; }
@@ -11822,6 +11822,11 @@ function addDailyLog(e){
     } else if(!EB){ const fm=window.__fillMissing; if(fm && !db.dailyLog.some(r=>bonNum(r)===fm)) g('dl-bon').value=fm; else if(!g('dl-bon').value.trim() && nextBonNo()!=='') g('dl-bon').value=nextBonNo();
         /* محمد 2026-11-21: أي رقم مش متسجل ينفع (البون اللي اتنسى يتسجل بعدين برقمه) — الممنوع بس رقم متسجل أو ملغي */
         const mn=bonNum({bon:g('dl-bon').value}); if(!isFinite(mn)){ alert('اكتب رقم البون'); g('dl-bon').focus(); return; }
+        /* v1502 محمد 29/12 «ما ينفعش اسجل بون رقم 36 واجي بعد منه اسجل 26» + «قفلت يوم وبدأت يوم جديد وسجلت بون بتاريخ قديم ما تسجلش»: البون الجديد لازم رقمه أكبر من آخر بون وتاريخه مش قبل آخر يوم. «بون فات» بس هو اللي يسجل بون قديم */
+        { const cr=db.dailyLog.filter(r=>!r.paidCash && isFinite(bonNum(r))); if(cr.length){ const top=cr.reduce((a,r)=>bonNum(r)>bonNum(a)?r:a), lastD=cr.map(r=>r.date||'').sort().pop(), d=g('dl-date').value||todayISO();
+            const dup=db.dailyLog.find(r=>bonNum(r)===mn && !r.paidCash); if(dup){ alert('❌ البون رقم '+mn+' متسجل قبل كده (يوم '+dmy(dup.date)+' — '+(dup.client||'')+'). مينفعش يتسجل مرتين.'); g('dl-bon').focus(); return; }
+            if(mn<=bonNum(top)){ alert('❌ مينفعش: آخر بون متسجل رقم '+top.bon+' (يوم '+dmy(top.date)+')، ورقم '+mn+' أقل منه.\nلو ده بون فات ومتسجلش، دوس «بون فات».'); g('dl-bon').focus(); return; }
+            if(d<lastD){ alert('❌ مينفعش: آخر يوم فيه بونات '+dmy(lastD)+'، والتاريخ اللي مكتوب '+dmy(d)+' قبله.\nصحح التاريخ، ولو ده بون فات دوس «بون فات».'); g('dl-date').focus(); return; } } }
         if(db.dailyLog.some(r=>bonNum(r)===mn)){ bonShiftAsk(mn); return; } /* محمد 2026-11-21: بون اتنسى في النص — يزحلق اللي بعده واحد بعد تأكيده */
         if(cancelledList().some(x=>x.n===mn)){ alert('البون رقم '+mn+' متسجل ملغي — شيله من الملغي الأول'); return; } }
     const bon = EB ? String(EB.bon||'') : g('dl-bon').value.trim();
@@ -12520,8 +12525,14 @@ function dlRows(){
     const inView = r => (dlSearchOn() ? dlClientInRange(r.date) : false) || mode==='ALL' || (mode==='RANGE' ? ((!from || r.date>=from) && (!to || r.date<=to)) : dlInDay(r.date));
     const pk = document.getElementById('dl-pay-kind')?.value || 'ALL';
     return (db.dailyLog||[]).filter(r=>inView(r)&&dlBonIn(bonNum(r))&&(pk==='ALL' || (pk==='CASH')===!!r.paidCash)&&(fc==='ALL'||r.client===fc)&&(!qs||(r.client||'').replace(/\s+/g,' ').includes(qs)))
-        .slice().sort(bonOrder);
+        .slice().sort(dlBonSeq());
 }
+/* v1502 محمد 29/12 «حافظ لي على ترتيب البونات حتى لو في أيام تانية»: سجل البونات بيترتب برقم البون بس (مش بالتاريخ الأول).
+   البون النقدي ليه ترقيم لوحده (أرقام صغيرة) فبيقعد بعد آخر بون آجل في يومه */
+function dlBonSeq(){ const cr=(db.dailyLog||[]).filter(x=>!x.paidCash && isFinite(bonNum(x))).map(x=>[x.date||'',bonNum(x)]).sort((p,q)=>p[0].localeCompare(q[0]));
+    const upTo=d=>{ let m=0; for(const [dd,n] of cr){ if(dd>d) break; if(n>m) m=n; } return m; }, memo=new Map();
+    const k=r=>{ if(memo.has(r)) return memo.get(r); const n=bonNum(r); const v=(!r.paidCash || !isFinite(n)) ? [isFinite(n)?n:1e15,0,r.id||0] : [upTo(r.date||''), 1+n/1e6, r.id||0]; memo.set(r,v); return v; };
+    return (a,b)=>{ const x=k(a), y=k(b); return (x[0]-y[0]) || (x[1]-y[1]) || (x[2]-y[2]); }; }
 /* السجل بيعرض النقدي والآجل مع بعض افتراضياً (محمد 2026-11-13: «كله مع بعض علشان أحسب الكمية»)؛ الزرار بيلف: الكل ← نقدي بس ← آجل بس */
 function dlPayKindNext(b){ const nx={ALL:'CASH',CASH:'AJAL',AJAL:'ALL'}[b.value]||'ALL'; b.value=nx; b.textContent={ALL:'نقدي + آجل (الكل)',CASH:'💵 نقدي بس',AJAL:'آجل بس'}[nx]; b.classList.toggle('bg-amber-500',nx!=='ALL'); b.classList.toggle('text-white',nx!=='ALL'); renderDailyLog(); }
 function renderDailyLog(){
