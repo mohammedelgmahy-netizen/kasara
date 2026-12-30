@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1503</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1504</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -1084,7 +1084,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         <!-- PAYROLL -->
         <div id="tab-payroll" class="tab-content flex-col gap-4">
             <div class="subnav-bar">
-                <button type="button" id="subnav-payroll-form" class="subnav-btn active" onclick="switchSub('payroll','form')">📝 الصرف من المرتب</button>
+                <button type="button" id="subnav-payroll-form" class="subnav-btn active" onclick="switchSub('payroll','form')">📝 صرف تحت حساب الراتب</button>
                 <button type="button" id="subnav-payroll-abs" class="subnav-btn" onclick="switchSub('payroll','abs'); absRender()">🗓️ الغياب</button>
                 <button type="button" id="subnav-payroll-log" class="subnav-btn" onclick="switchSub('payroll','log')">💰 كشف الرواتب</button>
                 <button type="button" id="subnav-payroll-wd" class="subnav-btn" onclick="switchSub('payroll','wd'); wdRender()">📋 مسحوبات موظف</button>
@@ -1101,7 +1101,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <div id="att-list" class="flex flex-col gap-2"></div>
             </div>
             <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                <h3 class="font-bold text-slate-900 mb-3">💵 صرف من المرتب</h3>
+                <h3 class="font-bold text-slate-900 mb-3">💵 صرف تحت حساب الراتب</h3>
                 <form onsubmit="addSalaryAdvance(event)" class="grid grid-cols-2 md:grid-cols-5 gap-3 items-end">
                     <div class="col-span-2 md:col-span-1"><label class="block text-xs font-bold text-slate-600 mb-1">الموظف</label><select id="adv-name" required onchange="advPartyBal()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></select></div>
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">المبلغ</label><input id="adv-amount" type="number" step="any" min="0" required class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
@@ -1109,7 +1109,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">الحساب</label><select id="adv-account" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></select></div>
                     <div><label class="block text-xs font-bold text-slate-600 mb-1">ملاحظات</label><input id="adv-notes" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"></div>
                     <div id="adv-bal-info" style="display:none" class="col-span-2 md:col-span-5"></div>
-                    <button type="submit" class="col-span-2 md:col-span-5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg p-2 font-bold">تسجيل الصرف</button>
+                    <button type="submit" class="col-span-2 md:col-span-5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg p-2 font-bold">تسجيل صرف تحت حساب الراتب</button>
                 </form>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
@@ -1119,7 +1119,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                     <tbody id="tbody-adv-sum"></tbody></table></div>
             </div>
             <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="p-3 border-b border-slate-100 font-bold">المصروف من المرتب الشهر ده (تعديل وحذف)</div>
+                <div class="p-3 border-b border-slate-100 font-bold">صرف تحت حساب الراتب — الشهر الحالي (تعديل وحذف)</div>
                 <div class="overflow-x-auto" style="height:230px;overflow-y:auto"><table class="w-full text-right" style="font-size:1.05rem">
                     <thead class="bg-slate-100"><tr><th class="p-3">الموظف</th><th class="p-3">المبلغ</th><th class="p-3">التاريخ</th><th class="p-3">ملاحظات</th><th class="p-3"></th></tr></thead>
                     <tbody id="tbody-adv-recent"></tbody></table></div>
@@ -1156,7 +1156,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm text-right" style="min-width:800px">
-                        <thead class="bg-slate-800 text-white"><tr><th class="p-2">الموظف</th><th class="p-2">الراتب</th><th class="p-2">مرحّل</th><th class="p-2">غياب</th><th class="p-2">نصف يوم</th><th class="p-2">خصم الغياب</th><th class="p-2">المسحوب من المرتب</th><th class="p-2">اتصرف</th><th class="p-2">الصافي</th><th class="p-2"></th></tr></thead>
+                        <thead class="bg-slate-800 text-white"><tr><th class="p-2">الموظف</th><th class="p-2">الراتب</th><th class="p-2">مرحّل</th><th class="p-2">غياب</th><th class="p-2">نصف يوم</th><th class="p-2">خصم الغياب</th><th class="p-2">المصروف تحت حساب الراتب</th><th class="p-2">اتصرف</th><th class="p-2">الصافي</th><th class="p-2"></th></tr></thead>
                         <tbody id="tbody-payroll"></tbody>
                     </table>
                 </div>
@@ -4833,9 +4833,9 @@ function esRender(){
     r+=sal.map(x=>`<tr><td style="${K}">${x[0]}</td><td style="${V}">${nfmt(x[1])}</td></tr>`).join('');
     if(dedT) r+=`<tr><td style="${K}">خصم الغياب</td><td style="${V};color:#be123c">− ${nfmt(dedT)}</td></tr>`;
     r+=`<tr><td style="${K};${TOT}">إجمالي المرتب لحد ${dmy(D)}</td><td style="${V};${TOT}">${nfmt(open+earned-dedT)}</td></tr>`;
-    r+=SEC('اللي صرفه من المرتب');
-    r+=L.length ? L.map(x=>`<tr><td style="${K}">${dmy(x.date)}</td><td style="${V};color:#be123c">${nfmt(x.paid)}</td></tr>`).join('') : `<tr><td style="${K}">مفيش صرف</td><td style="${V}">—</td></tr>`;
-    r+=`<tr><td style="${K};${TOT}">إجمالي المصروف من المرتب</td><td style="${V};${TOT};color:#be123c">${nfmt(tot)}</td></tr>`;
+    r+=SEC('المصروف تحت حساب الراتب');
+    r+=L.length ? L.map(x=>`<tr><td style="${K}">${dmy(x.date)}</td><td style="${V};color:#be123c">${nfmt(x.paid)}</td></tr>`).join('') : `<tr><td style="${K}">لا يوجد صرف</td><td style="${V}">—</td></tr>`;
+    r+=`<tr><td style="${K};${TOT}">إجمالي المصروف تحت حساب الراتب</td><td style="${V};${TOT};color:#be123c">${nfmt(tot)}</td></tr>`;
     r+=`<tr><td style="${K};background:#ecfdf5;font-size:1.5rem">المتبقي ${net<0?'عليه':'ليه'} لحد ${dmy(D)}</td><td style="${V};background:#ecfdf5;font-size:1.6rem;color:${net<0?'#be123c':'#047857'}">${nfmt(Math.abs(net))}</td></tr>`;
     const h=`<div style="padding:0 16px 16px"><table style="width:100%;border-collapse:collapse;font-size:1.3rem;background:#fff">${r}</table></div>`;
     body.innerHTML=h;
@@ -9731,7 +9731,7 @@ function renderAdvRecent(){
     const E=db.expensesData||[]; let cutAll=-1; const cutBy={};
     E.forEach((x,i)=>{ if(!x || !Number(x.paid)) return; if(x.category===SAL_CAT && x.name){ cutBy[x.name]=i; return; } if(!x.name && /أجور|اجور|مرتب|رواتب/.test(x.category||'')) cutAll=i; });
     const HC=COMM_HIDE_NAMES(); const L=E.map((x,i)=>[x,i]).filter(p=>!HC.has(p[0].name) && isAdvRec(p[0]) && !p[0].prevMonth && (p[0].date||'').startsWith(m) && p[1]>cutAll && !(cutBy[p[0].name]>p[1])).map(p=>p[0]); const L2=regSortDesc(L, E); L.length=0; L.push(...L2); const dbar=dayBarMaker(5);
-    tb.innerHTML = L.length ? L.map(x=>`${dbar(x.date)}<tr class="border-b border-slate-100"><td class="p-3 font-bold">${esc(x.name)}</td><td class="p-3 font-bold text-rose-700">${fmt(x.paid)}</td><td class="p-3">${esc(x.date||'')}</td><td class="p-3">${esc(x.notes||'')}</td><td class="p-3 whitespace-nowrap">${x.category===ADV_CAT?advBtns(x):`<button onclick="startEdit('exp', ${x.id})" class="text-blue-500 ml-3" title="تعديل">✏️</button><button onclick="deleteByRef('exp', ${x.id})" style="color:#dc2626" title="حذف"><i class="fa-solid fa-trash"></i></button>`}</td></tr>`).join('') : '<tr><td colspan="5" class="p-4 text-center text-slate-400">مفيش صرف من المرتب الشهر ده</td></tr>';
+    tb.innerHTML = L.length ? L.map(x=>`${dbar(x.date)}<tr class="border-b border-slate-100"><td class="p-3 font-bold">${esc(x.name)}</td><td class="p-3 font-bold text-rose-700">${fmt(x.paid)}</td><td class="p-3">${esc(x.date||'')}</td><td class="p-3">${esc(x.notes||'')}</td><td class="p-3 whitespace-nowrap">${x.category===ADV_CAT?advBtns(x):`<button onclick="startEdit('exp', ${x.id})" class="text-blue-500 ml-3" title="تعديل">✏️</button><button onclick="deleteByRef('exp', ${x.id})" style="color:#dc2626" title="حذف"><i class="fa-solid fa-trash"></i></button>`}</td></tr>`).join('') : '<tr><td colspan="5" class="p-4 text-center text-slate-400">لا يوجد صرف تحت حساب الراتب هذا الشهر</td></tr>';
 }
 /* تحت تسجيل السلفة: كل موظف مرتبه كام وواخد كام وفاضل كام (الشهر الحالي، نفس حساب كشف الرواتب) — محمد 2026-11-12 */
 function renderAdvSummary(){
@@ -9806,7 +9806,7 @@ function addSalaryAdvance(e){
     if(!fromSari && !checkCashAvailable(account, amount)) return;
     ensurePayCat(ADV_CAT);
     const notes=g('adv-notes').value.trim();
-    const rec={ id:db.nextId.exp++, category:ADV_CAT, activity:'', name, project:(db.projects&&db.projects[0]&&db.projects[0].name)||'', total:amount, paid:amount, remaining:0, account, date:g('adv-date').value||todayISO(), notes, desc:notes||'من المرتب' };
+    const rec={ id:db.nextId.exp++, category:ADV_CAT, activity:'', name, project:(db.projects&&db.projects[0]&&db.projects[0].name)||'', total:amount, paid:amount, remaining:0, account, date:g('adv-date').value||todayISO(), notes, desc:notes||'صرف تحت حساب الراتب' };
     db.expensesData.push(rec);
     if(fromSari) addLinkedSariLoan(rec.date, amount, `سلفة ${name}${notes?' — '+notes:''}`, account, {expId:rec.id});
     logAudit('create','سلفة موظف',`${name} - ${amount}`,null,rec);
@@ -9904,11 +9904,11 @@ function shareSlip(name, m){
             ${cr?row(cr<0?'مرحّل عليه من اللي فات':'مرحّل ليه من اللي فات', mfmt(Math.abs(cr)), cr<0?'#be123c':'#047857'):''}
             ${row('أيام الغياب', a?nfmt(a):'—')}${h?row('أنصاص أيام', nfmt(h)):''}
             ${ded?row('خصم الغياب', mfmt(ded), '#be123c'):''}
-            ${row('المسحوب من المرتب', adv?mfmt(adv):'—', adv?'#be123c':'')}
+            ${row('المصروف تحت حساب الراتب', adv?mfmt(adv):'—', adv?'#be123c':'')}
             ${paid?row('اتصرف له', mfmt(paid)):''}
             ${row(net<0?'الصافي: عليه':'الصافي: ليه', mfmt(Math.abs(net)), net<0?'#be123c':'#047857')}
         </table>
-        ${advs.length?`<div style="font-weight:800;margin:12px 0 4px">تفاصيل المسحوب من المرتب</div><table style="width:100%;border-collapse:collapse;font-size:14px">${advs.map(x=>`<tr><td style="padding:6px 10px;border:1px solid #e2e8f0">${dmy(x.date)}</td><td style="padding:6px 10px;border:1px solid #e2e8f0;font-weight:800">${mfmt(x.paid)}</td><td style="padding:6px 10px;border:1px solid #e2e8f0">${esc(x.notes||'')}</td></tr>`).join('')}</table>`:''}
+        ${advs.length?`<div style="font-weight:800;margin:12px 0 4px">تفاصيل المصروف تحت حساب الراتب</div><table style="width:100%;border-collapse:collapse;font-size:14px">${advs.map(x=>`<tr><td style="padding:6px 10px;border:1px solid #e2e8f0">${dmy(x.date)}</td><td style="padding:6px 10px;border:1px solid #e2e8f0;font-weight:800">${mfmt(x.paid)}</td><td style="padding:6px 10px;border:1px solid #e2e8f0">${esc(x.notes||'')}</td></tr>`).join('')}</table>`:''}
     </div>`;
     shareImagesModal('كشف راتب '+name, htmlToFiles([['راتب-'+name+'-'+m, html]]));
 }
