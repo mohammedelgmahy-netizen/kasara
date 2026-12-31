@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1516</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1517</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -10386,7 +10386,7 @@ function addEquipExtract(e){
     scheduleSave(); renderAll();
 }
 function deleteEquipExtract(id){
-    if(isRO()) return;
+    if(isRO()) return; if(!window.__inSilent){ alert('المستخلص المحفوظ ما بيتمسحش.'); return; /* v1517 محمد 31/12 «المستخلصات برضوا متتحذفش علشان متلخبطش الدنيا» */ }
     const x = (db.equipExtracts||[]).find(r=>r.id===id); if(!x) return;
     if(!confirm('حذف المستخلص ده؟ الخصم هيتلغي ومديونية السولار هترجع.')) return;
     db.equipExtracts = db.equipExtracts.filter(r=>r.id!==id);
@@ -10409,7 +10409,7 @@ function renderEquipExtracts(){
         <td class="p-2 text-rose-700">${mfmt(x.deduct)}${x.advDeduct?`<div class="text-[10px] text-slate-400">سولار ${nfmt(x.dieselDeduct||0)} + عهد ${nfmt(x.advDeduct)}</div>`:''}</td><td class="p-2 font-bold ${x.net<0?'text-rose-700':'text-emerald-700'}">${mfmt(x.net)}</td>
         <td class="p-2 text-xs">${x.carried!=null?`مرحّل <span dir="ltr">${mfmt(x.carried)}</span><div class="font-bold ${x.balanceAfter<0?'text-rose-700':'text-emerald-700'}" dir="ltr">${mfmt(x.balanceAfter)}</div>`:'-'}</td>
         <td class="p-2 text-slate-500">${esc(x.notes||'')}</td>
-        <td class="p-2 whitespace-nowrap"><button onclick="printExtractFull(${x.id})" class="text-slate-600 hover:text-slate-900 text-xs ml-2" title="طباعة شاملة">🖨️</button><button onclick="startEdit('extract', ${x.id})" class="text-blue-500 hover:text-blue-700 text-xs ml-2" title="تعديل">✏️</button><button onclick="deleteEquipExtract(${x.id})" class="text-red-400 hover:text-red-600 text-xs">🗑</button></td></tr>`).join('')
+        <td class="p-2 whitespace-nowrap"><button onclick="printExtractFull(${x.id})" class="text-slate-600 hover:text-slate-900 text-xs ml-2" title="طباعة شاملة">🖨️</button><button onclick="startEdit('extract', ${x.id})" class="text-blue-500 hover:text-blue-700 text-xs ml-2" title="تعديل">✏️</button></td></tr>`).join('')
         || '<tr><td colspan="9" class="p-4 text-center text-slate-400">لا توجد مستخلصات</td></tr>';
     renderEquipStatement();
     try{ renderCustodyStmt(); }catch(e){}
@@ -14066,7 +14066,7 @@ function renderCtrExtracts(){
     const bt=v=>`${mfmt(Math.abs(v))} <span class="text-xs">${Math.round(v)<0?'عليه':Math.round(v)>0?'ليه':''}</span>`, q=v=>JSON.stringify(v).replace(/"/g,'&quot;');
     let wk=''; const wkRow=g=>{ const w=weekStart(g.to); if(w===wk) return ''; wk=w; return `<tr class="bg-cyan-100"><td colspan="9" class="p-2 font-extrabold text-slate-800 text-xs">📅 أسبوع ${dmy(w)} → ${dmy(addDays(w,6))}</td></tr>`; };
     document.getElementById('tbody-cx').innerHTML = (G2.length ? G2.map(g=>{ const N=ctrWeekNums(g.name, g.from, g.to);
-        return wkRow(g)+`<tr class="border-b border-slate-100 cursor-pointer hover:bg-indigo-50" onclick="openCtrWeekView(${q(g.name)},'${g.from}','${g.to}','${g.bf||''}','${g.bt||''}')"><td class="p-2 text-xs">${dmy(g.date)}</td><td class="p-2 font-bold">${esc(g.name)}${g.daily?' <span style="background:#fef3c7;color:#92400e;border-radius:6px;padding:1px 6px;font-size:11px">⭐ عمل إضافي متسجل لوحده</span>':''}</td><td class="p-2 text-xs whitespace-nowrap">${dmy(g.from)} → ${dmy(g.to)}${(g.bf||g.bt)?'<br><b>'+bonRangeTxt(g.bf,g.bt)+'</b>':''}</td><td class="p-2">${bt(N.prev)}</td><td class="p-2 text-emerald-700 font-bold">${mfmt(N.work)}</td><td class="p-2 text-rose-700">${mfmt(N.sol)}</td><td class="p-2 text-rose-700">${mfmt(N.paid)}</td><td class="p-2 font-extrabold ${Math.round(N.fin)<0?'text-rose-700':'text-emerald-700'}">${bt(N.fin)}</td><td class="p-2"><button onclick="event.stopPropagation();${g.daily?`deleteCtrExtract('${g.ids[0]}')`:`deleteCtrExtractWeek(${q(g.name)},'${g.from}','${g.to}')`}" style="background:${g.daily?'#64748b':'#dc2626'};color:#fff;padding:4px 10px;border-radius:6px;font-weight:700;font-size:12px">${g.daily?'حذف الإضافي':'🗑 حذف'}</button></td></tr>`; }).join('')
+        return wkRow(g)+`<tr class="border-b border-slate-100 cursor-pointer hover:bg-indigo-50" onclick="openCtrWeekView(${q(g.name)},'${g.from}','${g.to}','${g.bf||''}','${g.bt||''}')"><td class="p-2 text-xs">${dmy(g.date)}</td><td class="p-2 font-bold">${esc(g.name)}${g.daily?' <span style="background:#fef3c7;color:#92400e;border-radius:6px;padding:1px 6px;font-size:11px">⭐ عمل إضافي متسجل لوحده</span>':''}</td><td class="p-2 text-xs whitespace-nowrap">${dmy(g.from)} → ${dmy(g.to)}${(g.bf||g.bt)?'<br><b>'+bonRangeTxt(g.bf,g.bt)+'</b>':''}</td><td class="p-2">${bt(N.prev)}</td><td class="p-2 text-emerald-700 font-bold">${mfmt(N.work)}</td><td class="p-2 text-rose-700">${mfmt(N.sol)}</td><td class="p-2 text-rose-700">${mfmt(N.paid)}</td><td class="p-2 font-extrabold ${Math.round(N.fin)<0?'text-rose-700':'text-emerald-700'}">${bt(N.fin)}</td><td class="p-2">${g.daily?`<button onclick="event.stopPropagation();deleteCtrExtract('${g.ids[0]}')" style="background:#64748b;color:#fff;padding:4px 10px;border-radius:6px;font-weight:700;font-size:12px">حذف الإضافي</button>`:''}</td></tr>`; }).join('')
         : '<tr><td colspan="9" class="p-3 text-center text-slate-400">لا توجد مستخلصات بهذا البحث</td></tr>') + (cut?`<tr><td colspan="9" class="p-3 text-center text-slate-500 text-xs font-bold">ظاهر آخر الأسابيع بس — اكتب اسم صاحب المعدة أو التاريخ في البحث عشان تلاقي الأقدم</td></tr>`:'');
 }
 function cxToggleWeek(w){ if(!window.__cxOpenW) window.__cxOpenW={}; if(window.__cxOpenW[w]) delete window.__cxOpenW[w]; else window.__cxOpenW[w]=1; renderCtrExtracts(); }
@@ -14404,7 +14404,7 @@ function openCtrWeekView(name, from, to, bf, bt){
     m.onclick=e=>{ if(e.target===m) m.remove(); };
     m.innerHTML=`<div dir="rtl" style="background:#fff;border-radius:14px;max-width:760px;width:100%;padding:14px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:16px">${esc(name)} — من ${dmy(from)} إلى ${dmy(to)}</b>
-        <span style="display:flex;gap:6px"><button onclick="shareCard('cxv-body','مستخلص '+${JSON.stringify(name).replace(/"/g,'&quot;')})" style="background:#16a34a;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px"><i class="fa-brands fa-whatsapp"></i> واتساب</button><button onclick="printHtml(document.getElementById('cxv-body').innerHTML)" style="background:#1e293b;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">🖨️ طباعة</button>${(db.ctrExtracts||[]).some(x=>normName(x.name)===normName(name) && (x.from||x.date)===from && (x.to||x.date)===to)?'':'<!--'}<button onclick="deleteCtrExtractWeek(${JSON.stringify(name).replace(/"/g,'&quot;')},'${from}','${to}')" style="background:#dc2626;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">🗑 حذف المستخلص</button>${(db.ctrExtracts||[]).some(x=>normName(x.name)===normName(name) && (x.from||x.date)===from && (x.to||x.date)===to)?'':'-->'}<button onclick="document.getElementById('cxv-modal').remove()" style="background:#e2e8f0;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">✕</button></span></div>
+        <span style="display:flex;gap:6px"><button onclick="shareCard('cxv-body','مستخلص '+${JSON.stringify(name).replace(/"/g,'&quot;')})" style="background:#16a34a;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px"><i class="fa-brands fa-whatsapp"></i> واتساب</button><button onclick="printHtml(document.getElementById('cxv-body').innerHTML)" style="background:#1e293b;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">🖨️ طباعة</button>${(db.ctrExtracts||[]).some(x=>normName(x.name)===normName(name) && (x.from||x.date)===from && (x.to||x.date)===to)?'':'<!--'}${(db.ctrExtracts||[]).some(x=>normName(x.name)===normName(name) && (x.from||x.date)===from && (x.to||x.date)===to)?'':'-->'}<button onclick="document.getElementById('cxv-modal').remove()" style="background:#e2e8f0;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">✕</button></span></div>
         <div id="cxv-body" style="overflow-x:auto;background:#fff;padding:6px">${body}</div></div>`;
     document.body.appendChild(m);
 }
@@ -14442,7 +14442,7 @@ function openAllContractorsStmt(){
 }
 /* حذف مستخلص الأسبوع كله من شاشة العرض (محمد 2026-11-13): سطر الأمتار + الأصناف قليلة السن + العمل الإضافي بتوع نفس صاحب المعدة ونفس الفترة */
 function deleteCtrExtractWeek(name, from, to){
-    if(isRO()) return;
+    if(isRO()) return; alert('المستخلص المحفوظ ما بيتمسحش.'); return; /* v1517 محمد 31/12 «المستخلصات برضوا متتحذفش علشان متلخبطش الدنيا» */
     const L=(db.ctrExtracts||[]).filter(x=>!x.daily && normName(x.name)===normName(name) && (x.from||x.date)===from && (x.to||x.date)===to); /* محمد 2026-11-19: العمل الإضافي المتسجل لوحده (من كارت «＋ عمل إضافي») عمره ما يتحذف مع المستخلص */ if(!L.length){ alert('لا يوجد مستخلص محفوظ لهذه الفترة'); return; }
     const tot=L.reduce((a,x)=>a+(Number(x.amount)||0),0);
     if(!confirm(`تحذف مستخلص ${name} من ${dmy(from)} إلى ${dmy(to)}؟\n${L.length} سطر بإجمالي ${mfmt(tot)}\nالحذف هيشيله من حسابه.`)) return;
@@ -14451,7 +14451,7 @@ function deleteCtrExtractWeek(name, from, to){
     document.getElementById('cxv-modal')?.remove(); scheduleSave(); renderAll();
 }
 function deleteCtrExtract(id){
-    if(isRO()) return;
+    if(isRO()) return; { const o=(db.ctrExtracts||[]).find(x=>x.id===id); if(o && !o.daily){ alert('المستخلص المحفوظ ما بيتمسحش.'); return; /* v1517 محمد 31/12 «المستخلصات برضوا متتحذفش علشان متلخبطش الدنيا» */ } }
     const old=(db.ctrExtracts||[]).find(x=>x.id===id); if(!old || !confirm(old.daily ? `ده «عمل إضافي» متسجل لوحده مش المستخلص:\n${old.name} — ${old.equip||''} — ${mfmt(old.amount)}\n\nحذف المستخلص مش محتاج تحذف ده؛ هيفضل متسجل وهيظهر في المستخلص الجديد.\nتحذف العمل الإضافي ده فعلاً؟` : `تحذف مستخلص ${old.name} (${mfmt(old.amount)})؟`)) return;
     db.ctrExtracts=db.ctrExtracts.filter(x=>x.id!==id); removeMgmtFee(id); logAudit('delete','مستخلص مقاول',old.name,old,null);
     scheduleSave(); renderAll();
