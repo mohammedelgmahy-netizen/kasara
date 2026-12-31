@@ -4177,6 +4177,7 @@ window.onload = async function(){
     try{ await fixRamadan1122Once(); }catch(e){ console.warn('ramadan1122', e); }
     try{ await fixBaqala1122Once(); }catch(e){ console.warn('baqala1122', e); }
     try{ await restoreAsaad1124Once(); }catch(e){ console.warn('asaad1124', e); }
+    try{ await restoreAhmedStmts1231Once(); }catch(e){ console.warn('ahmedStmts1231', e); }
     try{ await fixSaeedOpen1217Once(); }catch(e){ console.warn('saeed1217', e); }
     { const t=setInterval(async()=>{ if(db && db.imports && db.imports.saeed1217){ clearInterval(t); return; } try{ await fixSaeedOpen1217Once(); }catch(e){} }, 15000); }
     try{ await fixTamerOpen1217Once(); }catch(e){ console.warn('tamer1217', e); }
@@ -4587,6 +4588,30 @@ async function fixAhmedPlug1124Once(){
     scheduleSave(); try{ renderAll(); }catch(e){}
 }
 /* محمد 2026-11-24 «الرصيد المرحل ضرب»: «حفارات اسعد» (كود 10011) اتشال من دليل الأكواد يوم 24/11 فالمدفوع من حسابه القديم 673,200 (معلق، 11/11) بطل يتخصم من الخزنة والمرحل زاد بيه. بيرجّع السجل زي ما كان (نسخة 21/11) مرة واحدة بنسخة احتياطية قبلها */
+/* v1505 محمد 2026-12-31 «عاوزك ترجع كشوفات احمد العميري المحفوظة… ال انا مسحتها»: الكشوفات اللي اتمسحت من «الكشوفات المحفوظة» بترجع زي ما كانت بالظبط
+   (من سجل التعديلات، نفس الـ id والأرقام). مرة واحدة، ونسخة سحابية الأول، وما بيرجعش كشف لو فيه كشف محفوظ لنفس العميل في نفس الفترة. */
+async function restoreAhmedStmts1231Once(){
+    if(!db || (db.imports&&db.imports.ahmedStmts1231)) return;
+    const N=normName('احمد العميري');
+    const dels=(db.auditLog||[]).filter(a=>a && a.action==='delete' && a.entity==='كشف حساب عميل' && a.oldValue && normName(a.oldValue.name)===N && (a.timestamp||'')>='2026-12-30');
+    if(!dels.length) return;
+    if(!SUPABASE_URL || !__cloudOK) return;
+    const res=await sbFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=key`, {method:'POST', headers:sbHeaders({'Prefer':'resolution=ignore-duplicates,return=minimal'}), body: JSON.stringify({key:'kasara-manual::'+STORAGE_KEY+'::2026-12-31-before-ahmed-stmts-restore', value:JSON.stringify(db), updated_at:new Date().toISOString()})});
+    if(!res.ok){ console.warn('ahmedStmts1231: النسخة الاحتياطية فشلت', res.status); return; }
+    if(!db.clientStmts) db.clientStmts=[];
+    let n=0;
+    dels.forEach(a=>{ const r=a.oldValue;
+        if(db.clientStmts.some(x=>String(x.id)===String(r.id) || (normName(x.name)===N && x.from<=r.to && x.to>=r.from))) return;
+        const rec=JSON.parse(JSON.stringify(r)); rec._live=Date.now();
+        try{ if(db.__del&&db.__del.clientStmts) delete db.__del.clientStmts[String(rec.id)]; }catch(e){}
+        db.clientStmts.push(rec); n++;
+        logAudit('create','كشف حساب عميل (استرجاع بأمر محمد)', `${rec.name} ${dmy(rec.from)}→${dmy(rec.to)}`, null, rec);
+    });
+    if(!db.imports) db.imports={}; db.imports.ahmedStmts1231=true;
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }catch(e){}
+    scheduleSave(); try{ renderClientStmts(); renderAll(); }catch(e){}
+    console.log('ahmedStmts1231: رجع', n);
+}
 async function restoreAsaad1124Once(){
     if(!db || (db.imports&&db.imports.asaad1124)) return;
     if(!Array.isArray(db.contractors)) return;
