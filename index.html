@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1511</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1512</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -16422,7 +16422,7 @@ function trvMark(){ const on='px-4 py-2 rounded-lg text-sm font-bold bg-rose-600
 </style>
 <script>
 /* v1294 محمد 2026-11-28: تاب كشف الحساب بيفتح على أزرار كبيرة، وكل زرار بيفتح كشفه لوحده + زرار «الكشوفات المحفوظة». بيستعمل نفس أزرار الشريط القديم (اتخفى) — عرض بس، ولا رقم بيتغير */
-const LG_ITEMS=[['form','📄','كشف حساب العملاء','#4f46e5','كشف عميل بالفترة'],['log','👥','أرصدة العملاء','#0891b2','رصيد كل عميل'],['ppl','👷','حسابات الأفراد','#7c3aed','كشف كل فرد'],['bal','📋','كشف الأرصدة','#059669','لينا وعلينا'],['ctb','🚜','أصحاب المعدات','#d97706','ليهم وعليهم'],['saved','📁','الكشوفات المحفوظة','#475569','كشوفات العملاء المحفوظة'],['mech','🔧','مجدي عبد الغني','#1f4b73','المتبقي والمستحق والمسحوب'],['emad','💼','بدل إدارة عماد ناجي','#b45309','ليه وخد والباقي له'],['ctot','🧮','كشف مجمع','#be185d','كل عميل من أول يوم'],['xfer','↔️','نقل رصيد عميل لعميل','#0f766e','الرصيد المتبقي ليه أو عليه'],['sall','📈','كشف المبيعات','#15803d','من أول يوم كل شهر بالأصناف']];
+const LG_ITEMS=[['form','📄','كشف حساب العملاء','#4f46e5','كشف عميل بالفترة'],['log','👥','أرصدة العملاء','#0891b2','رصيد كل عميل'],['ppl','👷','حسابات الأفراد','#7c3aed','كشف كل فرد'],['bal','📋','كشف الأرصدة','#059669','لينا وعلينا'],['ctb','🚜','أصحاب المعدات','#d97706','ليهم وعليهم'],['saved','📁','الكشوفات المحفوظة','#475569','كشوفات العملاء المحفوظة'],['mech','🔧','مجدي عبد الغني','#1f4b73','المتبقي والمستحق والمسحوب'],['emad','💼','بدل إدارة عماد ناجي','#b45309','ليه وخد والباقي له'],['ctot','🧮','كشف مجمع','#be185d','كل عميل من أول يوم'],['xfer','↔️','نقل رصيد عميل لعميل','#0f766e','الرصيد المتبقي ليه أو عليه'],['sall','📈','كشف المبيعات','#15803d','من شهر إلى شهر بالأصناف']];
 /* v1423 محمد «خليها زي سجل»: النقلات اللي اتعملت = جدول سجل بأعمدة. v1422 محمد 2026-12-14: «نقل رصيد عميل لعميل» — بينقل الرصيد المتبقي (ليه أو عليه) يوم النقل من عميل لعميل. سطر في الكشفين بس:
    مش خزنة ولا ربح، وحركات العميل القديمة زي ما هي. محمد هو اللي بيعمل النقل بإيده. db.clientXfers [{id,date,from,to,amount}] amount موجب = كان عليه */
 function cxfBal(n, d){ if(!n) return 0; let b=0; try{ getClientAccountRowsAll(n).forEach(r=>{ if(r.openAdj || !d || (r.date||'')<=d) b+=(r.debit||0)-(r.credit||0); }); }catch(e){} return Math.round(b*100)/100; }
@@ -16609,19 +16609,22 @@ function salesAllHtml(D){ const B='border:1px solid #111;padding:8px 6px;text-al
   <table style="width:100%;border-collapse:collapse;margin-bottom:-1px"><tr>
    <td style="${B};font-size:24px;font-weight:900;padding:14px">كشف المبيعات</td>
    <td style="${B};width:22%;font-weight:800">${brandLogoSrc()?`<img src="${brandLogoSrc()}" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:8px;display:block;margin:0 auto 4px">`:''}كسارة الديار</td></tr>
-   <tr><td colspan="2" style="${B};font-weight:700">${D.from?'من '+dmy(D.from):'من أول يوم '+dmy(D.first)} حتى ${dmy(D.to||todayISO())}</td></tr></table>
+   <tr><td colspan="2" style="${B};font-weight:700">${D.fm?'من شهر '+mn(D.fm)+' إلى شهر '+mn(D.tm):(D.from?'من '+dmy(D.from):'من أول يوم '+dmy(D.first))+' حتى '+dmy(D.to||todayISO())}</td></tr></table>
   <div style="margin:12px 0 4px;font-size:16px;color:#475569;font-weight:700">الكميات بالمتر، والمبيعات بالجنيه</div>
   <table style="width:100%;border-collapse:collapse"><tr><td style="${H}" rowspan="2">الشهر</td><td style="${H}" rowspan="2">عدد البونات</td>${C.length?`<td style="${H}" colspan="${C.length}">الكمية بالصنف (م)</td>`:''}<td style="${H}" rowspan="2">إجمالي الكمية</td><td style="${H}" rowspan="2">إجمالي المبيعات</td></tr><tr>${C.map(c=>`<td style="${H}">${escapeHtmlSafe(c)}</td>`).join('')}</tr>
    ${mRows||`<tr><td colspan="${C.length+4}" style="${B}">لا توجد بونات</td></tr>`}
    <tr><td style="${T}">الإجمالي</td><td style="${T}">${nfmt(D.n)}</td>${C.map(c=>`<td style="${T}">${Q(D.g[c]||0)}</td>`).join('')}<td style="${T}">${Q(D.q)}</td><td style="${T}">${E(D.cash+D.cred)}</td></tr></table>
   <table style="width:100%;border-collapse:collapse;margin-top:14px"><tr>${bx('إجمالي المبيعات',D.cash+D.cred)}${bx('نقدي',D.cash)}${bx('آجل',D.cred)}</tr></table>
  </div>`); }
-function salesAllRender(){ try{ const box=document.getElementById('sall-pg'); if(!box) return; const _di='font-size:18px;font-weight:800;border:2px solid #1f4b73;border-radius:8px;padding:4px 8px';
-    box.innerHTML=`<div class="mp-bar">من يوم <input type="date" value="${window.__sallFrom||''}" onchange="window.__sallFrom=this.value;salesAllRender()" style="${_di}"> إلى يوم <input type="date" value="${window.__sallTo||''}" onchange="window.__sallTo=this.value;salesAllRender()" style="${_di}">
-      <button type="button" style="background:#475569;color:#fff;padding:6px 14px;border-radius:8px;font-size:17px;font-weight:800" onclick="window.__sallFrom='';window.__sallTo='';salesAllRender()">من أول يوم</button>
-      <div class="mp-btns"><button type="button" style="background:#16a34a" onclick="salesAllShare()"><i class="fa-brands fa-whatsapp"></i> مشاركة</button></div></div>`+salesAllHtml(salesAllData(window.__sallFrom,window.__sallTo));
+function salesAllMon(){ /* v1512 محمد 31/12 «عاوز شهور… بلاش من اول يوم دي خليها من الي»: من شهر / إلى شهر (الافتراضي أول شهر فيه بونات لحد الشهر ده) */
+    const f0=(db.dailyLog||[]).reduce((a,r)=>r&&r.date&&(!a||r.date<a)?r.date:a,'')||todayISO(), cur=todayISO().slice(0,7);
+    let fm=window.__sallFm||f0.slice(0,7), tm=window.__sallTm||cur; if(fm>tm){ const x=fm; fm=tm; tm=x; } return {fm, tm, from:fm+'-01', to:tm+'-31'}; }
+function salesAllCur(){ const m=salesAllMon(), D=salesAllData(m.from, m.to); D.fm=m.fm; D.tm=m.tm; return D; }
+function salesAllRender(){ try{ const box=document.getElementById('sall-pg'); if(!box) return; const _di='font-size:18px;font-weight:800;border:2px solid #1f4b73;border-radius:8px;padding:4px 8px', m=salesAllMon();
+    box.innerHTML=`<div class="mp-bar">من شهر <input type="month" value="${m.fm}" onchange="window.__sallFm=this.value;salesAllRender()" style="${_di}"> إلى شهر <input type="month" value="${m.tm}" onchange="window.__sallTm=this.value;salesAllRender()" style="${_di}">
+      <div class="mp-btns"><button type="button" style="background:#16a34a" onclick="salesAllShare()"><i class="fa-brands fa-whatsapp"></i> مشاركة</button></div></div>`+salesAllHtml(salesAllCur());
   }catch(e){ console.warn('sall', e); } }
-function salesAllShare(){ const h=salesAllHtml(salesAllData(window.__sallFrom,window.__sallTo)); shareImagesModal('كشف المبيعات', htmlToFiles([['كشف-المبيعات-'+todayISO(), h]])); }
+function salesAllShare(){ const h=salesAllHtml(salesAllCur()); shareImagesModal('كشف المبيعات', htmlToFiles([['كشف-المبيعات-'+todayISO(), h]])); }
 function ctotTogSize(k){ const S=(window.__ctotSel||[]).slice(), i=S.indexOf(k); if(i<0) S.push(k); else S.splice(i,1); window.__ctotSel=S; }
 function ctotShare(pi){ const n=window.__ctotName; if(!n) return; const P=ctotPages(ctotData(n,window.__ctotFrom,window.__ctotTo,window.__ctotSel)); /* v1494 محمد 21/12 «عاوز صور لوحدها… مش كلهم في حتة واحدة»: كل صفحة بتتبعت صورة لوحدها (pi) بدل ألبوم */
     const L=(pi!=null && P[pi])?[[pi,P[pi]]]:P.map((h,i)=>[i,h]); shareImagesModal('كشف مجمع — '+n+(P.length>1&&pi!=null?' — صفحة '+nfmt(pi+1)+' من '+nfmt(P.length):''), htmlToFiles(L.map(([i,h])=>['كشف-مجمع-'+n+'-'+todayISO()+(P.length>1?'-'+(i+1):''), h]))); }
