@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1520</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1521</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -14113,12 +14113,13 @@ function cxDefaults(){
         if(!has(wf, addDays(wf,6))){ const lastBon=contractorBons(name).map(r=>r.date||'').filter(d=>d && d<=todayISO()).sort().pop();
             if(lastBon){ const w=weekStart(lastBon), wt=addDays(w,6); const done=(db.ctrExtracts||[]).some(x=>x.name===name && !x.extra && x.from && x.to && x.from<=wt && x.to>=w); if(!done && (!last || w>last)) wf2=w; } } }catch(e){}
     document.getElementById('cx-from').value = wf2; document.getElementById('cx-to').value = addDays(wf2,6); // من الخميس للأربع
-    const LR0=ctrLowRule(name); /* سطر أساسي أوتوماتيك للأصناف قليلة السن (محمد 2026-11-13) — «عمل إضافي» للساعات وغيرها بإيده بس */
+    const STP=ctrIsStopped(name, wf2); /* v1521 محمد 31/12 «احط الكمية واحط السعر» للموقوفين: الكمية والسعر فاضيين وظاهرين يكتبهم بإيده */
+    const LR0=STP ? null : ctrLowRule(name); /* سطر أساسي أوتوماتيك للأصناف قليلة السن (محمد 2026-11-13) — «عمل إضافي» للساعات وغيرها بإيده بس */
     document.getElementById('cx-rows').innerHTML = ctrEquips(name).map((e,i)=>`<tr class="border-t border-slate-100"><td class="p-2 font-bold">${esc(ctrEqName(name,e))}</td>
         <td class="p-2"><input id="cx-q-${i}" type="number" step="any" min="0" oninput="cxPreview()" style="width:clamp(76px,20vw,112px)" class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-sm font-bold"></td>
-        <td class="p-2${codedRate(name,e)?' rate-col':''}"><input id="cx-r-${i}" type="number" step="any" min="0" value="${cxLastRate(name,e)}" oninput="cxPreview()" style="width:clamp(52px,13vw,96px)" class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-sm font-bold"></td>
+        <td class="p-2${(codedRate(name,e) && !STP)?' rate-col':''}"><input id="cx-r-${i}" type="number" step="any" min="0" value="${STP?'':cxLastRate(name,e)}" oninput="cxPreview()" style="width:clamp(52px,13vw,96px)" class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-sm font-bold"></td>
         <td class="p-2 font-extrabold text-emerald-700" id="cx-a-${i}">—</td></tr>`).join('')
-        + ((NR0=>NR0 ? `<tr class="border-t border-slate-100" id="cx-new-row" style="background:#f0fdf4"><td class="p-2 font-bold">${esc(ctrEqName(name,ctrEquips(name)[0]))} — سعر جديد من بون ${NR0.bon}</td>
+        + ((NR0=>(NR0 && !STP) ? `<tr class="border-t border-slate-100" id="cx-new-row" style="background:#f0fdf4"><td class="p-2 font-bold">${esc(ctrEqName(name,ctrEquips(name)[0]))} — سعر جديد من بون ${NR0.bon}</td>
         <td class="p-2"><input id="cx-nq" type="number" step="any" min="0" oninput="cxPreview()" style="width:clamp(76px,20vw,112px)" class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-sm font-bold"></td>
         <td class="p-2"><input id="cx-nr" type="number" step="any" min="0" value="${NR0.rate}" oninput="cxPreview()" style="width:clamp(52px,13vw,96px)" class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-sm font-bold"></td>
         <td class="p-2 font-extrabold text-emerald-700" id="cx-na">—</td></tr>` : '')(ctrNewRate(name)))
@@ -14126,7 +14127,7 @@ function cxDefaults(){
         <td class="p-2"><input id="cx-lq" type="number" step="any" min="0" oninput="cxPreview()" style="width:clamp(76px,20vw,112px)" class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-sm font-bold"></td>
         <td class="p-2"><input id="cx-lr" type="number" step="any" min="0" value="${LR0.rate}" oninput="cxPreview()" style="width:clamp(52px,13vw,96px)" class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-sm font-bold"></td>
         <td class="p-2 font-extrabold text-emerald-700" id="cx-la">—</td></tr>` : '');
-    { const th=document.getElementById('cx-rate-th'); if(th) th.classList.toggle('rate-col', ctrEquips(name).every(e=>codedRate(name,e))); }
+    { const th=document.getElementById('cx-rate-th'); if(th) th.classList.toggle('rate-col', !STP && ctrEquips(name).every(e=>codedRate(name,e))); }
     cxPreview(true);
 }
 function cxPreview(resetQty){
@@ -14139,7 +14140,7 @@ function cxPreview(resetQty){
     /* الأمتار بتيجي من البونات (صافي السن في الفترة) — محمد 2026-11-07 */
     if(resetQty){ const E=ctrEquips(name); E.forEach((e,i)=>{ const qe=g('cx-q-'+i); if(qe) qe.value=''; });
         const q0=g('cx-q-0'), f=g('cx-from').value, t=g('cx-to').value, bf=g('cx-bf')?.value, bt=g('cx-bt')?.value;
-        if(q0 && f && t && !(codedRate(name,E[0])>=200) && !(ctrOf(name)||{}).done /* v1518 محمد 31/12: الموقوفين الكمية اللي بيكتبها بإيده بس */){ const r=ctrSinIn(name,f,t,bf,bt); const L=ctrLowSplit(name,f,t,bf,bt); let v=Math.round((r.net-(L?L.net:0))*100)/100;
+        if(q0 && f && t && !(codedRate(name,E[0])>=200) && !ctrIsStopped(name,f) /* v1518 محمد 31/12: الموقوفين الكمية اللي بيكتبها بإيده بس */){ const r=ctrSinIn(name,f,t,bf,bt); const L=ctrLowSplit(name,f,t,bf,bt); let v=Math.round((r.net-(L?L.net:0))*100)/100;
             { const NR=ctrNewRate(name), nq=g('cx-nq'); if(NR && nq){ const nv=Math.min(Math.max(v,0), ctrSinFromBon(name,f,t,bf,bt,NR.bon)); nq.value = nv>0 ? nv : ''; v=Math.round((v-nv)*100)/100; } }
             if(v>0) q0.value=v;
             { const lq=g('cx-lq'); if(lq) lq.value = (L && L.cub>0) ? L.cub : ''; } } }
@@ -14180,6 +14181,9 @@ function cxPreview(resetQty){
         dd.innerHTML=h; } }catch(e){ console.warn(e); }
 }
 /* v1439: سعر جديد من بون (دليل الأكواد newRate/newRateBon) — صافي سن البونات من البون ده وطالع في الفترة */
+/* v1521 محمد 31/12 «حسن متوقف بقاله فترة»: الموقوف = متعلم «متوقف» في الدليل، أو اتعمله قبل كده مستخلص «لحد بون» (آخر بون ليه زي حسن ←3025) والفترة دي بعده */
+function ctrIsStopped(name, from){ const c=ctrOf(name)||{}; if(c.done) return true; if(!from) return false;
+    return (db.ctrExtracts||[]).some(x=>!x.extra && !x.daily && normName(x.name)===normName(name) && Number(x.bonTo) && (x.to||x.date) && (x.to||x.date)<from); }
 function ctrNewRate(name){ const c=ctrOf(name)||{}; return (Number(c.newRate)>0 && Number(c.newRateBon)) ? {rate:Number(c.newRate), bon:Number(c.newRateBon)} : null; }
 function ctrSinFromBon(name, from, to, bf, bt, nb){ const P=bonRangeFn(nb,''); if(!P) return 0; const base=bonRangeFn(bf,bt) ? ctrBonsR(name,bf,bt) : contractorBons(name); let v=0;
     base.forEach(r=>{ const d=r.date||''; if((from&&d<from)||(to&&d>to)) return; if(P(r)) v+=bonNetSin(r); }); return Math.round(v*100)/100; }
@@ -14333,7 +14337,7 @@ function ctrSizeSplit(name, r){ try{
     return out; }catch(e){ console.warn(e); return null; } }
 function bonRangeTxt(bf,bt){ return bf&&bt ? `من بون ${bf} إلى بون ${bt}` : bf ? `من بون ${bf}` : bt ? `لحد بون ${bt}` : ''; }
 function ctrWeeklySheetHtml0(name, from, to, bf, bt){
-    const DONE=!!(ctrOf(name)||{}).done /* v1518 محمد 31/12: الموقوف = الكمية اللي اتكتبت بإيده بس، من غير تقسيم البونات ولا تفصيل السن اليومي */;
+    const DONE=ctrIsStopped(name, from) /* v1518 محمد 31/12: الموقوف = الكمية اللي اتكتبت بإيده بس، من غير تقسيم البونات ولا تفصيل السن اليومي */;
     const {rows} = contractorStmtRows(name), RB=!!(bf||bt), sameR=r=>String(r.xbf||'')===String(bf||'') && String(r.xbt||'')===String(bt||'');
     const B='border:1px solid #111;padding:9px 10px;text-align:center;', TH=B+'background:#f1f5f9;font-weight:800;';
     const n0 = v => nfmt(Math.round(v||0));
