@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1510</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1511</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -16422,7 +16422,7 @@ function trvMark(){ const on='px-4 py-2 rounded-lg text-sm font-bold bg-rose-600
 </style>
 <script>
 /* v1294 محمد 2026-11-28: تاب كشف الحساب بيفتح على أزرار كبيرة، وكل زرار بيفتح كشفه لوحده + زرار «الكشوفات المحفوظة». بيستعمل نفس أزرار الشريط القديم (اتخفى) — عرض بس، ولا رقم بيتغير */
-const LG_ITEMS=[['form','📄','كشف حساب العملاء','#4f46e5','كشف عميل بالفترة'],['log','👥','أرصدة العملاء','#0891b2','رصيد كل عميل'],['ppl','👷','حسابات الأفراد','#7c3aed','كشف كل فرد'],['bal','📋','كشف الأرصدة','#059669','لينا وعلينا'],['ctb','🚜','أصحاب المعدات','#d97706','ليهم وعليهم'],['saved','📁','الكشوفات المحفوظة','#475569','كشوفات العملاء المحفوظة'],['mech','🔧','مجدي عبد الغني','#1f4b73','المتبقي والمستحق والمسحوب'],['emad','💼','بدل إدارة عماد ناجي','#b45309','ليه وخد والباقي له'],['ctot','🧮','كشف مجمع','#be185d','كل عميل من أول يوم'],['xfer','↔️','نقل رصيد عميل لعميل','#0f766e','الرصيد المتبقي ليه أو عليه'],['sall','📈','كشف المبيعات','#15803d','من أول يوم بالشهر والصنف']];
+const LG_ITEMS=[['form','📄','كشف حساب العملاء','#4f46e5','كشف عميل بالفترة'],['log','👥','أرصدة العملاء','#0891b2','رصيد كل عميل'],['ppl','👷','حسابات الأفراد','#7c3aed','كشف كل فرد'],['bal','📋','كشف الأرصدة','#059669','لينا وعلينا'],['ctb','🚜','أصحاب المعدات','#d97706','ليهم وعليهم'],['saved','📁','الكشوفات المحفوظة','#475569','كشوفات العملاء المحفوظة'],['mech','🔧','مجدي عبد الغني','#1f4b73','المتبقي والمستحق والمسحوب'],['emad','💼','بدل إدارة عماد ناجي','#b45309','ليه وخد والباقي له'],['ctot','🧮','كشف مجمع','#be185d','كل عميل من أول يوم'],['xfer','↔️','نقل رصيد عميل لعميل','#0f766e','الرصيد المتبقي ليه أو عليه'],['sall','📈','كشف المبيعات','#15803d','من أول يوم كل شهر بالأصناف']];
 /* v1423 محمد «خليها زي سجل»: النقلات اللي اتعملت = جدول سجل بأعمدة. v1422 محمد 2026-12-14: «نقل رصيد عميل لعميل» — بينقل الرصيد المتبقي (ليه أو عليه) يوم النقل من عميل لعميل. سطر في الكشفين بس:
    مش خزنة ولا ربح، وحركات العميل القديمة زي ما هي. محمد هو اللي بيعمل النقل بإيده. db.clientXfers [{id,date,from,to,amount}] amount موجب = كان عليه */
 function cxfBal(n, d){ if(!n) return 0; let b=0; try{ getClientAccountRowsAll(n).forEach(r=>{ if(r.openAdj || !d || (r.date||'')<=d) b+=(r.debit||0)-(r.credit||0); }); }catch(e){} return Math.round(b*100)/100; }
@@ -16593,29 +16593,27 @@ function ctotRender(){ try{ const box=document.getElementById('ctot-pg'); if(!bo
   }catch(e){ console.warn('ctot', e); } }
 /* v1510 محمد 31/12 «عاوز كشف بالمبيعات من بداية الشغل» + «تمام ارفعه»: كشف المبيعات بالشهر وبالصنف من البونات — عرض بس */
 const SALL_MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-function salesAllData(from, to){ const bons=(db.dailyLog||[]).filter(r=>r && r.date && (!from || r.date>=from) && (!to || r.date<=to));
-    const M={}, S={}; let n=0,q=0,cash=0,cred=0,first='';
+function salesAllData(from, to){ /* v1511 محمد 31/12 «ادمج كدا» + «تمام اوي كدا»: جدول واحد — كل شهر سطر وكمية كل صنف (سن/طبقة/تربة/أتربة/سمسم) */
+    const bons=(db.dailyLog||[]).filter(r=>r && r.date && (!from || r.date>=from) && (!to || r.date<=to));
+    const G=l=>/^\s*سن/.test(l)?'سن':/طبقة/.test(l)?'طبقة':/^\s*تربة/.test(l)?'تربة':/أتربة/.test(l)?'أتربة':/سمسم/.test(l)?'سمسم':l;
+    const cols=['سن','طبقة','تربة','أتربة','سمسم'], M={}, g={}; let n=0,q=0,cash=0,cred=0,first='';
     bons.forEach(r=>{ const v=Number(bonValue(r))||0, qt=bonQtyTotal(r), k=String(r.date).slice(0,7); if(!first||r.date<first) first=r.date;
-        const m=M[k]||(M[k]={k,n:0,q:0,cash:0,cred:0}); m.n++; m.q+=qt; if(r.paidCash){ m.cash+=v; cash+=v; } else { m.cred+=v; cred+=v; } n++; q+=qt;
-        DL_SIZES.forEach(sz=>{ const x=Number((r.q||{})[sz.key])||0; if(!x) return; const o=S[sz.key]||(S[sz.key]={l:sz.label||sz.name||sz.key,n:0,q:0,v:0}); o.n++; o.q+=x; o.v+=qt?v*x/qt:0; }); });
-    const ord=DL_SIZES.map(z=>z.key);
-    return {from:from||'', to:to||'', first, n, q, cash, cred, M:Object.values(M).sort((a,b)=>a.k<b.k?-1:1), S:Object.keys(S).sort((a,b)=>ord.indexOf(a)-ord.indexOf(b)).map(k=>S[k])}; }
-function salesAllHtml(D){ const B='border:1px solid #111;padding:8px 10px;text-align:center;', T=B+'background:#f1f5f9;font-weight:800;', H=B+'background:#111;color:#fff;font-weight:800;', E=v=>nfmt(Math.round(v)), Q=v=>nfmt(Math.round(v*100)/100);
- const mn=k=>{ const [y,m]=k.split('-'); return (SALL_MON[Number(m)-1]||m)+' '+y; };
- const mRows=D.M.map(m=>`<tr><td style="${B}">${mn(m.k)}</td><td style="${B}">${nfmt(m.n)}</td><td style="${B}">${Q(m.q)}</td><td style="${B}">${E(m.cash)}</td><td style="${B}">${E(m.cred)}</td><td style="${B}">${E(m.cash+m.cred)}</td></tr>`).join('');
- const sRows=D.S.map(o=>`<tr><td style="${B}">${escapeHtmlSafe(o.l)}</td><td style="${B}">${nfmt(o.n)}</td><td style="${B}">${Q(o.q)}</td><td style="${B}">${E(o.v)}</td></tr>`).join('');
+        const m=M[k]||(M[k]={k,n:0,q:0,v:0,g:{}}); m.n++; m.q+=qt; m.v+=v; if(r.paidCash) cash+=v; else cred+=v; n++; q+=qt;
+        DL_SIZES.forEach(sz=>{ const x=Number((r.q||{})[sz.key])||0; if(!x) return; const c=G(String(sz.label||sz.name||sz.key)); if(!cols.includes(c)) cols.push(c); m.g[c]=(m.g[c]||0)+x; g[c]=(g[c]||0)+x; }); });
+    return {from:from||'', to:to||'', first, n, q, cash, cred, g, cols:cols.filter(c=>g[c]), M:Object.values(M).sort((a,b)=>a.k<b.k?-1:1)}; }
+function salesAllHtml(D){ const B='border:1px solid #111;padding:8px 6px;text-align:center;', T=B+'background:#e2e8f0;font-weight:900;font-size:19px;', H=B+'background:#111;color:#fff;font-weight:800;', E=v=>nfmt(Math.round(v)), Q=v=>nfmt(Math.round(v*100)/100);
+ const mn=k=>{ const [y,m]=k.split('-'); return (SALL_MON[Number(m)-1]||m)+' '+y; }, C=D.cols;
+ const mRows=D.M.map(m=>`<tr><td style="${B}">${mn(m.k)}</td><td style="${B}">${nfmt(m.n)}</td>${C.map(c=>`<td style="${B}">${m.g[c]?Q(m.g[c]):'—'}</td>`).join('')}<td style="${B}">${Q(m.q)}</td><td style="${B}">${E(m.v)}</td></tr>`).join('');
  const bx=(l,v)=>`<td style="${B};font-size:19px;padding:10px">${l}<div style="font-size:24px;font-weight:900;margin-top:4px">${E(v)}</div></td>`;
- return sheetDark(`<div class="cs-sheet" style="direction:rtl;color:#111;font-size:18px;font-weight:700;min-width:560px;max-width:900px;margin:0 auto">
+ return sheetDark(`<div class="cs-sheet" style="direction:rtl;color:#111;font-size:18px;font-weight:700;min-width:560px;max-width:1000px;margin:0 auto">
   <table style="width:100%;border-collapse:collapse;margin-bottom:-1px"><tr>
    <td style="${B};font-size:24px;font-weight:900;padding:14px">كشف المبيعات</td>
-   <td style="${B};width:24%;font-weight:800">${brandLogoSrc()?`<img src="${brandLogoSrc()}" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:8px;display:block;margin:0 auto 4px">`:''}كسارة الديار</td></tr>
+   <td style="${B};width:22%;font-weight:800">${brandLogoSrc()?`<img src="${brandLogoSrc()}" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:8px;display:block;margin:0 auto 4px">`:''}كسارة الديار</td></tr>
    <tr><td colspan="2" style="${B};font-weight:700">${D.from?'من '+dmy(D.from):'من أول يوم '+dmy(D.first)} حتى ${dmy(D.to||todayISO())}</td></tr></table>
-  <div style="font-size:20px;font-weight:900;margin:14px 0 4px">المبيعات بالشهر</div>
-  <table style="width:100%;border-collapse:collapse"><tr><td style="${H}">الشهر</td><td style="${H}">عدد البونات</td><td style="${H}">الكمية (م)</td><td style="${H}">مبيعات نقدي</td><td style="${H}">مبيعات آجل</td><td style="${H}">إجمالي المبيعات</td></tr>${mRows||`<tr><td colspan="6" style="${B}">لا توجد بونات</td></tr>`}
-   <tr><td style="${T}">الإجمالي</td><td style="${T}">${nfmt(D.n)}</td><td style="${T}">${Q(D.q)}</td><td style="${T}">${E(D.cash)}</td><td style="${T}">${E(D.cred)}</td><td style="${T}">${E(D.cash+D.cred)}</td></tr></table>
-  <div style="font-size:20px;font-weight:900;margin:14px 0 4px">المبيعات بالصنف</div>
-  <table style="width:100%;border-collapse:collapse"><tr><td style="${H}">الصنف</td><td style="${H}">عدد البونات</td><td style="${H}">الكمية (م)</td><td style="${H}">القيمة</td></tr>${sRows}
-   <tr><td style="${T}">الإجمالي</td><td style="${T}">${nfmt(D.n)}</td><td style="${T}">${Q(D.q)}</td><td style="${T}">${E(D.cash+D.cred)}</td></tr></table>
+  <div style="margin:12px 0 4px;font-size:16px;color:#475569;font-weight:700">الكميات بالمتر، والمبيعات بالجنيه</div>
+  <table style="width:100%;border-collapse:collapse"><tr><td style="${H}" rowspan="2">الشهر</td><td style="${H}" rowspan="2">عدد البونات</td>${C.length?`<td style="${H}" colspan="${C.length}">الكمية بالصنف (م)</td>`:''}<td style="${H}" rowspan="2">إجمالي الكمية</td><td style="${H}" rowspan="2">إجمالي المبيعات</td></tr><tr>${C.map(c=>`<td style="${H}">${escapeHtmlSafe(c)}</td>`).join('')}</tr>
+   ${mRows||`<tr><td colspan="${C.length+4}" style="${B}">لا توجد بونات</td></tr>`}
+   <tr><td style="${T}">الإجمالي</td><td style="${T}">${nfmt(D.n)}</td>${C.map(c=>`<td style="${T}">${Q(D.g[c]||0)}</td>`).join('')}<td style="${T}">${Q(D.q)}</td><td style="${T}">${E(D.cash+D.cred)}</td></tr></table>
   <table style="width:100%;border-collapse:collapse;margin-top:14px"><tr>${bx('إجمالي المبيعات',D.cash+D.cred)}${bx('نقدي',D.cash)}${bx('آجل',D.cred)}</tr></table>
  </div>`); }
 function salesAllRender(){ try{ const box=document.getElementById('sall-pg'); if(!box) return; const _di='font-size:18px;font-weight:800;border:2px solid #1f4b73;border-radius:8px;padding:4px 8px';
