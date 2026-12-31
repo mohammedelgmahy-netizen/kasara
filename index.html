@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1517</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1518</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -14139,7 +14139,7 @@ function cxPreview(resetQty){
     /* الأمتار بتيجي من البونات (صافي السن في الفترة) — محمد 2026-11-07 */
     if(resetQty){ const E=ctrEquips(name); E.forEach((e,i)=>{ const qe=g('cx-q-'+i); if(qe) qe.value=''; });
         const q0=g('cx-q-0'), f=g('cx-from').value, t=g('cx-to').value, bf=g('cx-bf')?.value, bt=g('cx-bt')?.value;
-        if(q0 && f && t && !(codedRate(name,E[0])>=200)){ const r=ctrSinIn(name,f,t,bf,bt); const L=ctrLowSplit(name,f,t,bf,bt); let v=Math.round((r.net-(L?L.net:0))*100)/100;
+        if(q0 && f && t && !(codedRate(name,E[0])>=200) && !(ctrOf(name)||{}).done /* v1518 محمد 31/12: الموقوفين الكمية اللي بيكتبها بإيده بس */){ const r=ctrSinIn(name,f,t,bf,bt); const L=ctrLowSplit(name,f,t,bf,bt); let v=Math.round((r.net-(L?L.net:0))*100)/100;
             { const NR=ctrNewRate(name), nq=g('cx-nq'); if(NR && nq){ const nv=Math.min(Math.max(v,0), ctrSinFromBon(name,f,t,bf,bt,NR.bon)); nq.value = nv>0 ? nv : ''; v=Math.round((v-nv)*100)/100; } }
             if(v>0) q0.value=v;
             { const lq=g('cx-lq'); if(lq) lq.value = (L && L.cub>0) ? L.cub : ''; } } }
@@ -14333,6 +14333,7 @@ function ctrSizeSplit(name, r){ try{
     return out; }catch(e){ console.warn(e); return null; } }
 function bonRangeTxt(bf,bt){ return bf&&bt ? `من بون ${bf} إلى بون ${bt}` : bf ? `من بون ${bf}` : bt ? `لحد بون ${bt}` : ''; }
 function ctrWeeklySheetHtml0(name, from, to, bf, bt){
+    const DONE=!!(ctrOf(name)||{}).done /* v1518 محمد 31/12: الموقوف = الكمية اللي اتكتبت بإيده بس، من غير تقسيم البونات ولا تفصيل السن اليومي */;
     const {rows} = contractorStmtRows(name), RB=!!(bf||bt), sameR=r=>String(r.xbf||'')===String(bf||'') && String(r.xbt||'')===String(bt||'');
     const B='border:1px solid #111;padding:9px 10px;text-align:center;', TH=B+'background:#f1f5f9;font-weight:800;';
     const n0 = v => nfmt(Math.round(v||0));
@@ -14342,7 +14343,7 @@ function ctrWeeklySheetHtml0(name, from, to, bf, bt){
     const nb = ctrBonsR(name,bf,bt).filter(r=>(!from||(r.date||'')>=from) && (!to||(r.date||'')<=to)).length;
     const work=[]; let dayQ=0, dayV=0, dayN=0, dayP=0;
     W.forEach(r=>{ if(r.day){ dayQ+=r.sin||0; dayV+=r.credit||0; dayN+=r.n||0; dayP=r.price||dayP; }
-        else if(r.xk==='ext'){ const S=(W.filter(z=>z.xk==='ext').length===1) ? ctrSizeSplit(name, r) : null;
+        else if(r.xk==='ext'){ const S=(!DONE && W.filter(z=>z.xk==='ext').length===1) ? ctrSizeSplit(name, r) : null;
             if(S){ S.forEach(z=>work.push(z)); }
             else work.push({l:'صافي السن'+(r.xlbl?' — '+r.xlbl:'')+(r.xnotes?' — '+r.xnotes:''), q:nfmt(r.sin)+' متر', p:r.xprice?nfmt(r.xprice):'', v:r.credit||0}); }
         else if(r.xk==='extra') work.push({l:r.xlbl, q:r.xqty?nfmt(r.xqty):'', p:r.xprice?nfmt(r.xprice):'', v:r.credit||0});
@@ -14356,7 +14357,7 @@ function ctrWeeklySheetHtml0(name, from, to, bf, bt){
     const days={}; ctrBonsR(name,bf,bt).filter(r=>(!from||(r.date||'')>=from) && (!to||(r.date||'')<=to)).forEach(r=>{ const d=days[r.date]||(days[r.date]={n:0,q:0}); d.n++; d.q+=bonNetSin(r); });
     const DK=Object.keys(days).sort(); let tn=0, tq=0;
     const B2=B.replace('9px 10px','7px 8px');
-    const sinTbl = DK.length ? `<div style="font-weight:800;margin:14px 0 6px;font-size:17px">تفصيل السن اليومي</div><table style="width:100%;border-collapse:collapse;font-size:16px"><tr><th style="${TH}">اليوم</th><th style="${TH}">التاريخ</th><th style="${TH}">صافي السن</th></tr>${DK.map(d=>{ tn+=days[d].n; tq+=days[d].q; return `<tr><td style="${B2}">${dayNameAr(d)}</td><td style="${B2}">${dmy(d)}</td><td style="${B2}">${nfmt(Math.round(days[d].q*100)/100)}</td></tr>`; }).join('')}<tr style="background:#fef9c3;font-weight:800"><td style="${B2}" colspan="2">الإجمالي</td><td style="${B2}">${nfmt(Math.round(tq*100)/100)}</td></tr></table>` : '';
+    const sinTbl = (DK.length && !DONE) ? `<div style="font-weight:800;margin:14px 0 6px;font-size:17px">تفصيل السن اليومي</div><table style="width:100%;border-collapse:collapse;font-size:16px"><tr><th style="${TH}">اليوم</th><th style="${TH}">التاريخ</th><th style="${TH}">صافي السن</th></tr>${DK.map(d=>{ tn+=days[d].n; tq+=days[d].q; return `<tr><td style="${B2}">${dayNameAr(d)}</td><td style="${B2}">${dmy(d)}</td><td style="${B2}">${nfmt(Math.round(days[d].q*100)/100)}</td></tr>`; }).join('')}<tr style="background:#fef9c3;font-weight:800"><td style="${B2}" colspan="2">الإجمالي</td><td style="${B2}">${nfmt(Math.round(tq*100)/100)}</td></tr></table>` : '';
     const big=B+'font-size:22px;font-weight:800;';
     return `<div style="direction:rtl;color:#111;font-size:19px;min-width:600px">
       <table style="width:100%;border-collapse:collapse;margin-bottom:6px"><tr>
