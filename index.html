@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1505</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1506</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -4177,7 +4177,7 @@ window.onload = async function(){
     try{ await fixRamadan1122Once(); }catch(e){ console.warn('ramadan1122', e); }
     try{ await fixBaqala1122Once(); }catch(e){ console.warn('baqala1122', e); }
     try{ await restoreAsaad1124Once(); }catch(e){ console.warn('asaad1124', e); }
-    try{ await restoreAhmedStmts1231Once(); }catch(e){ console.warn('ahmedStmts1231', e); }
+    try{ await restoreAhmedStmts1231bOnce(); }catch(e){ console.warn('ahmedStmts1231b', e); }
     try{ await fixSaeedOpen1217Once(); }catch(e){ console.warn('saeed1217', e); }
     { const t=setInterval(async()=>{ if(db && db.imports && db.imports.saeed1217){ clearInterval(t); return; } try{ await fixSaeedOpen1217Once(); }catch(e){} }, 15000); }
     try{ await fixTamerOpen1217Once(); }catch(e){ console.warn('tamer1217', e); }
@@ -4588,6 +4588,29 @@ async function fixAhmedPlug1124Once(){
     scheduleSave(); try{ renderAll(); }catch(e){}
 }
 /* محمد 2026-11-24 «الرصيد المرحل ضرب»: «حفارات اسعد» (كود 10011) اتشال من دليل الأكواد يوم 24/11 فالمدفوع من حسابه القديم 673,200 (معلق، 11/11) بطل يتخصم من الخزنة والمرحل زاد بيه. بيرجّع السجل زي ما كان (نسخة 21/11) مرة واحدة بنسخة احتياطية قبلها */
+/* v1506 محمد 2026-12-31 «تخلي كشوفات احمد العميري زي النسخة اللي انا بعتها لك امبارح»: كشوفاته المحفوظة = الـ3 اللي في نسخة 30/12 بالظبط
+   (نفس الـ id؛ بترجع من سجل التعديلات زي ما اتحفظت)، وأي كشف تاني ليه يتشال. مرة واحدة، ونسخة سحابية الأول. */
+const AHMED_STMT_IDS_1230=['1795025271671010','1795628843803010','1797673855727010'];
+async function restoreAhmedStmts1231bOnce(){
+    if(!db || (db.imports&&db.imports.ahmedStmts1231b)) return;
+    if(!Array.isArray(db.clientStmts) || !(db.dailyLog||[]).length) return;
+    const N=normName('احمد العميري'), keep=new Set(AHMED_STMT_IDS_1230);
+    const recs={}; db.clientStmts.forEach(x=>{ if(keep.has(String(x.id))) recs[String(x.id)]=x; });
+    (db.auditLog||[]).forEach(a=>{ const v=a&&(a.oldValue||a.newValue); if(v && a.entity==='كشف حساب عميل' && keep.has(String(v.id)) && !recs[String(v.id)] && v.html) recs[String(v.id)]=v; });
+    if(AHMED_STMT_IDS_1230.some(id=>!recs[id])){ console.warn('ahmedStmts1231b: كشف مش لاقيه', AHMED_STMT_IDS_1230.filter(id=>!recs[id])); return; }
+    if(!SUPABASE_URL || !__cloudOK) return;
+    const res=await sbFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=key`, {method:'POST', headers:sbHeaders({'Prefer':'resolution=ignore-duplicates,return=minimal'}), body: JSON.stringify({key:'kasara-manual::'+STORAGE_KEY+'::2026-12-31-before-ahmed-stmts-1230', value:JSON.stringify(db), updated_at:new Date().toISOString()})});
+    if(!res.ok){ console.warn('ahmedStmts1231b: النسخة الاحتياطية فشلت', res.status); return; }
+    const old=db.clientStmts.filter(x=>normName(x.name)===N);
+    old.filter(x=>!keep.has(String(x.id))).forEach(x=>{ try{ tombstone('clientStmts', x.id); }catch(e){} });
+    db.clientStmts=db.clientStmts.filter(x=>normName(x.name)!==N);
+    const now=Date.now();
+    AHMED_STMT_IDS_1230.forEach(id=>{ const rec=JSON.parse(JSON.stringify(recs[id])); rec._live=now; try{ if(db.__del&&db.__del.clientStmts) delete db.__del.clientStmts[id]; }catch(e){} db.clientStmts.push(rec); });
+    if(!db.imports) db.imports={}; db.imports.ahmedStmts1231b=true; db.imports.ahmedStmts1231=true;
+    logAudit('update','كشف حساب عميل (رجوع لنسخة 30/12 بأمر محمد)','احمد العميري', {stmts:old.map(x=>({id:x.id,from:x.from,to:x.to,bal:x.bal}))}, {stmts:AHMED_STMT_IDS_1230.map(id=>({id,from:recs[id].from,to:recs[id].to,bal:recs[id].bal}))});
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }catch(e){}
+    scheduleSave(); try{ renderClientStmts(); renderAll(); }catch(e){}
+}
 /* v1505 محمد 2026-12-31 «عاوزك ترجع كشوفات احمد العميري المحفوظة… ال انا مسحتها»: الكشوفات اللي اتمسحت من «الكشوفات المحفوظة» بترجع زي ما كانت بالظبط
    (من سجل التعديلات، نفس الـ id والأرقام). مرة واحدة، ونسخة سحابية الأول، وما بيرجعش كشف لو فيه كشف محفوظ لنفس العميل في نفس الفترة. */
 async function restoreAhmedStmts1231Once(){
