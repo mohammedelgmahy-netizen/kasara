@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1507</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1508</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -4597,10 +4597,10 @@ async function restoreAhmedStmts1231bOnce(){
     const N=normName('احمد العميري'), keep=new Set(AHMED_STMT_IDS_1230);
     const recs={}; db.clientStmts.forEach(x=>{ if(keep.has(String(x.id))) recs[String(x.id)]=x; });
     (db.auditLog||[]).forEach(a=>{ const v=a&&(a.oldValue||a.newValue); if(v && a.entity==='كشف حساب عميل' && keep.has(String(v.id)) && !recs[String(v.id)] && v.html) recs[String(v.id)]=v; });
-    if(AHMED_STMT_IDS_1230.some(id=>!recs[id])){ console.warn('ahmedStmts1231b: كشف مش لاقيه', AHMED_STMT_IDS_1230.filter(id=>!recs[id])); return; }
-    if(!SUPABASE_URL || !__cloudOK) return;
-    const res=await sbFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=key`, {method:'POST', headers:sbHeaders({'Prefer':'resolution=ignore-duplicates,return=minimal'}), body: JSON.stringify({key:'kasara-manual::'+STORAGE_KEY+'::2026-12-31-before-ahmed-stmts-1230', value:JSON.stringify(db), updated_at:new Date().toISOString()})});
-    if(!res.ok){ console.warn('ahmedStmts1231b: النسخة الاحتياطية فشلت', res.status); return; }
+    const miss=AHMED_STMT_IDS_1230.filter(id=>!recs[id]);
+    if(miss.length){ if(!window.__ahmedMissWarned){ window.__ahmedMissWarned=1; alert('كشوفات احمد العميري: مش لاقي '+miss.length+' كشف في سجل التعديلات على الجهاز ده.'); } return; }
+    /* v1508: النسخة السحابية بقت مش شرط (النسخة كبيرة وكانت بتفشل على نت الموبايل فالكشوفات ما كانتش بترجع) — القديم متسجل في سجل التعديلات */
+    try{ if(SUPABASE_URL && __cloudOK) sbFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=key`, {method:'POST', headers:sbHeaders({'Prefer':'resolution=ignore-duplicates,return=minimal'}), body: JSON.stringify({key:'kasara-manual::'+STORAGE_KEY+'::2026-12-31-before-ahmed-stmts-1230', value:JSON.stringify(db), updated_at:new Date().toISOString()})}).catch(()=>{}); }catch(e){}
     const old=db.clientStmts.filter(x=>normName(x.name)===N);
     old.filter(x=>!keep.has(String(x.id))).forEach(x=>{ try{ tombstone('clientStmts', x.id); }catch(e){} });
     db.clientStmts=db.clientStmts.filter(x=>normName(x.name)!==N);
@@ -4610,6 +4610,7 @@ async function restoreAhmedStmts1231bOnce(){
     logAudit('update','كشف حساب عميل (رجوع لنسخة 30/12 بأمر محمد)','احمد العميري', {stmts:old.map(x=>({id:x.id,from:x.from,to:x.to,bal:x.bal}))}, {stmts:AHMED_STMT_IDS_1230.map(id=>({id,from:recs[id].from,to:recs[id].to,bal:recs[id].bal}))});
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }catch(e){}
     scheduleSave(); try{ renderClientStmts(); renderAll(); }catch(e){}
+    setTimeout(()=>alert('✅ كشوفات احمد العميري رجعت زي نسخة 30/12 (3 كشوف).'),300);
 }
 /* v1505 محمد 2026-12-31 «عاوزك ترجع كشوفات احمد العميري المحفوظة… ال انا مسحتها»: الكشوفات اللي اتمسحت من «الكشوفات المحفوظة» بترجع زي ما كانت بالظبط
    (من سجل التعديلات، نفس الـ id والأرقام). مرة واحدة، ونسخة سحابية الأول، وما بيرجعش كشف لو فيه كشف محفوظ لنفس العميل في نفس الفترة. */
