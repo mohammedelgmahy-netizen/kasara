@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1506</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1507</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -7308,7 +7308,7 @@ function renderAccountStatement(){ try{ const ub=document.getElementById('cs-unp
         /* محمد 2026-11-18: «الغي الأسبوع والأسبوع السابق خالص، أنا منين ما أحب أطلع كشف أطلعه» — مفيش تاريخ بيتملى لوحده ولا آخر كشف بيتحفظ */
         /* محمد 2026-11-18: «عاوز حفظ كشف حساب والمتبقي يترحل للأسبوع اللي بعده» — بس من زرار «حفظ الكشف» اللي بيدوسه بإيده (db.clientStmts): أول ما يختار العميل «من» = اليوم اللي بعد آخر كشف محفوظ، فالمتبقي بيظهر «الرصيد السابق». يقدر يغير التاريخ عادي */
         /* محمد 2026-11-18: «القديم ماليش دعوة بيه» — الكشف الجاري دايماً بيبدأ بعد آخر كشف محفوظ (أو بعد 11/11 أرصدة البداية): القديم يتجمع في «المتبقي» بس */
-        { const fl=[CS_BASE_CLOSE, ...(db.clientStmts||[]).filter(x=>normName(x.name)===normName(name) && x.to).map(x=>x.to)].sort().pop(); const d=new Date(fl+'T12:00:00'); d.setDate(d.getDate()+1); const nx=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+        { const __ed=window.__csEditId?(db.clientStmts||[]).find(x=>String(x.id)===String(window.__csEditId)):null; /* v1507 وهو بيعدل كشف: الحد = آخر كشف قبله بس */ const fl=[CS_BASE_CLOSE, ...(db.clientStmts||[]).filter(x=>normName(x.name)===normName(name) && x.to && (!__ed || (x.id!==__ed.id && x.to<__ed.from))).map(x=>x.to)].sort().pop(); const d=new Date(fl+'T12:00:00'); d.setDate(d.getDate()+1); const nx=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
           const fa=document.getElementById('acct-from'), ta=document.getElementById('acct-to'); if(window.__csLastName!==name){ window.__csLastName=name; if(ta) ta.value=''; if(fa) fa.value=nx; } if(fa && (!fa.value || fa.value<nx)) fa.value=nx; if(ta && ta.value && ta.value<nx) ta.value=''; }
         if(wrapEl) wrapEl.style.display='none';
         if(sheetEl){ sheetEl.style.display=''; window.__csEditing=!isRO(); try{ sheetEl.innerHTML=clientSheetHtml(name); } finally { window.__csEditing=false; } try{ let ub=document.getElementById('cs-unpriced-bar'); if(!ub){ ub=document.createElement('div'); ub.id='cs-unpriced-bar'; ub.className='no-print'; sheetEl.parentNode.insertBefore(ub, sheetEl); } ub.innerHTML=(isRO()?'':`<div style="direction:rtl;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px"><button type="button" onclick="csSavePrices()" style="background:#16a34a;color:#fff;padding:8px 16px;border-radius:8px;font-weight:800;font-size:16px">💾 حفظ أسعار العميل</button><button type="button" onclick="csDedForm()" style="background:#dc2626;color:#fff;padding:8px 16px;border-radius:8px;font-weight:800;font-size:16px">➖ خصم نقلة</button></div>`); }catch(e){} }
@@ -7928,20 +7928,36 @@ function saveClientStmt(){
     if(isRO()) return;
     const g=id=>document.getElementById(id); if(g('acct-type').value!=='client') return;
     const name=g('acct-name').value, from=g('acct-from').value; let to=g('acct-to').value;
-    if(!name){ alert('اختار العميل'); return; } if(!from){ alert('اكتب «من»'); return; } if(!to){ to=todayISO(); } if(!confirm(`حفظ كشف «${name}» من ${dmy(from)} إلى ${dmy(to)}؟\nالكشف الجاي هيبدأ من اليوم اللي بعده والمتبقي يترحل رصيد سابق.`)) return;
+    if(!name){ alert('اختار العميل'); return; } if(!from){ alert('اكتب «من»'); return; } if(!to){ to=todayISO(); } if(!confirm(window.__csEditId ? `حفظ التعديل على كشف «${name}» من ${dmy(from)} إلى ${dmy(to)}؟\nالكشف المحفوظ هيتغير بالأرقام الجديدة.` : `حفظ كشف «${name}» من ${dmy(from)} إلى ${dmy(to)}؟\nالكشف الجاي هيبدأ من اليوم اللي بعده والمتبقي يترحل رصيد سابق.`)) return;
     /* محمد 2026-11-18: «الأسعار بحطها وأنا بحفظ كشف الحساب» — الأسعار المكتوبة في الكشف بتتحفظ مع نفس الضغطة */
     try{ csSavePrices(true); }catch(e){}
     if(!db.clientStmts) db.clientStmts=[];
-    const dup=db.clientStmts.find(x=>normName(x.name)===normName(name) && x.from<=to && x.to>=from);
+    const ed=window.__csEditId ? db.clientStmts.find(x=>String(x.id)===String(window.__csEditId)) : null;
+    if(window.__csEditId && !ed){ csEditEnd(); }
+    if(ed && normName(ed.name)!==normName(name)){ alert(`انت بتعدل كشف «${ed.name}» — اختار نفس العميل.`); return; }
+    const dup=db.clientStmts.find(x=>normName(x.name)===normName(name) && x.from<=to && x.to>=from && (!ed || x.id!==ed.id));
     if(dup){ alert(`الكشف ده متحفظ قبل ذلك: ${name} من ${dmy(dup.from)} إلى ${dmy(dup.to)}.\nمش هيتحفظ تاني.`); try{ openClientStmtView(dup.id); }catch(e){} return; }
     const S=clientStmtSnap(name, from, to);
     let html=''; try{ html=withAcctRange(from, to, ()=>clientSheetHtml(name)); const L=csLogo(); if(L) html=html.split(L).join('@@LOGO@@'); html=html.replace(/>\s+</g,'><'); }catch(e){}
     const rec={id:String(newId()), name, from, to, date:todayISO(), html, n:S.n, sin:Math.round(S.sin*100)/100, qty:Math.round(S.qty*100)/100, req:Math.round(S.req), col:Math.round(S.col), bal:Math.round(S.bal)};
+    if(ed){ const before=JSON.parse(JSON.stringify(ed)); delete rec.id; delete rec.date; Object.assign(ed, rec, {edited:todayISO()}); logAudit('update','كشف حساب عميل',`${name} ${dmy(from)}→${dmy(to)}`,before,ed); csEditEnd(); window.__csLastName=null; scheduleSave(); renderClientStmts(); try{ openClientStmtView(ed.id); }catch(e){} return; }
     db.clientStmts.push(rec); logAudit('create','كشف حساب عميل',`${name} ${dmy(from)}→${dmy(to)}`,null,rec);
     window.__csLastName=null; scheduleSave(); renderClientStmts(); try{ openClientStmtView(rec.id); }catch(e){}
 }
-function deleteClientStmt(id){
+/* v1507 محمد 2026-12-31 «الكشوفات دي تبقى للتعديل بس، ما تبقاش للحذف»: ✏️ بيفتح الكشف بنفس العميل والفترة، وزرار الحفظ بيبقى «حفظ التعديل» وبيعدل نفس الكشف (نفس الـ id) */
+function editClientStmt(id){
     if(isRO()) return;
+    const x=(db.clientStmts||[]).find(r=>String(r.id)===String(id)); if(!x) return;
+    window.__csEditId=String(x.id);
+    try{ openAcct('client', x.name); }catch(e){}
+    const g=k=>document.getElementById(k); if(g('acct-from')) g('acct-from').value=x.from||''; if(g('acct-to')) g('acct-to').value=x.to||'';
+    try{ renderAccountStatement(); }catch(e){}
+    const b=g('cst-save-btn'); if(b){ b.innerHTML=`<span>💾 حفظ التعديل (${esc(x.name)} ${dmy(x.from)} → ${dmy(x.to)})</span>`; b.style.background='#2563eb'; }
+    let c=g('cst-edit-cancel'); if(!c && b){ c=document.createElement('button'); c.type='button'; c.id='cst-edit-cancel'; c.className='px-3 py-1.5 rounded-lg text-xs font-bold'; c.style.cssText='background:#e2e8f0;color:#334155;margin-inline-start:6px'; c.textContent='إلغاء التعديل'; c.onclick=csEditEnd; b.after(c); }
+}
+function csEditEnd(){ window.__csEditId=null; const b=document.getElementById('cst-save-btn'); if(b){ b.innerHTML='<span>💾 حفظ الكشف وترحيل المتبقي</span>'; b.style.background=''; } document.getElementById('cst-edit-cancel')?.remove(); }
+function deleteClientStmt(id){
+    if(isRO()) return; alert('الكشف المحفوظ ما بيتمسحش — استخدم ✏️ تعديل.'); return; /* v1507 محمد 31/12 «تبقى للتعديل بس، ما تبقاش للحذف» */
     const old=(db.clientStmts||[]).find(x=>x.id===id); if(!old || !confirm(`تحذف كشف ${old.name} (${dmy(old.from)} → ${dmy(old.to)})؟`)) return;
     db.clientStmts=db.clientStmts.filter(x=>x.id!==id); logAudit('delete','كشف حساب عميل',old.name,old,null);
     scheduleSave(); renderClientStmts();
@@ -7956,7 +7972,7 @@ function renderClientStmts(){
     const XA=A.filter(x=>(!fs||!fs.value||x.name===fs.value) && qm(x)).slice().sort((a,b)=>(b.to||'').localeCompare(a.to||'')||(b.date||'').localeCompare(a.date||''));
     const LIM=10, cut=!qv && !(fs&&fs.value) && XA.length>LIM, X=cut?XA.slice(0,LIM):XA;
     let wk=''; const wkRow=x=>{ const w=weekStart(x.to||x.date); if(w===wk) return ''; wk=w; const e=new Date(w+'T12:00:00'); e.setDate(e.getDate()+6); return `<tr class="bg-cyan-100"><td colspan="9" class="p-2 font-extrabold text-slate-800 text-xs">📅 أسبوع ${dmy(w)} → ${dmy(e.toISOString().slice(0,10))}</td></tr>`; };
-    tb.innerHTML=(X.length ? X.map(x=>wkRow(x)+`<tr class="border-b border-slate-50 cursor-pointer hover:bg-cyan-50" onclick="openClientStmtView('${x.id}')"><td class="p-2 text-xs">${dmy(x.date)}</td><td class="p-2 font-bold">${esc(x.name)}</td><td class="p-2 text-xs">${dmy(x.from)} → ${dmy(x.to)}</td><td class="p-2">${nfmt(x.n)}</td><td class="p-2">${nfmt(x.sin)}</td><td class="p-2">${mfmt(x.req)}</td><td class="p-2 text-emerald-700">${mfmt(x.col)}</td><td class="p-2 font-extrabold ${x.bal>0?'text-rose-700':'text-emerald-700'}">${mfmt(Math.abs(x.bal))} <span class="text-xs">${x.bal>0?'عليه':x.bal<0?'ليه':''}</span></td><td class="p-2"><button onclick="event.stopPropagation();deleteClientStmt('${x.id}')" class="text-rose-600 text-xs">🗑</button></td></tr>`).join('')
+    tb.innerHTML=(X.length ? X.map(x=>wkRow(x)+`<tr class="border-b border-slate-50 cursor-pointer hover:bg-cyan-50" onclick="openClientStmtView('${x.id}')"><td class="p-2 text-xs">${dmy(x.date)}</td><td class="p-2 font-bold">${esc(x.name)}</td><td class="p-2 text-xs">${dmy(x.from)} → ${dmy(x.to)}</td><td class="p-2">${nfmt(x.n)}</td><td class="p-2">${nfmt(x.sin)}</td><td class="p-2">${mfmt(x.req)}</td><td class="p-2 text-emerald-700">${mfmt(x.col)}</td><td class="p-2 font-extrabold ${x.bal>0?'text-rose-700':'text-emerald-700'}">${mfmt(Math.abs(x.bal))} <span class="text-xs">${x.bal>0?'عليه':x.bal<0?'ليه':''}</span></td><td class="p-2"><button onclick="event.stopPropagation();editClientStmt('${x.id}')" class="text-blue-600 text-xs" title="تعديل">✏️</button></td></tr>`).join('')
         : `<tr><td colspan="9" class="p-3 text-center text-slate-400">${A.length?'لا توجد كشوفات بهذا البحث':'لسه مفيش كشوفات محفوظة — اختار العميل والتواريخ فوق ودوس «💾 حفظ الكشف وترحيل المتبقي»'}</td></tr>`)
         + (cut?`<tr><td colspan="9" class="p-3 text-center text-slate-500 text-xs font-bold">ظاهر آخر ${LIM} كشوفات بس من ${XA.length} — اكتب اسم العميل أو التاريخ في البحث عشان تلاقي الأقدم</td></tr>`:'');
 }
