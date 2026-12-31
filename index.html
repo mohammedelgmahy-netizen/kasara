@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1512</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1513</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -16601,17 +16601,17 @@ function salesAllData(from, to){ /* v1511 محمد 31/12 «ادمج كدا» + �
         const m=M[k]||(M[k]={k,n:0,q:0,v:0,g:{}}); m.n++; m.q+=qt; m.v+=v; if(r.paidCash) cash+=v; else cred+=v; n++; q+=qt;
         DL_SIZES.forEach(sz=>{ const x=Number((r.q||{})[sz.key])||0; if(!x) return; const c=G(String(sz.label||sz.name||sz.key)); if(!cols.includes(c)) cols.push(c); m.g[c]=(m.g[c]||0)+x; g[c]=(g[c]||0)+x; }); });
     return {from:from||'', to:to||'', first, n, q, cash, cred, g, cols:cols.filter(c=>g[c]), M:Object.values(M).sort((a,b)=>a.k<b.k?-1:1)}; }
-function salesAllHtml(D){ const B='border:1px solid #111;padding:8px 6px;text-align:center;', T=B+'background:#e2e8f0;font-weight:900;font-size:19px;', H=B+'background:#111;color:#fff;font-weight:800;', E=v=>nfmt(Math.round(v)), Q=v=>nfmt(Math.round(v*100)/100);
- const mn=k=>{ const [y,m]=k.split('-'); return (SALL_MON[Number(m)-1]||m)+' '+y; }, C=D.cols;
- const mRows=D.M.map(m=>`<tr><td style="${B}">${mn(m.k)}</td><td style="${B}">${nfmt(m.n)}</td>${C.map(c=>`<td style="${B}">${m.g[c]?Q(m.g[c]):'—'}</td>`).join('')}<td style="${B}">${Q(m.q)}</td><td style="${B}">${E(m.v)}</td></tr>`).join('');
+function salesAllHtml(D){ /* v1513 محمد 31/12 «تنسيق الجدول مش عاجبني» (الجدول كان طالع بره الشاشة): الجدول على قد العرض، أعمدة ثابتة، الشهر في سطر واحد */ const B='border:1px solid #111;padding:9px 3px;text-align:center;white-space:nowrap;', T=B+'background:#e2e8f0;font-weight:900;', H=B+'background:#111;color:#fff;font-weight:800;', E=v=>nfmt(Math.round(v)), Q=v=>nfmt(Math.round(v*100)/100);
+ const mn=k=>{ const [y,m]=k.split('-'); return (SALL_MON[Number(m)-1]||m)+' '+y; }, ms=k=>{ const [y,m]=k.split('-'); return (SALL_MON[Number(m)-1]||m)+' '+y.slice(2); }, C=D.cols;
+ const mRows=D.M.map((m,i)=>`<tr style="${i%2?'background:#f8fafc':''}"><td style="${B};font-weight:800">${ms(m.k)}</td><td style="${B}">${nfmt(m.n)}</td>${C.map(c=>`<td style="${B}">${m.g[c]?Q(m.g[c]):'—'}</td>`).join('')}<td style="${B}">${Q(m.q)}</td><td style="${B};font-weight:800">${E(m.v)}</td></tr>`).join('');
  const bx=(l,v)=>`<td style="${B};font-size:19px;padding:10px">${l}<div style="font-size:24px;font-weight:900;margin-top:4px">${E(v)}</div></td>`;
- return sheetDark(`<div class="cs-sheet" style="direction:rtl;color:#111;font-size:18px;font-weight:700;min-width:560px;max-width:1000px;margin:0 auto">
+ return sheetDark(`<div class="cs-sheet" style="direction:rtl;color:#111;font-size:18px;font-weight:700;max-width:1000px;margin:0 auto">
   <table style="width:100%;border-collapse:collapse;margin-bottom:-1px"><tr>
    <td style="${B};font-size:24px;font-weight:900;padding:14px">كشف المبيعات</td>
    <td style="${B};width:22%;font-weight:800">${brandLogoSrc()?`<img src="${brandLogoSrc()}" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:8px;display:block;margin:0 auto 4px">`:''}كسارة الديار</td></tr>
    <tr><td colspan="2" style="${B};font-weight:700">${D.fm?'من شهر '+mn(D.fm)+' إلى شهر '+mn(D.tm):(D.from?'من '+dmy(D.from):'من أول يوم '+dmy(D.first))+' حتى '+dmy(D.to||todayISO())}</td></tr></table>
-  <div style="margin:12px 0 4px;font-size:16px;color:#475569;font-weight:700">الكميات بالمتر، والمبيعات بالجنيه</div>
-  <table style="width:100%;border-collapse:collapse"><tr><td style="${H}" rowspan="2">الشهر</td><td style="${H}" rowspan="2">عدد البونات</td>${C.length?`<td style="${H}" colspan="${C.length}">الكمية بالصنف (م)</td>`:''}<td style="${H}" rowspan="2">إجمالي الكمية</td><td style="${H}" rowspan="2">إجمالي المبيعات</td></tr><tr>${C.map(c=>`<td style="${H}">${escapeHtmlSafe(c)}</td>`).join('')}</tr>
+  <div style="height:12px"></div>
+  <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:${C.length>4?15:17}px"><colgroup><col style="width:13%"><col style="width:8%">${C.map(()=>`<col style="width:${(44/Math.max(1,C.length)).toFixed(2)}%">`).join('')}<col style="width:15%"><col style="width:20%"></colgroup><tr><td style="${H};white-space:normal" rowspan="2">الشهر</td><td style="${H};white-space:normal" rowspan="2">عدد البونات</td>${C.length?`<td style="${H}" colspan="${C.length}">الكمية بالصنف (م)</td>`:''}<td style="${H};white-space:normal" rowspan="2">إجمالي الكمية (م)</td><td style="${H};white-space:normal" rowspan="2">إجمالي المبيعات</td></tr><tr>${C.map(c=>`<td style="${H}">${escapeHtmlSafe(c)}</td>`).join('')}</tr>
    ${mRows||`<tr><td colspan="${C.length+4}" style="${B}">لا توجد بونات</td></tr>`}
    <tr><td style="${T}">الإجمالي</td><td style="${T}">${nfmt(D.n)}</td>${C.map(c=>`<td style="${T}">${Q(D.g[c]||0)}</td>`).join('')}<td style="${T}">${Q(D.q)}</td><td style="${T}">${E(D.cash+D.cred)}</td></tr></table>
   <table style="width:100%;border-collapse:collapse;margin-top:14px"><tr>${bx('إجمالي المبيعات',D.cash+D.cred)}${bx('نقدي',D.cash)}${bx('آجل',D.cred)}</tr></table>
