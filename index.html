@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1508</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1509</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -4178,6 +4178,7 @@ window.onload = async function(){
     try{ await fixBaqala1122Once(); }catch(e){ console.warn('baqala1122', e); }
     try{ await restoreAsaad1124Once(); }catch(e){ console.warn('asaad1124', e); }
     try{ await restoreAhmedStmts1231bOnce(); }catch(e){ console.warn('ahmedStmts1231b', e); }
+    try{ fixAhmedStmtBal1231Once(); }catch(e){ console.warn('ahmedBal1231', e); }
     try{ await fixSaeedOpen1217Once(); }catch(e){ console.warn('saeed1217', e); }
     { const t=setInterval(async()=>{ if(db && db.imports && db.imports.saeed1217){ clearInterval(t); return; } try{ await fixSaeedOpen1217Once(); }catch(e){} }, 15000); }
     try{ await fixTamerOpen1217Once(); }catch(e){ console.warn('tamer1217', e); }
@@ -4611,6 +4612,16 @@ async function restoreAhmedStmts1231bOnce(){
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }catch(e){}
     scheduleSave(); try{ renderClientStmts(); renderAll(); }catch(e){}
     setTimeout(()=>alert('✅ كشوفات احمد العميري رجعت زي نسخة 30/12 (3 كشوف).'),300);
+}
+/* v1509 محمد 2026-12-31 «ممكن تعمله انت»: كشف احمد العميري 26/11–16/12 المحفوظ اتحفظ 54,750 من غير «رصيد منقول من بشار العميرى −9,677.5»
+   → المتبقي المحفوظ (والمرحّل للكشف اللي بعده) = 45,073 زي ما هو مكتوب في الكشف. مرة واحدة، وبس لو لسه 54,750. */
+function fixAhmedStmtBal1231Once(){
+    if(!db || (db.imports&&db.imports.ahmedBal1231)) return;
+    const x=(db.clientStmts||[]).find(r=>String(r.id)==='1797673855727010'); if(!x) return;
+    if(Number(x.bal)===54750){ const before=JSON.parse(JSON.stringify(x)); x.bal=45073; x._live=Date.now(); logAudit('update','كشف حساب عميل (تصحيح بأمر محمد)','احمد العميري 26/11/2026→16/12/2026: المتبقي 54,750 ← 45,073 (رصيد منقول من بشار العميرى)', {bal:before.bal}, {bal:x.bal}); }
+    if(!db.imports) db.imports={}; db.imports.ahmedBal1231=true;
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }catch(e){}
+    scheduleSave(); try{ renderClientStmts(); renderAll(); }catch(e){}
 }
 /* v1505 محمد 2026-12-31 «عاوزك ترجع كشوفات احمد العميري المحفوظة… ال انا مسحتها»: الكشوفات اللي اتمسحت من «الكشوفات المحفوظة» بترجع زي ما كانت بالظبط
    (من سجل التعديلات، نفس الـ id والأرقام). مرة واحدة، ونسخة سحابية الأول، وما بيرجعش كشف لو فيه كشف محفوظ لنفس العميل في نفس الفترة. */
@@ -7924,7 +7935,7 @@ function csCarBonsSave(){
 }
 /* ---------- كشوفات العملاء المحفوظة: زي المستخلص، بالأسبوع، تتحفظ وتفتح تاني (محمد 2026-11-07) ---------- */
 function withAcctRange(from, to, fn){ const f=document.getElementById('acct-from'), t=document.getElementById('acct-to'); const fv=f?f.value:'', tv=t?t.value:''; if(f) f.value=from||''; if(t) t.value=to||''; try{ return fn(); } finally{ if(f) f.value=fv; if(t) t.value=tv; } }
-function clientStmtSnap(name, from, to){ return withAcctRange(from, to, ()=>{ const D=clientSheetData(name); const bons=clientBons(name, from, to); const sin=bons.reduce((a,r)=>a+bonNetSin(r),0), qty=bons.reduce((a,r)=>a+bonQtyTotal(r),0); const req=D.bonsTotal+D.otherDebit+D.prev, col=D.credits.reduce((a,c)=>a+c.credit,0); return {n:D.n, sin, qty, req:D.bonsTotal+D.otherDebit, prev:D.prev, col, bal:req-col}; }); }
+function clientStmtSnap(name, from, to){ return withAcctRange(from, to, ()=>{ const D=clientSheetData(name); const bons=clientBons(name, from, to); const sin=bons.reduce((a,r)=>a+bonNetSin(r),0), qty=bons.reduce((a,r)=>a+bonQtyTotal(r),0); const req=D.bonsTotal+D.otherDebit+D.prev, col=D.credits.reduce((a,c)=>a+c.credit,0), xNet=(D.xfers||[]).reduce((a,c)=>a+(c.debit||0)-(c.credit||0),0); /* v1509 محمد 31/12 «ممكن تعمله انت»: «رصيد منقول من/إلى» بيدخل في الرصيد المحفوظ والمرحّل زي ما هو في الكشف */ return {n:D.n, sin, qty, req:D.bonsTotal+D.otherDebit, prev:D.prev, col, xNet, bal:req-col+xNet}; }); }
 function saveClientStmt(){
     if(isRO()) return;
     const g=id=>document.getElementById(id); if(g('acct-type').value!=='client') return;
