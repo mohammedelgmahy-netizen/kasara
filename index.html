@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1519</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1520</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -14405,10 +14405,27 @@ function openCtrWeekView(name, from, to, bf, bt){
     m.onclick=e=>{ if(e.target===m) m.remove(); };
     m.innerHTML=`<div dir="rtl" style="background:#fff;border-radius:14px;max-width:760px;width:100%;padding:14px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:16px">${esc(name)} — من ${dmy(from)} إلى ${dmy(to)}</b>
-        <span style="display:flex;gap:6px"><button onclick="shareCard('cxv-body','مستخلص '+${JSON.stringify(name).replace(/"/g,'&quot;')})" style="background:#16a34a;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px"><i class="fa-brands fa-whatsapp"></i> واتساب</button><button onclick="printHtml(document.getElementById('cxv-body').innerHTML)" style="background:#1e293b;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">🖨️ طباعة</button>${(db.ctrExtracts||[]).some(x=>normName(x.name)===normName(name) && (x.from||x.date)===from && (x.to||x.date)===to)?'':'<!--'}${(db.ctrExtracts||[]).some(x=>normName(x.name)===normName(name) && (x.from||x.date)===from && (x.to||x.date)===to)?'':'-->'}<button onclick="document.getElementById('cxv-modal').remove()" style="background:#e2e8f0;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">✕</button></span></div>
+        <span style="display:flex;gap:6px"><button onclick="shareCard('cxv-body','مستخلص '+${JSON.stringify(name).replace(/"/g,'&quot;')})" style="background:#16a34a;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px"><i class="fa-brands fa-whatsapp"></i> واتساب</button><button onclick="printHtml(document.getElementById('cxv-body').innerHTML)" style="background:#1e293b;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">🖨️ طباعة</button>${(!isRO() && ctrWeekMain(name,from,to,bf,bt).length)?`<button onclick="ctrWeekEdit(${JSON.stringify(name).replace(/"/g,'&quot;')},'${from}','${to}','${bf||''}','${bt||''}')" style="background:#f59e0b;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">✏️ تعديل</button>`:''}<button onclick="document.getElementById('cxv-modal').remove()" style="background:#e2e8f0;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">✕</button></span></div>
         <div id="cxv-body" style="overflow-x:auto;background:#fff;padding:6px">${body}</div></div>`;
     document.body.appendChild(m);
 }
+/* v1520 محمد 31/12 «مستخلص انا لسه حافظه… اظبطه» + «انت حتي مش عامل فيه تعديل»: تعديل الأمتار في المستخلص المحفوظ (من غير حذف) — السعر والفترة زي ما هم */
+function ctrWeekMain(name, from, to, bf, bt){ return (db.ctrExtracts||[]).filter(x=>!x.extra && !x.daily && normName(x.name)===normName(name) && (x.from||x.date)===from && (x.to||x.date)===to && String(x.bonFrom||'')===String(bf||'') && String(x.bonTo||'')===String(bt||'')); }
+function ctrWeekEdit(name, from, to, bf, bt){ if(isRO()) return; const L=ctrWeekMain(name,from,to,bf,bt); if(!L.length) return;
+    const body=document.getElementById('cxv-body'); if(!body) return; document.getElementById('cxw-edit')?.remove();
+    const q=v=>JSON.stringify(v).replace(/"/g,'&quot;');
+    body.insertAdjacentHTML('beforebegin', `<div id="cxw-edit" style="border:2px solid #f59e0b;background:#fffbeb;border-radius:10px;padding:12px;margin-bottom:10px;font-size:17px">
+        <div style="font-weight:800;margin-bottom:8px">✏️ تعديل الأمتار في المستخلص ده</div>
+        ${L.map(x=>`<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px;flex-wrap:wrap"><b>${esc(ctrEqName(name,x.equip))}${x.rateBon?' — سعر جديد من بون '+x.rateBon:''}</b>
+          <input id="cxw-q-${esc(x.id)}" type="number" step="any" min="0" value="${Number(x.qty)||0}" style="width:130px;border:2px solid #f59e0b;border-radius:8px;padding:6px;font-weight:800;font-size:17px"> متر</div>`).join('')}
+        <div style="display:flex;gap:8px;margin-top:8px"><button onclick="ctrWeekEditSave(${q(name)},'${from}','${to}','${bf||''}','${bt||''}')" style="background:#16a34a;color:#fff;padding:8px 16px;border-radius:8px;font-weight:800">حفظ التعديل</button>
+        <button onclick="document.getElementById('cxw-edit').remove()" style="background:#e2e8f0;padding:8px 16px;border-radius:8px;font-weight:800">إلغاء</button></div></div>`); }
+function ctrWeekEditSave(name, from, to, bf, bt){ if(isRO()) return; const L=ctrWeekMain(name,from,to,bf,bt); let n=0;
+    for(const x of L){ const el=document.getElementById('cxw-q-'+x.id); if(!el) continue; const v=Number(el.value); if(!(v>=0) || el.value===''){ alert('اكتب الأمتار'); el.focus(); return; } }
+    L.forEach(x=>{ const v=Number(document.getElementById('cxw-q-'+x.id)?.value); if(Math.abs(v-(Number(x.qty)||0))<0.0001) return; const old=Object.assign({},x);
+        x.qty=v; x.amount=Math.round(v*(Number(x.rate)||0)); n++; logAudit('update','تعديل مستخلص مقاول',`${name} ${dmy(from)}→${dmy(to)}: ${nfmt(old.qty)} ← ${nfmt(v)} متر`,old,x); });
+    if(!n){ document.getElementById('cxw-edit')?.remove(); return; }
+    scheduleSave(); renderAll(); openCtrWeekView(name, from, to, bf, bt); }
 function cxFormSheet(){ const g=id=>document.getElementById(id), name=g('cx-name')?.value, from=g('cx-from')?.value, to=g('cx-to')?.value; if(!name) return true;
     const has=(db.ctrExtracts||[]).some(x=>normName(x.name)===normName(name) && (x.from||x.date)<=to && (x.to||x.date)>=from);
     if(!has){ alert('الفترة دي مفيهاش مستخلص محفوظ خالص — احفظ المستخلص الأول عشان الشغل يظهر فيه.'); return true; }
