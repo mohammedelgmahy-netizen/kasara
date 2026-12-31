@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1524</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1525</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -4289,9 +4289,9 @@ const RAM1122_ID=1795000000300087; let RAM1122_TO='مجدي غبد الغني';
 async function delHasan1231Once(){
     if(!db || (db.imports&&db.imports.delHasan1231)) return;
     const N=normName('سيارات حسن'), X=db.ctrExtracts||[];
-    const M=X.filter(x=>x && !x.daily && !x.extra && normName(x.name)===N && (x.to||x.date||'')>'2026-12-16' && String(x._at||'')>='2026-12-31T00:00' && String(x._at||'')<'2027-01-01T06:00');
+    const M=X.filter(x=>x && !x.daily && !x.extra && normName(x.name)===N && (x.to||x.date||'')>'2026-12-16'); /* v1525: من غير شرط وقت الحفظ (نسخة 30/12: مفيش لحسن أي مستخلص بعد 16/12) */
     if(!M.length) return;
-    const K=new Set(M.map(x=>(x.from||'')+'|'+(x.to||''))), L=X.filter(x=>x && !x.daily && normName(x.name)===N && K.has((x.from||'')+'|'+(x.to||'')) && String(x._at||'')>='2026-12-31T00:00');
+    const K=new Set(M.map(x=>(x.from||'')+'|'+(x.to||''))), L=X.filter(x=>x && !x.daily && normName(x.name)===N && K.has((x.from||'')+'|'+(x.to||'')));
     if(!SUPABASE_URL || !__cloudOK) return;
     const res=await sbFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=key`, {method:'POST', headers:sbHeaders({'Prefer':'resolution=ignore-duplicates,return=minimal'}), body: JSON.stringify({key:'kasara-manual::'+STORAGE_KEY+'::2026-12-31-before-del-hasan-extract', value:JSON.stringify(db), updated_at:new Date().toISOString()})});
     if(!res.ok){ console.warn('hasan1231: النسخة الاحتياطية فشلت', res.status); return; }
@@ -14426,7 +14426,7 @@ function openCtrWeekView(name, from, to, bf, bt){
     m.onclick=e=>{ if(e.target===m) m.remove(); };
     m.innerHTML=`<div dir="rtl" style="background:#fff;border-radius:14px;max-width:760px;width:100%;padding:14px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:16px">${esc(name)} — من ${dmy(from)} إلى ${dmy(to)}</b>
-        <span style="display:flex;gap:6px"><button onclick="shareCard('cxv-body','مستخلص '+${JSON.stringify(name).replace(/"/g,'&quot;')})" style="background:#16a34a;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px"><i class="fa-brands fa-whatsapp"></i> واتساب</button><button onclick="printHtml(document.getElementById('cxv-body').innerHTML)" style="background:#1e293b;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">🖨️ طباعة</button>${(!isRO() && ctrWeekMain(name,from,to,bf,bt).length)?`<button onclick="ctrWeekEdit(${JSON.stringify(name).replace(/"/g,'&quot;')},'${from}','${to}','${bf||''}','${bt||''}')" style="background:#f59e0b;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">✏️ تعديل</button>`:''}<button onclick="document.getElementById('cxv-modal').remove()" style="background:#e2e8f0;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">✕</button></span></div>
+        <span style="display:flex;gap:6px"><button onclick="shareCard('cxv-body','مستخلص '+${JSON.stringify(name).replace(/"/g,'&quot;')})" style="background:#16a34a;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px"><i class="fa-brands fa-whatsapp"></i> واتساب</button><button onclick="printHtml(document.getElementById('cxv-body').innerHTML)" style="background:#1e293b;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">🖨️ طباعة</button>${(!isRO() && ctrIsStopped(name,from,bf) && ctrWeekMain(name,from,to,bf,bt).length)?`<button onclick="deleteCtrExtractWeek(${JSON.stringify(name).replace(/"/g,'&quot;')},'${from}','${to}')" style="background:#dc2626;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">🗑️ حذف</button>`:''}${(!isRO() && ctrWeekMain(name,from,to,bf,bt).length)?`<button onclick="ctrWeekEdit(${JSON.stringify(name).replace(/"/g,'&quot;')},'${from}','${to}','${bf||''}','${bt||''}')" style="background:#f59e0b;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">✏️ تعديل</button>`:''}<button onclick="document.getElementById('cxv-modal').remove()" style="background:#e2e8f0;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px">✕</button></span></div>
         <div id="cxv-body" style="overflow-x:auto;background:#fff;padding:6px">${body}</div></div>`;
     document.body.appendChild(m);
 }
@@ -14481,7 +14481,7 @@ function openAllContractorsStmt(){
 }
 /* حذف مستخلص الأسبوع كله من شاشة العرض (محمد 2026-11-13): سطر الأمتار + الأصناف قليلة السن + العمل الإضافي بتوع نفس صاحب المعدة ونفس الفترة */
 function deleteCtrExtractWeek(name, from, to){
-    if(isRO()) return; alert('المستخلص المحفوظ ما بيتمسحش.'); return; /* v1517 محمد 31/12 «المستخلصات برضوا متتحذفش علشان متلخبطش الدنيا» */
+    if(isRO()) return; if(!ctrIsStopped(name, from)){ alert('المستخلص المحفوظ ما بيتمسحش.'); return; } /* v1525 محمد 31/12: مستخلص صاحب المعدة الموقوف بس يتمسح عشان يتعمل من جديد */ /* v1517 محمد 31/12 «المستخلصات برضوا متتحذفش علشان متلخبطش الدنيا» */
     const L=(db.ctrExtracts||[]).filter(x=>!x.daily && normName(x.name)===normName(name) && (x.from||x.date)===from && (x.to||x.date)===to); /* محمد 2026-11-19: العمل الإضافي المتسجل لوحده (من كارت «＋ عمل إضافي») عمره ما يتحذف مع المستخلص */ if(!L.length){ alert('لا يوجد مستخلص محفوظ لهذه الفترة'); return; }
     const tot=L.reduce((a,x)=>a+(Number(x.amount)||0),0);
     if(!confirm(`تحذف مستخلص ${name} من ${dmy(from)} إلى ${dmy(to)}؟\n${L.length} سطر بإجمالي ${mfmt(tot)}\nالحذف هيشيله من حسابه.`)) return;
