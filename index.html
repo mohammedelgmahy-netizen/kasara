@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1523</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1524</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -14157,7 +14157,7 @@ function cxPreview(resetQty){
     /* الأمتار بتيجي من البونات (صافي السن في الفترة) — محمد 2026-11-07 */
     if(resetQty){ const E=ctrEquips(name); E.forEach((e,i)=>{ const qe=g('cx-q-'+i); if(qe) qe.value=''; });
         const q0=g('cx-q-0'), f=g('cx-from').value, t=g('cx-to').value, bf=g('cx-bf')?.value, bt=g('cx-bt')?.value;
-        if(q0 && f && t && !(codedRate(name,E[0])>=200) && !ctrIsStopped(name,f) /* v1518 محمد 31/12: الموقوفين الكمية اللي بيكتبها بإيده بس */){ const r=ctrSinIn(name,f,t,bf,bt); const L=ctrLowSplit(name,f,t,bf,bt); let v=Math.round((r.net-(L?L.net:0))*100)/100;
+        if(q0 && f && t && !(codedRate(name,E[0])>=200) && !ctrIsStopped(name,f,bf) /* v1518 محمد 31/12: الموقوفين الكمية اللي بيكتبها بإيده بس */){ const r=ctrSinIn(name,f,t,bf,bt); const L=ctrLowSplit(name,f,t,bf,bt); let v=Math.round((r.net-(L?L.net:0))*100)/100;
             { const NR=ctrNewRate(name), nq=g('cx-nq'); if(NR && nq){ const nv=Math.min(Math.max(v,0), ctrSinFromBon(name,f,t,bf,bt,NR.bon)); nq.value = nv>0 ? nv : ''; v=Math.round((v-nv)*100)/100; } }
             if(v>0) q0.value=v;
             { const lq=g('cx-lq'); if(lq) lq.value = (L && L.cub>0) ? L.cub : ''; } } }
@@ -14199,8 +14199,8 @@ function cxPreview(resetQty){
 }
 /* v1439: سعر جديد من بون (دليل الأكواد newRate/newRateBon) — صافي سن البونات من البون ده وطالع في الفترة */
 /* v1521 محمد 31/12 «حسن متوقف بقاله فترة»: الموقوف = متعلم «متوقف» في الدليل، أو اتعمله قبل كده مستخلص «لحد بون» (آخر بون ليه زي حسن ←3025) والفترة دي بعده */
-function ctrIsStopped(name, from){ const c=ctrOf(name)||{}; if(c.done) return true; if(!from) return false;
-    return (db.ctrExtracts||[]).some(x=>!x.extra && !x.daily && normName(x.name)===normName(name) && Number(x.bonTo) && (x.to||x.date) && (x.to||x.date)<from); }
+function ctrIsStopped(name, from, bf){ const c=ctrOf(name)||{}; if(c.done) return true; if(!from && !Number(bf)) return false; /* v1524: أو «من بون» بعد آخر بون ليه (حسن لحد 3025 → من 3026 = موقوف) */
+    return (db.ctrExtracts||[]).some(x=>!x.extra && !x.daily && normName(x.name)===normName(name) && Number(x.bonTo) && ((from && (x.to||x.date) && (x.to||x.date)<from) || (Number(bf) && Number(bf)>Number(x.bonTo)))); }
 function ctrNewRate(name){ const c=ctrOf(name)||{}; return (Number(c.newRate)>0 && Number(c.newRateBon)) ? {rate:Number(c.newRate), bon:Number(c.newRateBon)} : null; }
 function ctrSinFromBon(name, from, to, bf, bt, nb){ const P=bonRangeFn(nb,''); if(!P) return 0; const base=bonRangeFn(bf,bt) ? ctrBonsR(name,bf,bt) : contractorBons(name); let v=0;
     base.forEach(r=>{ const d=r.date||''; if((from&&d<from)||(to&&d>to)) return; if(P(r)) v+=bonNetSin(r); }); return Math.round(v*100)/100; }
@@ -14354,7 +14354,7 @@ function ctrSizeSplit(name, r){ try{
     return out; }catch(e){ console.warn(e); return null; } }
 function bonRangeTxt(bf,bt){ return bf&&bt ? `من بون ${bf} إلى بون ${bt}` : bf ? `من بون ${bf}` : bt ? `لحد بون ${bt}` : ''; }
 function ctrWeeklySheetHtml0(name, from, to, bf, bt){
-    const DONE=ctrIsStopped(name, from) /* v1518 محمد 31/12: الموقوف = الكمية اللي اتكتبت بإيده بس، من غير تقسيم البونات ولا تفصيل السن اليومي */;
+    const DONE=ctrIsStopped(name, from, bf) /* v1518 محمد 31/12: الموقوف = الكمية اللي اتكتبت بإيده بس، من غير تقسيم البونات ولا تفصيل السن اليومي */;
     const {rows} = contractorStmtRows(name), RB=!!(bf||bt), sameR=r=>String(r.xbf||'')===String(bf||'') && String(r.xbt||'')===String(bt||'');
     const B='border:1px solid #111;padding:9px 10px;text-align:center;', TH=B+'background:#f1f5f9;font-weight:800;';
     const n0 = v => nfmt(Math.round(v||0));
