@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1527</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1528</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -14074,7 +14074,7 @@ function cdPrint(){ const name=document.getElementById('cdx-name')?.value; if(!n
 function csxBuild(name){ /* v1527 محمد «عاوز دول ف مستخلص شامل بدل اجمالي الحساب» (صورة المستخلص الأسبوعي من الأول لحد «الباقي في الآخر»): نفس شكل المستخلص الأسبوعي بالظبط، بس من أول يوم — الشغل متجمع بالصنف والسعر */
     const c=ctrOf(name)||{}, DONE=!!c.done, {rows}=contractorStmtRows(name);
     const B='border:1px solid #111;padding:9px 10px;text-align:center;', TH=B+'background:#f1f5f9;font-weight:800;', n0=v=>nfmt(Math.round(v||0)), r2=v=>Math.round((v||0)*100)/100;
-    const G=[], gi={}; const add=(l,q,p,v,unit)=>{ const k=l+'|'+(p||''); let g=gi[k]; if(!g){ g=gi[k]={l,q:0,p,v:0,unit,hasQ:false,sin:false}; G.push(g); } if(q!==null&&q!==undefined&&q!==''){ g.q+=Number(q)||0; g.hasQ=true; } g.v+=v||0; return g; };
+    const G=[], gi={}; const add=(l,q,p,v,unit)=>{ const k=l; /* v1528 محمد «جمع سن ١ وحده وسن ١.٥ وحده وطبقه وحدها»: الصنف سطر واحد حتى لو السعر اتغير */ let g=gi[k]; if(!g){ g=gi[k]={l,q:0,p,ps:new Set(),v:0,unit,hasQ:false,sin:false}; G.push(g); } if(p) g.ps.add(Number(p)); if(q!==null&&q!==undefined&&q!==''){ g.q+=Number(q)||0; g.hasQ=true; } g.v+=v||0; return g; };
     const base=l=>String(l||'').replace(/\s*\(صافي سن [^)]*\)/,'').replace(/\s+—\s+.*$/,'').trim();
     const SIN=[], oth=[]; let dayQ=0, dayV=0, dayP=0;
     const sol=[], paid=[];
@@ -14091,9 +14091,9 @@ function csxBuild(name){ /* v1527 محمد «عاوز دول ف مستخلص ش�
     if(dayV||dayQ) G.unshift({l:'صافي السن', q:dayQ, p:dayP, v:dayV, hasQ:true, sin:true});
     /* ترتيب: أصناف السن الأول (بالترتيب والسعر)، وبعدها إجمالي صافي السن، وبعدها الباقي */
     const sinG=G.filter(g=>g.sin && !/^خصم/.test(g.l)), restG=G.filter(g=>!sinG.includes(g));
-    const work=[]; sinG.forEach(g=>work.push({l:g.l+(sinG.some(o=>o!==g&&o.l===g.l)?'':''), q:nfmt(r2(g.q))+' متر', p:g.p?nfmt(g.p):'', v:g.v}));
+    const work=[]; const pTxt=g=>[...(g.ps||[])].sort((x,y)=>x-y).map(nfmt).join(' و'); sinG.sort((x,y)=>{ const o=l=>{ const i=DL_SIZES.findIndex(z=>z.label===l); return i<0?99:i; }; return o(x.l)-o(y.l); }); sinG.forEach(g=>work.push({l:g.l, q:nfmt(r2(g.q))+' متر', p:pTxt(g), v:g.v}));
     if(sinG.length>1){ const tq=sinG.reduce((a,g)=>a+g.q,0), tv=sinG.reduce((a,g)=>a+g.v,0); work.push({l:'إجمالي صافي السن', q:nfmt(r2(tq))+' متر', p:'', v:tv, tot:true}); }
-    restG.forEach(g=>work.push({l:g.l, q:g.hasQ?nfmt(r2(g.q)):'', p:g.p?nfmt(g.p):'', v:g.v})); oth.forEach(o=>work.push(o));
+    restG.forEach(g=>work.push({l:g.l, q:g.hasQ?nfmt(r2(g.q)):'', p:pTxt(g), v:g.v})); oth.forEach(o=>work.push(o));
     const tw=work.reduce((a,x)=>a+(x.tot?0:x.v),0), ts=sol.reduce((a,r)=>a+r.debit,0), tp=paid.reduce((a,r)=>a+r.debit,0), fin=tw-ts-tp;
     const balTxt=v=>n0(Math.abs(v))+(Math.round(v)<0?' عليه':Math.round(v)>0?' ليه':'');
     const sec=t=>`<div style="font-weight:800;margin:14px 0 6px;font-size:20px">${t}</div>`, none=(t,k)=>`<tr><td colspan="${k}" style="${B}color:#666">${t}</td></tr>`, big=B+'font-size:22px;font-weight:800;';
