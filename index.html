@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1526</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1527</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -14071,23 +14071,59 @@ function cdShare(){ const name=document.getElementById('cdx-name')?.value; if(!n
     shareImagesModal(v.label+' '+name, htmlToFiles(P.map((h,i)=>[v.label.replace(/\s+/g,'-')+'-'+name+(P.length>1?'-'+(i+1):''), `<div style="width:1000px">${h}</div>`]))); }
 function cdPrint(){ const name=document.getElementById('cdx-name')?.value; if(!name) return; printHtml(cdView(name).pages.join('<div style="page-break-after:always;break-after:page"></div>')); }
 /* v1526 محمد 1/1/2027 «عاوز ف المستخلصات مستخلص شامل من بداية الشغل»: كل مستخلصاته من أول أسبوع (الفترة، الأمتار، السعر، القيمة) + الأعمال الإضافية + إجمالي الأمتار والشغل، وبعدها المسحوب والمتبقي (نفس أرقام الكشف التفصيلي). عرض بس، مفيش كتابة في db */
-function csxBuild(name){ const {rows}=cdRows(name);
-    const B='border:1.5px solid #000;padding:8px 9px;text-align:center;font-weight:700;color:#000;font-size:19px;', TH=B+'background:#5b2a86;color:#fff;font-weight:800;';
-    const EN=h=>String(h).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٬/g,',').replace(/٫/g,'.'), e0=v=>new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(Math.round(v||0)), eq=v=>new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(Math.round((v||0)*100)/100);
-    const short=t=>String(t||'').replace(/(\d)([\u0621-\u064A])/g,'$1 $2').replace(/([\u0621-\u064A])(\d)/g,'$1 $2').replace(/(\d{1,2})\/(\d{1,2})\/\d{4}/g,(m,a,b)=>(+a)+'/'+(+b)).replace(/\s*—\s*[\d٠-٩٬٫,.]+ متر/,'').replace(/→/g,'–');
-    const W=rows.filter(r=>(r.cr||0)>0); let tq=0, tv=0, th=0;
-    const L=W.map((r,i)=>{ tv+=r.cr; if(r.qu==='متر') tq+=r.qn||0; else if(r.qu==='ساعة') th+=r.qn||0;
-        return `<tr><td style="${B}">${i+1}</td><td style="${B}text-align:right">${esc(short(r.desc))}</td><td style="${B}white-space:nowrap">${r.q||''}</td><td style="${B}">${r.p||''}</td><td style="${B}">${e0(r.cr)}</td></tr>`; });
-    const head=`<tr><th style="${TH}">م</th><th style="${TH}">البيان</th><th style="${TH}">الكمية</th><th style="${TH}">السعر</th><th style="${TH}">القيمة</th></tr>`;
-    const tot=`<tr style="background:#fde68a;font-weight:900"><td style="${B}font-size:21px" colspan="2">إجمالي الشغل من أول يوم</td><td style="${B}font-size:21px;white-space:nowrap">${eq(tq)} متر${th?'<br>'+eq(th)+' ساعة':''}</td><td style="${B}"></td><td style="${B}font-size:21px">${e0(tv)}</td></tr>`;
-    const ds=rows.map(r=>r.date).filter(Boolean); try{ (cwWeeks(name).weeks||[]).forEach(w=>{ if(w.old && w.from) ds.push(w.from); }); }catch(e){}
-    const st=ds.sort()[0], period=st?('من '+dmy(st)+' حتى '+dmy(todayISO())):'';
-    const CH=[]; for(let k=0;k<L.length;k+=28) CH.push(L.slice(k,k+28)); if(!CH.length) CH.push([]);
-    const n=CH.length, pg=(rs,k,pn)=>`<div class="rep-sec" style="direction:rtl;color:#000">${repHeadTxt('مستخلص شامل من بداية الشغل — '+esc(name)+(n>1?` — صفحة ${k+1} من ${n}`:''), period)}
-      <div style="font-size:24px;font-weight:900;margin:6px 0 8px">الشغل (كل المستخلصات)</div><table style="width:100%;border-collapse:collapse">${head}${rs.length?rs.join(''):`<tr><td colspan="5" style="${B}color:#666">لا توجد مستخلصات</td></tr>`}${k===n-1?tot:''}</table>${(k===n-1 || !pn)?'':'<div style="margin-top:8px;font-size:17px;font-weight:800">تابع ←</div>'}${pn&&k<n-1?SIG_LINE:''}</div>`;
-    const sum=pn=>`<div class="rep-sec" style="direction:rtl;color:#000">${repHeadTxt('مستخلص شامل من بداية الشغل — '+esc(name)+' — الحساب', period)}<div style="font-size:24px;font-weight:900;margin:6px 0 10px">المسحوب والمتبقي</div>${cdSummary(name, rows)}${pn?SIG_LINE:''}</div>`;
-    const P=CH.map((rs,k)=>EN(pg(rs,k,true))).concat([EN(sum(true))]);
-    return {screen:EN(CH.map((rs,k)=>pg(rs,k,false)).join('<div style="height:22px"></div>')+'<div style="height:22px"></div>'+sum(false)), pages:P}; }
+function csxBuild(name){ /* v1527 محمد «عاوز دول ف مستخلص شامل بدل اجمالي الحساب» (صورة المستخلص الأسبوعي من الأول لحد «الباقي في الآخر»): نفس شكل المستخلص الأسبوعي بالظبط، بس من أول يوم — الشغل متجمع بالصنف والسعر */
+    const c=ctrOf(name)||{}, DONE=!!c.done, {rows}=contractorStmtRows(name);
+    const B='border:1px solid #111;padding:9px 10px;text-align:center;', TH=B+'background:#f1f5f9;font-weight:800;', n0=v=>nfmt(Math.round(v||0)), r2=v=>Math.round((v||0)*100)/100;
+    const G=[], gi={}; const add=(l,q,p,v,unit)=>{ const k=l+'|'+(p||''); let g=gi[k]; if(!g){ g=gi[k]={l,q:0,p,v:0,unit,hasQ:false,sin:false}; G.push(g); } if(q!==null&&q!==undefined&&q!==''){ g.q+=Number(q)||0; g.hasQ=true; } g.v+=v||0; return g; };
+    const base=l=>String(l||'').replace(/\s*\(صافي سن [^)]*\)/,'').replace(/\s+—\s+.*$/,'').trim();
+    const SIN=[], oth=[]; let dayQ=0, dayV=0, dayP=0;
+    const sol=[], paid=[];
+    rows.forEach(r=>{
+        if(r.ord<0){ const od=c.openDate?' لحد '+dmy(addDays(c.openDate,-1)):''; if((r.credit||0)>0) oth.push({l:(r.desc==='رصيد افتتاحي'?'رصيد افتتاحي':'الحساب القديم')+od, q:'', p:'', v:r.credit}); if((r.debit||0)>0) paid.push(Object.assign({},r,{date:'', desc:'المدفوع له من الحساب القديم'+od})); return; }
+        if(r.day){ dayQ+=r.sin||0; dayV+=r.credit||0; dayP=r.price||dayP; return; }
+        if(r.xk==='ext'){ const wk=rows.filter(z=>z.xk==='ext' && z.xfrom===r.xfrom && z.xto===r.xto).length; const S=(!DONE && wk===1) ? ctrSizeSplit(name, r) : null;
+            if(S) S.forEach(z=>{ if(z.tot) return; const g=add(base(z.l), z.qv, Number(r.xprice)||0, z.v); g.sin=true; });
+            else { const g=add('صافي السن', Number(r.sin)||0, Number(r.xprice)||0, r.credit||0); g.sin=true; } return; }
+        if(r.xk==='extra'){ const g=add(base(r.xlbl)||'عمل إضافي', r.xqty?Number(r.xqty):null, Number(r.xprice)||0, r.credit||0); if(!/^عمل إضافي/.test(r.xlbl||'') && r.xqty) g.sin=true; return; }
+        if(r.item && (r.debit||0)>0){ sol.push(r); return; }
+        if((r.debit||0)>0){ paid.push(r); return; }
+        if((r.credit||0)>0) oth.push({l:r.desc, q:'', p:'', v:r.credit}); });
+    if(dayV||dayQ) G.unshift({l:'صافي السن', q:dayQ, p:dayP, v:dayV, hasQ:true, sin:true});
+    /* ترتيب: أصناف السن الأول (بالترتيب والسعر)، وبعدها إجمالي صافي السن، وبعدها الباقي */
+    const sinG=G.filter(g=>g.sin && !/^خصم/.test(g.l)), restG=G.filter(g=>!sinG.includes(g));
+    const work=[]; sinG.forEach(g=>work.push({l:g.l+(sinG.some(o=>o!==g&&o.l===g.l)?'':''), q:nfmt(r2(g.q))+' متر', p:g.p?nfmt(g.p):'', v:g.v}));
+    if(sinG.length>1){ const tq=sinG.reduce((a,g)=>a+g.q,0), tv=sinG.reduce((a,g)=>a+g.v,0); work.push({l:'إجمالي صافي السن', q:nfmt(r2(tq))+' متر', p:'', v:tv, tot:true}); }
+    restG.forEach(g=>work.push({l:g.l, q:g.hasQ?nfmt(r2(g.q)):'', p:g.p?nfmt(g.p):'', v:g.v})); oth.forEach(o=>work.push(o));
+    const tw=work.reduce((a,x)=>a+(x.tot?0:x.v),0), ts=sol.reduce((a,r)=>a+r.debit,0), tp=paid.reduce((a,r)=>a+r.debit,0), fin=tw-ts-tp;
+    const balTxt=v=>n0(Math.abs(v))+(Math.round(v)<0?' عليه':Math.round(v)>0?' ليه':'');
+    const sec=t=>`<div style="font-weight:800;margin:14px 0 6px;font-size:20px">${t}</div>`, none=(t,k)=>`<tr><td colspan="${k}" style="${B}color:#666">${t}</td></tr>`, big=B+'font-size:22px;font-weight:800;';
+    const ds=rows.filter(r=>!(r.ord<0)).map(r=>r.eff||r.date).filter(Boolean); try{ (cwWeeks(name).weeks||[]).forEach(w=>{ if(w.old && w.from) ds.push(w.from); }); const ck=cwSheetFor(name, CD_PAYBOOK); if(ck && CD_PAYBOOK[ck][0]) ds.push(CD_PAYBOOK[ck][0][0]); }catch(e){} ds.sort(); const st=ds[0]||'';
+    const html=`<div style="direction:rtl;color:#111;font-size:19px;min-width:600px">
+      <table style="width:100%;border-collapse:collapse;margin-bottom:6px"><tr>
+        <td style="${B}font-size:24px;font-weight:800;padding:14px">مستخلص شامل — ${esc(name)}</td>
+        <td style="${B}width:24%;font-weight:800">${brandLogoSrc()?`<img src="${brandLogoSrc()}" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:8px;display:block;margin:0 auto 4px">`:''}كسارة الديار</td></tr>
+        <tr><td colspan="2" style="${B}font-weight:800">من أول يوم ${st?dmy(st):''} حتى ${dmy(todayISO())}</td></tr></table>
+      ${sec('١) الشغل من أول يوم')}
+      <table style="width:100%;border-collapse:collapse"><tr><th style="${TH}">البيان</th><th style="${TH}">الكمية</th><th style="${TH}">السعر</th><th style="${TH}">القيمة</th></tr>
+        ${work.length?work.map(x=>`<tr${x.tot?' style="background:#fef9c3;font-weight:800"':''}><td style="${B}text-align:right">${esc(x.l)}</td><td style="${B}white-space:nowrap">${x.q}</td><td style="${B}">${x.p}</td><td style="${B}">${n0(x.v)}</td></tr>`).join(''):none('لا توجد أعمال مسجلة',4)}
+        <tr style="background:#ecfdf5;font-weight:800"><td style="${B}text-align:right" colspan="3">إجمالي الأعمال</td><td style="${B}">${n0(tw)}</td></tr></table>
+      ${sec('٢) سولار وأصناف اتصرفت له')}
+      <table style="width:100%;border-collapse:collapse"><tr><th style="${TH}">التاريخ</th><th style="${TH}">الصنف</th><th style="${TH}">الكمية</th><th style="${TH}">السعر</th><th style="${TH}">القيمة</th></tr>
+        ${sol.length?sol.map(r=>`<tr><td style="${B}white-space:nowrap">${r.date?dmy(r.date):''}</td><td style="${B}">${esc(r.item)}${r.sref?`<div style="font-size:16px;font-weight:700;color:#475569">${esc(r.sref)}</div>`:''}</td><td style="${B}white-space:nowrap">${esc(r.qtyTxt||'')}</td><td style="${B}">${nfmt(r.price||0)}</td><td style="${B}">${n0(r.debit)}</td></tr>`).join(''):none('لا يوجد صرف مسجل',5)}
+        <tr style="background:#fff1f2;font-weight:800"><td style="${B}text-align:right" colspan="4">إجمالي السولار والأصناف</td><td style="${B}">${n0(ts)}</td></tr></table>
+      ${sec('٣) اللي اتدفع له (عهد ودفعات)')}
+      <table style="width:100%;border-collapse:collapse"><tr><th style="${TH}">التاريخ</th><th style="${TH}">البيان</th><th style="${TH}">المبلغ</th></tr>
+        ${paid.length?paid.map(r=>`<tr><td style="${B}white-space:nowrap">${r.date?dmy(r.date):''}</td><td style="${B}text-align:right">${esc(r.desc||'')}</td><td style="${B}">${n0(r.debit)}</td></tr>`).join(''):none('لا توجد دفعات مسجلة',3)}
+        <tr style="background:#fff1f2;font-weight:800"><td style="${B}text-align:right" colspan="2">إجمالي المدفوع</td><td style="${B}">${n0(tp)}</td></tr></table>
+      ${sec('الحساب')}
+      <table style="width:100%;border-collapse:collapse">
+        <tr><td style="${big}width:62%;text-align:right">(+) الشغل من أول يوم</td><td style="${big}">${n0(tw)}</td></tr>
+        <tr><td style="${big}text-align:right">(−) سولار وأصناف</td><td style="${big}">${n0(ts)}</td></tr>
+        <tr><td style="${big}text-align:right">(−) المدفوع له</td><td style="${big}">${n0(tp)}</td></tr>
+        <tr style="background:#fef9c3"><td style="${big}text-align:right">الباقي في الآخر</td><td style="${big}">${balTxt(fin)}</td></tr></table></div>`;
+    const lastBal=rows.length?rows[rows.length-1].bal:0; window.__csxChk={fin, lastBal};
+    const sheet=sheetDark(html, 1.1);
+    return {screen:`<div class="rep-sec">${sheet}</div>`, pages:[`<div class="rep-sec">${sheet}${SIG_LINE}</div>`]}; }
 function csxRender(){ const sel=document.getElementById('csx-name'), box=document.getElementById('csx-body'); if(!sel||!box) return;
     const pv=sel.value, L=(db.contractors||[]).filter(c=>!isCrusherCtr(c.name)).slice().sort((a,b)=>(!!a.done-!!b.done)||a.name.localeCompare(b.name,'ar'));
     sel.innerHTML=L.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}${c.done?' (خلص)':''}</option>`).join(''); if(L.some(c=>c.name===pv)) sel.value=pv;
