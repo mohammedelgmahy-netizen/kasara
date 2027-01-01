@@ -634,7 +634,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
         </div>
         <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400"><i class="fa-solid fa-user-tie"></i></div>
-            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1525</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
+            <div><p class="text-xs font-bold text-slate-200">أ. محمد</p><p class="text-[10px] text-slate-500">Financial Accountant · <span id="app-version-lbl" style="display:none">1526</span><span class="text-emerald-400 font-bold">الإصدار 1502</span><!-- محمد 2026-11-13: الترقيم بدأ من 1. الرقم المخفي = 1000 + رقم الإصدار (فحص التحديث التلقائي بيقارن بيه، ولازم يفضل أكبر من 266 عشان الأجهزة القديمة تتحدث) --></p></div>
         </div>
     </aside>
 
@@ -1772,6 +1772,7 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <button type="button" id="subnav-extracts-log" class="subnav-btn" onclick="switchSub('extracts','log')">📒 مستخلصات محفوظة</button>
                 <button type="button" id="subnav-extracts-weeks" class="subnav-btn" onclick="switchSub('extracts','weeks');cwRender()">📅 أرصدة الأسابيع</button>
                 <button type="button" id="subnav-extracts-detail" class="subnav-btn" onclick="switchSub('extracts','detail');cdRender()">🧾 كشف تفصيلي</button>
+                <button type="button" id="subnav-extracts-all" class="subnav-btn" onclick="switchSub('extracts','all');csxRender()">📚 مستخلص شامل</button>
             </div>
             <div id="sub-extracts-form" class="subpage active">
             <div id="xd-card" class="bg-white rounded-xl border border-amber-300 shadow-sm overflow-hidden">
@@ -1845,6 +1846,18 @@ body > header .hdr-actions > button#exit-btn:hover{background:#b91c1c !important
                 <div id="cdx-body" class="p-3" style="overflow-x:auto;background:#fff"></div>
             </div>
             </div><!-- /sub-extracts-detail -->
+            <!-- v1526 محمد 1/1/2027 «عاوز ف المستخلصات مستخلص شامل من بداية الشغل» — عرض بس -->
+            <div id="sub-extracts-all" class="subpage">
+            <div class="bg-white rounded-xl border border-indigo-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-indigo-100 bg-indigo-50 flex flex-wrap items-center gap-2">
+                    <h3 class="font-bold text-slate-900 ml-2" style="font-size:18px">📚 مستخلص شامل من بداية الشغل</h3>
+                    <select id="csx-name" onchange="csxRender()" class="bg-white border border-indigo-200 rounded px-2 py-1 font-bold min-w-[12rem]" style="font-size:16px"></select>
+                    <button type="button" onclick="csxShare()" style="background:#16a34a;color:#fff" class="px-3 py-1 rounded text-sm font-bold"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
+                    <button type="button" onclick="csxPrint()" class="bg-slate-800 text-white px-3 py-1 rounded text-sm font-bold">🖨️ طباعة</button>
+                </div>
+                <div id="csx-body" class="p-3" style="overflow-x:auto;background:#fff"></div>
+            </div>
+            </div><!-- /sub-extracts-all -->
             <div id="sub-extracts-log" class="subpage">
             <div class="bg-white rounded-xl border border-indigo-200 shadow-sm overflow-hidden">
                 <div class="p-4 border-b border-indigo-100 bg-indigo-50 flex flex-wrap items-center gap-2"><h3 class="font-bold text-slate-900 ml-2">📒 المستخلصات المحفوظة</h3><select id="cx-filter" onchange="renderCtrExtracts()" class="bg-white border border-indigo-200 rounded px-2 py-1 text-xs font-bold min-w-[10rem]"><option value="">كل أصحاب المعدات</option></select><input id="cx-search" type="search" oninput="renderCtrExtracts()" placeholder="🔍 بحث: اسم أو تاريخ (مثلاً 22/10)" class="bg-white border border-indigo-200 rounded px-2 py-1 text-xs flex-1 min-w-[10rem]"></div>
@@ -13946,7 +13959,7 @@ function cdRows(name){ const c=ctrOf(name)||{}, out=[]; const oT=Number(c.openTo
             if(w.gap){ if(w.work===null){ const net=Math.round(((w.bal||0)-(w.prev||0))*100)/100; add(d,'باقي الحساب القديم '+dmy(w.from)+' – '+dmy(w.to)+' (فرق محسوب)','','',net>0?net:0,net<0?-net:0,'old'); }
                 else add(d,'باقي الحساب القديم '+dmy(w.from)+' – '+dmy(w.to)+' (محسوب)','','',w.work,w.paid,'old'); return; }
             const s=w.src||{}; let sum=0; const xq=(db.ctrExtracts||[]).find(x=>!x.extra && normName(x.name)===normName(name) && x.from===w.from && x.to===w.to); /* الكراسة متقربة لرقمين؛ المستخلص المحفوظ فيه الكمية بالظبط */
-            const base=Number(s.work)||0; add(d,'مستخلص '+dmy(w.from)+' – '+dmy(w.to), (xq&&xq.qty)?cdQ(xq.qty)+' '+(s.unit||'متر'):s.qty?cdQ(s.qty)+' '+(s.unit||'متر'):'', s.rate?nfmt(s.rate):'', base,0); sum+=base;
+            const base=Number(s.work)||0; add(d,'مستخلص '+dmy(w.from)+' – '+dmy(w.to), (xq&&xq.qty)?cdQ(xq.qty)+' '+(s.unit||'متر'):s.qty?cdQ(s.qty)+' '+(s.unit||'متر'):'', s.rate?nfmt(s.rate):'', base,0); out[out.length-1].qn=Number((xq&&xq.qty)||s.qty)||0; out[out.length-1].qu=s.unit||'متر'; sum+=base;
             if(s.extra){ add(d,'أعمال إضافية','','',s.extra,0); sum+=Number(s.extra)||0; }
             (s.other||[]).forEach(o=>{ add(d,String(o[0]),'','',o[1],0); sum+=Number(o[1])||0; });
             const diff=Math.round(((w.work||0)-sum)*100)/100; if(Math.abs(diff)>0.5) add(d,'فرق','','',diff>0?diff:0,diff<0?-diff:0);
@@ -13957,7 +13970,7 @@ function cdRows(name){ const c=ctrOf(name)||{}, out=[]; const oT=Number(c.openTo
         if(r.day){ what=`سن من الكسارة (${nfmt(r.n)} بون)`; q=cdQ(r.sin)+' متر'; p=r.price?nfmt(r.price):''; }
         else if(r.item){ what=r.item; q=r.rq!==undefined ? cdQ(r.rq)+' '+((r.qtyTxt||'').split(' ').slice(1).join(' ')) : (r.qtyTxt||''); p=r.rp?cdQ(r.rp):(r.price?nfmt(r.price):''); } /* v1380 السولار كمان من غير تقريب */
         else { what=(r.xk==='extra' && r.xlbl) ? r.xlbl : (r.desc||'').replace(/^عهدة — عهدة/,'عهدة'); if(r.sin) q=cdQ(r.sin)+' متر'; else if(r.xqty) q=cdQ(r.xqty); if(r.xprice) p=nfmt(r.xprice); }
-        out.push({date:r.date||'', desc:what, q, p, cr:r.credit||0, db:r.debit||0, k:(r.debit&&!r.credit)?'pay':'', nw:true, item:r.item||'', rq:r.rq}); });
+        out.push({date:r.date||'', desc:what, q, p, qn:(r.day||r.sin)?(Number(r.sin)||0):(r.xqty?Number(r.xqty)||0:0), qu:(r.day||r.sin)?'متر':((r.xk==='extra' && r.xqty && !/^عمل إضافي/.test(r.xlbl||''))?'متر':''), cr:r.credit||0, db:r.debit||0, k:(r.debit&&!r.credit)?'pay':'', nw:true, item:r.item||'', rq:r.rq}); });
     return {rows:out, start, hasOpen}; }
 /* v1386 محمد «عوزهم في البرنامج كده … إجمالي شغله وإجمالي العهد … والمتبقي له أو عليه»: ملخص آخر الكشف التفصيلي — سولار (لتر وقيمة) وفواتير وعهد وكساحة قبل الحساب المتكود (من كراسة الدفع لو اتحملت) وبعده (من الكشف). عرض بس. */
 /* كراسات الدفع (ملفات الكراريس 1/2/3 اللي اتحملت 13/11): [من، [[مبلغ، بيان]…]] لكل صفحة — مرجع للعرض بس */
@@ -14057,6 +14070,31 @@ function cdRender(){ const sel=document.getElementById('cdx-name'), box=document
 function cdShare(){ const name=document.getElementById('cdx-name')?.value; if(!name) return; const v=cdView(name), P=v.pages;
     shareImagesModal(v.label+' '+name, htmlToFiles(P.map((h,i)=>[v.label.replace(/\s+/g,'-')+'-'+name+(P.length>1?'-'+(i+1):''), `<div style="width:1000px">${h}</div>`]))); }
 function cdPrint(){ const name=document.getElementById('cdx-name')?.value; if(!name) return; printHtml(cdView(name).pages.join('<div style="page-break-after:always;break-after:page"></div>')); }
+/* v1526 محمد 1/1/2027 «عاوز ف المستخلصات مستخلص شامل من بداية الشغل»: كل مستخلصاته من أول أسبوع (الفترة، الأمتار، السعر، القيمة) + الأعمال الإضافية + إجمالي الأمتار والشغل، وبعدها المسحوب والمتبقي (نفس أرقام الكشف التفصيلي). عرض بس، مفيش كتابة في db */
+function csxBuild(name){ const {rows}=cdRows(name);
+    const B='border:1.5px solid #000;padding:8px 9px;text-align:center;font-weight:700;color:#000;font-size:19px;', TH=B+'background:#5b2a86;color:#fff;font-weight:800;';
+    const EN=h=>String(h).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٬/g,',').replace(/٫/g,'.'), e0=v=>new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(Math.round(v||0)), eq=v=>new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(Math.round((v||0)*100)/100);
+    const short=t=>String(t||'').replace(/(\d)([\u0621-\u064A])/g,'$1 $2').replace(/([\u0621-\u064A])(\d)/g,'$1 $2').replace(/(\d{1,2})\/(\d{1,2})\/\d{4}/g,(m,a,b)=>(+a)+'/'+(+b)).replace(/\s*—\s*[\d٠-٩٬٫,.]+ متر/,'').replace(/→/g,'–');
+    const W=rows.filter(r=>(r.cr||0)>0); let tq=0, tv=0, th=0;
+    const L=W.map((r,i)=>{ tv+=r.cr; if(r.qu==='متر') tq+=r.qn||0; else if(r.qu==='ساعة') th+=r.qn||0;
+        return `<tr><td style="${B}">${i+1}</td><td style="${B}text-align:right">${esc(short(r.desc))}</td><td style="${B}white-space:nowrap">${r.q||''}</td><td style="${B}">${r.p||''}</td><td style="${B}">${e0(r.cr)}</td></tr>`; });
+    const head=`<tr><th style="${TH}">م</th><th style="${TH}">البيان</th><th style="${TH}">الكمية</th><th style="${TH}">السعر</th><th style="${TH}">القيمة</th></tr>`;
+    const tot=`<tr style="background:#fde68a;font-weight:900"><td style="${B}font-size:21px" colspan="2">إجمالي الشغل من أول يوم</td><td style="${B}font-size:21px;white-space:nowrap">${eq(tq)} متر${th?'<br>'+eq(th)+' ساعة':''}</td><td style="${B}"></td><td style="${B}font-size:21px">${e0(tv)}</td></tr>`;
+    const ds=rows.map(r=>r.date).filter(Boolean); try{ (cwWeeks(name).weeks||[]).forEach(w=>{ if(w.old && w.from) ds.push(w.from); }); }catch(e){}
+    const st=ds.sort()[0], period=st?('من '+dmy(st)+' حتى '+dmy(todayISO())):'';
+    const CH=[]; for(let k=0;k<L.length;k+=28) CH.push(L.slice(k,k+28)); if(!CH.length) CH.push([]);
+    const n=CH.length, pg=(rs,k,pn)=>`<div class="rep-sec" style="direction:rtl;color:#000">${repHeadTxt('مستخلص شامل من بداية الشغل — '+esc(name)+(n>1?` — صفحة ${k+1} من ${n}`:''), period)}
+      <div style="font-size:24px;font-weight:900;margin:6px 0 8px">الشغل (كل المستخلصات)</div><table style="width:100%;border-collapse:collapse">${head}${rs.length?rs.join(''):`<tr><td colspan="5" style="${B}color:#666">لا توجد مستخلصات</td></tr>`}${k===n-1?tot:''}</table>${(k===n-1 || !pn)?'':'<div style="margin-top:8px;font-size:17px;font-weight:800">تابع ←</div>'}${pn&&k<n-1?SIG_LINE:''}</div>`;
+    const sum=pn=>`<div class="rep-sec" style="direction:rtl;color:#000">${repHeadTxt('مستخلص شامل من بداية الشغل — '+esc(name)+' — الحساب', period)}<div style="font-size:24px;font-weight:900;margin:6px 0 10px">المسحوب والمتبقي</div>${cdSummary(name, rows)}${pn?SIG_LINE:''}</div>`;
+    const P=CH.map((rs,k)=>EN(pg(rs,k,true))).concat([EN(sum(true))]);
+    return {screen:EN(CH.map((rs,k)=>pg(rs,k,false)).join('<div style="height:22px"></div>')+'<div style="height:22px"></div>'+sum(false)), pages:P}; }
+function csxRender(){ const sel=document.getElementById('csx-name'), box=document.getElementById('csx-body'); if(!sel||!box) return;
+    const pv=sel.value, L=(db.contractors||[]).filter(c=>!isCrusherCtr(c.name)).slice().sort((a,b)=>(!!a.done-!!b.done)||a.name.localeCompare(b.name,'ar'));
+    sel.innerHTML=L.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}${c.done?' (خلص)':''}</option>`).join(''); if(L.some(c=>c.name===pv)) sel.value=pv;
+    const name=sel.value; if(!name){ box.innerHTML=''; return; } try{ box.innerHTML=csxBuild(name).screen; }catch(e){ console.warn(e); box.innerHTML='<div style="color:#b91c1c;font-weight:800">حصل خطأ في عرض المستخلص</div>'; } }
+function csxShare(){ const name=document.getElementById('csx-name')?.value; if(!name) return; const P=csxBuild(name).pages;
+    shareImagesModal('مستخلص شامل '+name, htmlToFiles(P.map((h,i)=>['مستخلص-شامل-'+name+(P.length>1?'-'+(i+1):''), `<div style="width:1000px">${h}</div>`]))); }
+function csxPrint(){ const name=document.getElementById('csx-name')?.value; if(!name) return; printHtml(csxBuild(name).pages.join('<div style="page-break-after:always;break-after:page"></div>')); }
 /* ---------- مستخلص مقاول ---------- */
 function extractableCtrs(){ const L=(db.contractors||[]).filter(c=>!ctrIsAuto(c) && !isCrusherCtr(c.name)); return L.filter(c=>!c.done).concat(L.filter(c=>c.done)); } /* محمد 2026-12-17: الموقوفين يظهروا في الآخر بعلامة «⛔ متوقف» عشان مستخلص خاص لما يتباع من كومهم */ // اللي خلص شغله مبيظهرش في المستخلصات (محمد 2026-11-10)
 function renderCtrExtracts(){
